@@ -1,0 +1,4442 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-001",
+  "scenario_sha256": "d241a6ffe68f04d081e20c0e3b3a63c18dfe73325ce22dd491f7e86497d1faa9",
+  "policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "objective": "EARLIEST_ETA",
+  "requested_top_k": 5,
+  "search_completeness_summary": {
+    "exhaustive_within_declared_scope": 7,
+    "search_limit_reached": 0,
+    "not_searched": 1493
+  },
+  "results": [
+    {
+      "shipment_id": "SHIP-000001",
+      "recovery_status": "RECOVERED",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 1,
+      "ranked_alternatives": [
+        {
+          "alternative_id": "ALT-316a4e8751f67025164d19a3",
+          "ordered_service_ids": [
+            "SVC-35a7482f2af1d0",
+            "SVC-52b237e002da4b"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "NLRTM",
+            "DKAAR"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-35a7482f2af1d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-28T09:42:54.72Z",
+              "modeled_cost_usd": 2761.89,
+              "transit_days": 20.4048,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-52b237e002da4b",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "DKAAR",
+              "departure_time": "2025-10-29T00:00:00Z",
+              "arrival_time": "2025-10-31T08:45:44.64Z",
+              "modeled_cost_usd": 891.54,
+              "transit_days": 2.3651,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 902.34,
+              "origin_port_id": "VNSGN",
+              "planned_arrival": 268.4693,
+              "planned_departure": 266.0,
+              "sequence": 1,
+              "service_id": "SVC-2ea64b2fee3ba2",
+              "leg_id": "PLAN-SHIP-000001:L1",
+              "actual_arrival_time": "2025-09-26T11:15:47.52Z"
+            },
+            {
+              "service_id": "SVC-35a7482f2af1d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-28T09:42:54.72Z",
+              "modeled_cost_usd": 2761.89,
+              "transit_days": 20.4048,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-52b237e002da4b",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "DKAAR",
+              "departure_time": "2025-10-29T00:00:00Z",
+              "arrival_time": "2025-10-31T08:45:44.64Z",
+              "modeled_cost_usd": 891.54,
+              "transit_days": 2.3651,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-10-31T08:45:44.64Z",
+          "deadline_slack_hours": 15.2376,
+          "modeled_replacement_cost_usd": 3653.43,
+          "full_revised_modeled_cost_usd": 4555.77,
+          "additional_cost_vs_original_usd": 0.0,
+          "additional_delay_vs_original_hours": 168.0,
+          "replacement_leg_count": 2,
+          "replacement_transfer_count": 1,
+          "same_service_rescheduling": true,
+          "changed_service": false,
+          "changed_intermediate_port": false,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-24T08:45:44.64Z",
+          "hard_deadline": "2025-11-01T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-35a7482f2af1d0"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 1,
+              "service_id": "SVC-52b237e002da4b"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 1,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 1,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "0.00",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 1,
+          "raw_timed_rank": 1
+        }
+      ],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 76,
+        "completed_candidates": 1,
+        "hard_deadline_pruned_candidates": 14,
+        "hard_deadline_pruned_prefixes": 487,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 1,
+        "base_policy_feasible_candidate_count": 1,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "EARLIEST_ETA"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-000164",
+      "recovery_status": "RECOVERED",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 2,
+      "ranked_alternatives": [
+        {
+          "alternative_id": "ALT-47ba706d6f7130049fa97baf",
+          "ordered_service_ids": [
+            "SVC-37336995968ed1"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "VNSGN"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-37336995968ed1",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "VNSGN",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-10T11:15:47.52Z",
+              "modeled_cost_usd": 1203.12,
+              "transit_days": 2.4693,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "NLRTM",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 1175.6,
+              "origin_port_id": "GBBPT",
+              "planned_arrival": 247.2701,
+              "planned_departure": 245.0,
+              "sequence": 1,
+              "service_id": "SVC-2154f66a466da4",
+              "leg_id": "PLAN-SHIP-000164:L1"
+            },
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 3682.52,
+              "origin_port_id": "NLRTM",
+              "planned_arrival": 272.4048,
+              "planned_departure": 252.0,
+              "sequence": 2,
+              "service_id": "SVC-e3ab1786547e47",
+              "leg_id": "PLAN-SHIP-000164:L2",
+              "actual_arrival_time": "2025-09-30T09:42:54.72Z"
+            },
+            {
+              "service_id": "SVC-37336995968ed1",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "VNSGN",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-10T11:15:47.52Z",
+              "modeled_cost_usd": 1203.12,
+              "transit_days": 2.4693,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-10-10T11:15:47.52Z",
+          "deadline_slack_hours": 564.7368,
+          "modeled_replacement_cost_usd": 1203.12,
+          "full_revised_modeled_cost_usd": 6061.24,
+          "additional_cost_vs_original_usd": 0.0,
+          "additional_delay_vs_original_hours": 168.0,
+          "replacement_leg_count": 1,
+          "replacement_transfer_count": 0,
+          "same_service_rescheduling": true,
+          "changed_service": false,
+          "changed_intermediate_port": false,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-03T11:15:47.52Z",
+          "hard_deadline": "2025-11-03T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-37336995968ed1"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 0,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "0.00",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 1,
+          "raw_timed_rank": 1
+        },
+        {
+          "alternative_id": "ALT-9fec8da0417cb9fb8af7c9a8",
+          "ordered_service_ids": [
+            "SVC-37336995968ed1"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "VNSGN"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-37336995968ed1",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "VNSGN",
+              "departure_time": "2025-10-15T00:00:00Z",
+              "arrival_time": "2025-10-17T11:15:47.52Z",
+              "modeled_cost_usd": 1203.12,
+              "transit_days": 2.4693,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "NLRTM",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 1175.6,
+              "origin_port_id": "GBBPT",
+              "planned_arrival": 247.2701,
+              "planned_departure": 245.0,
+              "sequence": 1,
+              "service_id": "SVC-2154f66a466da4",
+              "leg_id": "PLAN-SHIP-000164:L1"
+            },
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 3682.52,
+              "origin_port_id": "NLRTM",
+              "planned_arrival": 272.4048,
+              "planned_departure": 252.0,
+              "sequence": 2,
+              "service_id": "SVC-e3ab1786547e47",
+              "leg_id": "PLAN-SHIP-000164:L2",
+              "actual_arrival_time": "2025-09-30T09:42:54.72Z"
+            },
+            {
+              "service_id": "SVC-37336995968ed1",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "VNSGN",
+              "departure_time": "2025-10-15T00:00:00Z",
+              "arrival_time": "2025-10-17T11:15:47.52Z",
+              "modeled_cost_usd": 1203.12,
+              "transit_days": 2.4693,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-10-17T11:15:47.52Z",
+          "deadline_slack_hours": 396.7368,
+          "modeled_replacement_cost_usd": 1203.12,
+          "full_revised_modeled_cost_usd": 6061.24,
+          "additional_cost_vs_original_usd": 0.0,
+          "additional_delay_vs_original_hours": 336.0,
+          "replacement_leg_count": 1,
+          "replacement_transfer_count": 0,
+          "same_service_rescheduling": true,
+          "changed_service": false,
+          "changed_intermediate_port": false,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-03T11:15:47.52Z",
+          "hard_deadline": "2025-11-03T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-37336995968ed1"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 0,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "0.00",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 2,
+          "raw_timed_rank": 2
+        }
+      ],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 86,
+        "completed_candidates": 2,
+        "hard_deadline_pruned_candidates": 0,
+        "hard_deadline_pruned_prefixes": 536,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 2,
+        "base_policy_feasible_candidate_count": 2,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "EARLIEST_ETA"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-000212",
+      "recovery_status": "RECOVERED",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 3,
+      "ranked_alternatives": [
+        {
+          "alternative_id": "ALT-2a503e7cc7d44211070ed5f9",
+          "ordered_service_ids": [
+            "SVC-9487ce0240e2d0"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "JPYOK"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-9487ce0240e2d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "JPYOK",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-15T19:23:05.28Z",
+              "modeled_cost_usd": 1941.08,
+              "transit_days": 7.8077,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "NLRTM",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 1571.08,
+              "origin_port_id": "ESPNY",
+              "planned_arrival": 250.1311,
+              "planned_departure": 245.0,
+              "sequence": 1,
+              "service_id": "SVC-ce195ab1daaeaf",
+              "leg_id": "PLAN-SHIP-000212:L1"
+            },
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 3682.52,
+              "origin_port_id": "NLRTM",
+              "planned_arrival": 272.4048,
+              "planned_departure": 252.0,
+              "sequence": 2,
+              "service_id": "SVC-e3ab1786547e47",
+              "leg_id": "PLAN-SHIP-000212:L2",
+              "actual_arrival_time": "2025-09-30T09:42:54.72Z"
+            },
+            {
+              "service_id": "SVC-9487ce0240e2d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "JPYOK",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-15T19:23:05.28Z",
+              "modeled_cost_usd": 1941.08,
+              "transit_days": 7.8077,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-10-15T19:23:05.28Z",
+          "deadline_slack_hours": 172.6152,
+          "modeled_replacement_cost_usd": 1941.08,
+          "full_revised_modeled_cost_usd": 7194.68,
+          "additional_cost_vs_original_usd": 0.0,
+          "additional_delay_vs_original_hours": 168.0,
+          "replacement_leg_count": 1,
+          "replacement_transfer_count": 0,
+          "same_service_rescheduling": true,
+          "changed_service": false,
+          "changed_intermediate_port": false,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-08T19:23:05.28Z",
+          "hard_deadline": "2025-10-23T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-9487ce0240e2d0"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 0,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "0.00",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 1,
+          "raw_timed_rank": 1
+        },
+        {
+          "alternative_id": "ALT-45a8859862b1312ac2e4573c",
+          "ordered_service_ids": [
+            "SVC-c88aa6c1b50312",
+            "SVC-fa2b9f1f0d9ce3"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "CNSGH",
+            "JPYOK"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-c88aa6c1b50312",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "CNSGH",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-14T02:58:24.96Z",
+              "modeled_cost_usd": 1708.32,
+              "transit_days": 6.1239,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-fa2b9f1f0d9ce3",
+              "origin_port_id": "CNSGH",
+              "destination_port_id": "JPYOK",
+              "departure_time": "2025-10-15T00:00:00Z",
+              "arrival_time": "2025-10-18T09:16:50.88Z",
+              "modeled_cost_usd": 1329.96,
+              "transit_days": 3.3867,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "NLRTM",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 1571.08,
+              "origin_port_id": "ESPNY",
+              "planned_arrival": 250.1311,
+              "planned_departure": 245.0,
+              "sequence": 1,
+              "service_id": "SVC-ce195ab1daaeaf",
+              "leg_id": "PLAN-SHIP-000212:L1"
+            },
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 3682.52,
+              "origin_port_id": "NLRTM",
+              "planned_arrival": 272.4048,
+              "planned_departure": 252.0,
+              "sequence": 2,
+              "service_id": "SVC-e3ab1786547e47",
+              "leg_id": "PLAN-SHIP-000212:L2",
+              "actual_arrival_time": "2025-09-30T09:42:54.72Z"
+            },
+            {
+              "service_id": "SVC-c88aa6c1b50312",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "CNSGH",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-14T02:58:24.96Z",
+              "modeled_cost_usd": 1708.32,
+              "transit_days": 6.1239,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-fa2b9f1f0d9ce3",
+              "origin_port_id": "CNSGH",
+              "destination_port_id": "JPYOK",
+              "departure_time": "2025-10-15T00:00:00Z",
+              "arrival_time": "2025-10-18T09:16:50.88Z",
+              "modeled_cost_usd": 1329.96,
+              "transit_days": 3.3867,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-10-18T09:16:50.88Z",
+          "deadline_slack_hours": 110.7192,
+          "modeled_replacement_cost_usd": 3038.28,
+          "full_revised_modeled_cost_usd": 8291.88,
+          "additional_cost_vs_original_usd": 1097.2,
+          "additional_delay_vs_original_hours": 229.896,
+          "replacement_leg_count": 2,
+          "replacement_transfer_count": 1,
+          "same_service_rescheduling": false,
+          "changed_service": true,
+          "changed_intermediate_port": true,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-08T19:23:05.28Z",
+          "hard_deadline": "2025-10-23T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-c88aa6c1b50312"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 1,
+              "service_id": "SVC-fa2b9f1f0d9ce3"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 1,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 1,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "1097.20",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 2,
+          "raw_timed_rank": 2
+        },
+        {
+          "alternative_id": "ALT-a3b35a49e01c925dbbd29eb3",
+          "ordered_service_ids": [
+            "SVC-9487ce0240e2d0"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "JPYOK"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-9487ce0240e2d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "JPYOK",
+              "departure_time": "2025-10-15T00:00:00Z",
+              "arrival_time": "2025-10-22T19:23:05.28Z",
+              "modeled_cost_usd": 1941.08,
+              "transit_days": 7.8077,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "NLRTM",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 1571.08,
+              "origin_port_id": "ESPNY",
+              "planned_arrival": 250.1311,
+              "planned_departure": 245.0,
+              "sequence": 1,
+              "service_id": "SVC-ce195ab1daaeaf",
+              "leg_id": "PLAN-SHIP-000212:L1"
+            },
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 3682.52,
+              "origin_port_id": "NLRTM",
+              "planned_arrival": 272.4048,
+              "planned_departure": 252.0,
+              "sequence": 2,
+              "service_id": "SVC-e3ab1786547e47",
+              "leg_id": "PLAN-SHIP-000212:L2",
+              "actual_arrival_time": "2025-09-30T09:42:54.72Z"
+            },
+            {
+              "service_id": "SVC-9487ce0240e2d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "JPYOK",
+              "departure_time": "2025-10-15T00:00:00Z",
+              "arrival_time": "2025-10-22T19:23:05.28Z",
+              "modeled_cost_usd": 1941.08,
+              "transit_days": 7.8077,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-10-22T19:23:05.28Z",
+          "deadline_slack_hours": 4.6152,
+          "modeled_replacement_cost_usd": 1941.08,
+          "full_revised_modeled_cost_usd": 7194.68,
+          "additional_cost_vs_original_usd": 0.0,
+          "additional_delay_vs_original_hours": 336.0,
+          "replacement_leg_count": 1,
+          "replacement_transfer_count": 0,
+          "same_service_rescheduling": true,
+          "changed_service": false,
+          "changed_intermediate_port": false,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-08T19:23:05.28Z",
+          "hard_deadline": "2025-10-23T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-9487ce0240e2d0"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 0,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "0.00",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 3,
+          "raw_timed_rank": 3
+        }
+      ],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 29,
+        "completed_candidates": 3,
+        "hard_deadline_pruned_candidates": 23,
+        "hard_deadline_pruned_prefixes": 105,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 3,
+        "base_policy_feasible_candidate_count": 3,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "EARLIEST_ETA"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-000630",
+      "recovery_status": "RECOVERED",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 5,
+      "ranked_alternatives": [
+        {
+          "alternative_id": "ALT-84f5e0b8ac6f7b26866d85e5",
+          "ordered_service_ids": [
+            "SVC-35a7482f2af1d0",
+            "SVC-534311f36a1cb7"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "NLRTM",
+            "DEHAM"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-35a7482f2af1d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-28T09:42:54.72Z",
+              "modeled_cost_usd": 2761.89,
+              "transit_days": 20.4048,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-534311f36a1cb7",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "DEHAM",
+              "departure_time": "2025-10-29T00:00:00Z",
+              "arrival_time": "2025-10-30T17:21:15.84Z",
+              "modeled_cost_usd": 824.97,
+              "transit_days": 1.7231,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 1281.24,
+              "origin_port_id": "CNSGH",
+              "planned_arrival": 272.1239,
+              "planned_departure": 266.0,
+              "sequence": 1,
+              "service_id": "SVC-e7414655dd419e",
+              "leg_id": "PLAN-SHIP-000630:L1",
+              "actual_arrival_time": "2025-09-30T02:58:24.96Z"
+            },
+            {
+              "service_id": "SVC-35a7482f2af1d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-28T09:42:54.72Z",
+              "modeled_cost_usd": 2761.89,
+              "transit_days": 20.4048,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-534311f36a1cb7",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "DEHAM",
+              "departure_time": "2025-10-29T00:00:00Z",
+              "arrival_time": "2025-10-30T17:21:15.84Z",
+              "modeled_cost_usd": 824.97,
+              "transit_days": 1.7231,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-10-30T17:21:15.84Z",
+          "deadline_slack_hours": 198.6456,
+          "modeled_replacement_cost_usd": 3586.86,
+          "full_revised_modeled_cost_usd": 4868.1,
+          "additional_cost_vs_original_usd": 3.03,
+          "additional_delay_vs_original_hours": 157.5816,
+          "replacement_leg_count": 2,
+          "replacement_transfer_count": 1,
+          "same_service_rescheduling": false,
+          "changed_service": true,
+          "changed_intermediate_port": true,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-24T03:46:22.08Z",
+          "hard_deadline": "2025-11-08T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-35a7482f2af1d0"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 1,
+              "service_id": "SVC-534311f36a1cb7"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 1,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 1,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "3.03",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 1,
+          "raw_timed_rank": 1
+        },
+        {
+          "alternative_id": "ALT-311e17f152199a2fe15d5de6",
+          "ordered_service_ids": [
+            "SVC-5c819508b9dd64",
+            "SVC-6652d23b5ce744"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "FRLEH",
+            "DEHAM"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-5c819508b9dd64",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "FRLEH",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-27T22:35:45.6Z",
+              "modeled_cost_usd": 2713.86,
+              "transit_days": 19.9415,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-6652d23b5ce744",
+              "origin_port_id": "FRLEH",
+              "destination_port_id": "DEHAM",
+              "departure_time": "2025-10-29T00:00:00Z",
+              "arrival_time": "2025-10-31T03:46:22.08Z",
+              "modeled_cost_usd": 869.97,
+              "transit_days": 2.1572,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 1281.24,
+              "origin_port_id": "CNSGH",
+              "planned_arrival": 272.1239,
+              "planned_departure": 266.0,
+              "sequence": 1,
+              "service_id": "SVC-e7414655dd419e",
+              "leg_id": "PLAN-SHIP-000630:L1",
+              "actual_arrival_time": "2025-09-30T02:58:24.96Z"
+            },
+            {
+              "service_id": "SVC-5c819508b9dd64",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "FRLEH",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-27T22:35:45.6Z",
+              "modeled_cost_usd": 2713.86,
+              "transit_days": 19.9415,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-6652d23b5ce744",
+              "origin_port_id": "FRLEH",
+              "destination_port_id": "DEHAM",
+              "departure_time": "2025-10-29T00:00:00Z",
+              "arrival_time": "2025-10-31T03:46:22.08Z",
+              "modeled_cost_usd": 869.97,
+              "transit_days": 2.1572,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-10-31T03:46:22.08Z",
+          "deadline_slack_hours": 188.2272,
+          "modeled_replacement_cost_usd": 3583.83,
+          "full_revised_modeled_cost_usd": 4865.07,
+          "additional_cost_vs_original_usd": 0.0,
+          "additional_delay_vs_original_hours": 168.0,
+          "replacement_leg_count": 2,
+          "replacement_transfer_count": 1,
+          "same_service_rescheduling": true,
+          "changed_service": false,
+          "changed_intermediate_port": false,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-24T03:46:22.08Z",
+          "hard_deadline": "2025-11-08T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-5c819508b9dd64"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 1,
+              "service_id": "SVC-6652d23b5ce744"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 1,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 1,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "0.00",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 2,
+          "raw_timed_rank": 2
+        },
+        {
+          "alternative_id": "ALT-f695b19dcfd45ad0956d86d2",
+          "ordered_service_ids": [
+            "SVC-35a7482f2af1d0",
+            "SVC-534311f36a1cb7"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "NLRTM",
+            "DEHAM"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-35a7482f2af1d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-28T09:42:54.72Z",
+              "modeled_cost_usd": 2761.89,
+              "transit_days": 20.4048,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-534311f36a1cb7",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "DEHAM",
+              "departure_time": "2025-11-05T00:00:00Z",
+              "arrival_time": "2025-11-06T17:21:15.84Z",
+              "modeled_cost_usd": 824.97,
+              "transit_days": 1.7231,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 1281.24,
+              "origin_port_id": "CNSGH",
+              "planned_arrival": 272.1239,
+              "planned_departure": 266.0,
+              "sequence": 1,
+              "service_id": "SVC-e7414655dd419e",
+              "leg_id": "PLAN-SHIP-000630:L1",
+              "actual_arrival_time": "2025-09-30T02:58:24.96Z"
+            },
+            {
+              "service_id": "SVC-35a7482f2af1d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-28T09:42:54.72Z",
+              "modeled_cost_usd": 2761.89,
+              "transit_days": 20.4048,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-534311f36a1cb7",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "DEHAM",
+              "departure_time": "2025-11-05T00:00:00Z",
+              "arrival_time": "2025-11-06T17:21:15.84Z",
+              "modeled_cost_usd": 824.97,
+              "transit_days": 1.7231,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-11-06T17:21:15.84Z",
+          "deadline_slack_hours": 30.6456,
+          "modeled_replacement_cost_usd": 3586.86,
+          "full_revised_modeled_cost_usd": 4868.1,
+          "additional_cost_vs_original_usd": 3.03,
+          "additional_delay_vs_original_hours": 325.5816,
+          "replacement_leg_count": 2,
+          "replacement_transfer_count": 1,
+          "same_service_rescheduling": false,
+          "changed_service": true,
+          "changed_intermediate_port": true,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-24T03:46:22.08Z",
+          "hard_deadline": "2025-11-08T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-35a7482f2af1d0"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 1,
+              "service_id": "SVC-534311f36a1cb7"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 1,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 1,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "3.03",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 3,
+          "raw_timed_rank": 3
+        },
+        {
+          "alternative_id": "ALT-e76c245d891656abf8b7f06f",
+          "ordered_service_ids": [
+            "SVC-35a7482f2af1d0",
+            "SVC-534311f36a1cb7"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "NLRTM",
+            "DEHAM"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-35a7482f2af1d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-15T00:00:00Z",
+              "arrival_time": "2025-11-04T09:42:54.72Z",
+              "modeled_cost_usd": 2761.89,
+              "transit_days": 20.4048,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-534311f36a1cb7",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "DEHAM",
+              "departure_time": "2025-11-05T00:00:00Z",
+              "arrival_time": "2025-11-06T17:21:15.84Z",
+              "modeled_cost_usd": 824.97,
+              "transit_days": 1.7231,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 1281.24,
+              "origin_port_id": "CNSGH",
+              "planned_arrival": 272.1239,
+              "planned_departure": 266.0,
+              "sequence": 1,
+              "service_id": "SVC-e7414655dd419e",
+              "leg_id": "PLAN-SHIP-000630:L1",
+              "actual_arrival_time": "2025-09-30T02:58:24.96Z"
+            },
+            {
+              "service_id": "SVC-35a7482f2af1d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-15T00:00:00Z",
+              "arrival_time": "2025-11-04T09:42:54.72Z",
+              "modeled_cost_usd": 2761.89,
+              "transit_days": 20.4048,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-534311f36a1cb7",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "DEHAM",
+              "departure_time": "2025-11-05T00:00:00Z",
+              "arrival_time": "2025-11-06T17:21:15.84Z",
+              "modeled_cost_usd": 824.97,
+              "transit_days": 1.7231,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-11-06T17:21:15.84Z",
+          "deadline_slack_hours": 30.6456,
+          "modeled_replacement_cost_usd": 3586.86,
+          "full_revised_modeled_cost_usd": 4868.1,
+          "additional_cost_vs_original_usd": 3.03,
+          "additional_delay_vs_original_hours": 325.5816,
+          "replacement_leg_count": 2,
+          "replacement_transfer_count": 1,
+          "same_service_rescheduling": false,
+          "changed_service": true,
+          "changed_intermediate_port": true,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-24T03:46:22.08Z",
+          "hard_deadline": "2025-11-08T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-35a7482f2af1d0"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 1,
+              "service_id": "SVC-534311f36a1cb7"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 1,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 1,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "3.03",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 4,
+          "raw_timed_rank": 4
+        },
+        {
+          "alternative_id": "ALT-20125e377b12ef9e897441d6",
+          "ordered_service_ids": [
+            "SVC-5c819508b9dd64",
+            "SVC-e94d50a21218c5",
+            "SVC-534311f36a1cb7"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "FRLEH",
+            "NLRTM",
+            "DEHAM"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-5c819508b9dd64",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "FRLEH",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-27T22:35:45.6Z",
+              "modeled_cost_usd": 2713.86,
+              "transit_days": 19.9415,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-e94d50a21218c5",
+              "origin_port_id": "FRLEH",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-29T00:00:00Z",
+              "arrival_time": "2025-10-30T13:47:16.8Z",
+              "modeled_cost_usd": 809.55,
+              "transit_days": 1.5745,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-534311f36a1cb7",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "DEHAM",
+              "departure_time": "2025-11-05T00:00:00Z",
+              "arrival_time": "2025-11-06T17:21:15.84Z",
+              "modeled_cost_usd": 824.97,
+              "transit_days": 1.7231,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 1281.24,
+              "origin_port_id": "CNSGH",
+              "planned_arrival": 272.1239,
+              "planned_departure": 266.0,
+              "sequence": 1,
+              "service_id": "SVC-e7414655dd419e",
+              "leg_id": "PLAN-SHIP-000630:L1",
+              "actual_arrival_time": "2025-09-30T02:58:24.96Z"
+            },
+            {
+              "service_id": "SVC-5c819508b9dd64",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "FRLEH",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-27T22:35:45.6Z",
+              "modeled_cost_usd": 2713.86,
+              "transit_days": 19.9415,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-e94d50a21218c5",
+              "origin_port_id": "FRLEH",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-29T00:00:00Z",
+              "arrival_time": "2025-10-30T13:47:16.8Z",
+              "modeled_cost_usd": 809.55,
+              "transit_days": 1.5745,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-534311f36a1cb7",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "DEHAM",
+              "departure_time": "2025-11-05T00:00:00Z",
+              "arrival_time": "2025-11-06T17:21:15.84Z",
+              "modeled_cost_usd": 824.97,
+              "transit_days": 1.7231,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-11-06T17:21:15.84Z",
+          "deadline_slack_hours": 30.6456,
+          "modeled_replacement_cost_usd": 4348.38,
+          "full_revised_modeled_cost_usd": 5629.62,
+          "additional_cost_vs_original_usd": 764.55,
+          "additional_delay_vs_original_hours": 325.5816,
+          "replacement_leg_count": 3,
+          "replacement_transfer_count": 2,
+          "same_service_rescheduling": false,
+          "changed_service": true,
+          "changed_intermediate_port": true,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-24T03:46:22.08Z",
+          "hard_deadline": "2025-11-08T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-5c819508b9dd64"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 1,
+              "service_id": "SVC-e94d50a21218c5"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 1,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 2,
+              "service_id": "SVC-534311f36a1cb7"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 2
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 2
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 2
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 2
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 2,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 2
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 2
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 2
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 2
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 2,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "764.55",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 5,
+          "raw_timed_rank": 5
+        }
+      ],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 163,
+        "completed_candidates": 10,
+        "hard_deadline_pruned_candidates": 56,
+        "hard_deadline_pruned_prefixes": 1018,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 10,
+        "base_policy_feasible_candidate_count": 10,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "EARLIEST_ETA"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-000997",
+      "recovery_status": "RECOVERED",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 5,
+      "ranked_alternatives": [
+        {
+          "alternative_id": "ALT-8b9e1f276f3b13247d60936d",
+          "ordered_service_ids": [
+            "SVC-5c819508b9dd64"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "FRLEH"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-5c819508b9dd64",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "FRLEH",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-27T22:35:45.6Z",
+              "modeled_cost_usd": 1809.24,
+              "transit_days": 19.9415,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 905.88,
+              "origin_port_id": "KRPUS",
+              "planned_arrival": 265.8721,
+              "planned_departure": 259.0,
+              "sequence": 1,
+              "service_id": "SVC-f9a6678acbf541",
+              "leg_id": "PLAN-SHIP-000997:L1",
+              "actual_arrival_time": "2025-09-23T20:55:49.44Z"
+            },
+            {
+              "service_id": "SVC-5c819508b9dd64",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "FRLEH",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-27T22:35:45.6Z",
+              "modeled_cost_usd": 1809.24,
+              "transit_days": 19.9415,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-10-27T22:35:45.6Z",
+          "deadline_slack_hours": 553.404,
+          "modeled_replacement_cost_usd": 1809.24,
+          "full_revised_modeled_cost_usd": 2715.12,
+          "additional_cost_vs_original_usd": 0.0,
+          "additional_delay_vs_original_hours": 168.0,
+          "replacement_leg_count": 1,
+          "replacement_transfer_count": 0,
+          "same_service_rescheduling": true,
+          "changed_service": false,
+          "changed_intermediate_port": false,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-20T22:35:45.6Z",
+          "hard_deadline": "2025-11-20T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-5c819508b9dd64"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 0,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "0.00",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 1,
+          "raw_timed_rank": 1
+        },
+        {
+          "alternative_id": "ALT-93594e693a323b4ee086d74e",
+          "ordered_service_ids": [
+            "SVC-35a7482f2af1d0",
+            "SVC-84df03a882c74b"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "NLRTM",
+            "FRLEH"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-35a7482f2af1d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-28T09:42:54.72Z",
+              "modeled_cost_usd": 1841.26,
+              "transit_days": 20.4048,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-84df03a882c74b",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "FRLEH",
+              "departure_time": "2025-10-29T00:00:00Z",
+              "arrival_time": "2025-10-30T13:47:16.8Z",
+              "modeled_cost_usd": 539.7,
+              "transit_days": 1.5745,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 905.88,
+              "origin_port_id": "KRPUS",
+              "planned_arrival": 265.8721,
+              "planned_departure": 259.0,
+              "sequence": 1,
+              "service_id": "SVC-f9a6678acbf541",
+              "leg_id": "PLAN-SHIP-000997:L1",
+              "actual_arrival_time": "2025-09-23T20:55:49.44Z"
+            },
+            {
+              "service_id": "SVC-35a7482f2af1d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-28T09:42:54.72Z",
+              "modeled_cost_usd": 1841.26,
+              "transit_days": 20.4048,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-84df03a882c74b",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "FRLEH",
+              "departure_time": "2025-10-29T00:00:00Z",
+              "arrival_time": "2025-10-30T13:47:16.8Z",
+              "modeled_cost_usd": 539.7,
+              "transit_days": 1.5745,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-10-30T13:47:16.8Z",
+          "deadline_slack_hours": 490.212,
+          "modeled_replacement_cost_usd": 2380.96,
+          "full_revised_modeled_cost_usd": 3286.84,
+          "additional_cost_vs_original_usd": 571.72,
+          "additional_delay_vs_original_hours": 231.192,
+          "replacement_leg_count": 2,
+          "replacement_transfer_count": 1,
+          "same_service_rescheduling": false,
+          "changed_service": true,
+          "changed_intermediate_port": true,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-20T22:35:45.6Z",
+          "hard_deadline": "2025-11-20T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-35a7482f2af1d0"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 1,
+              "service_id": "SVC-84df03a882c74b"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 1,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 1,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "571.72",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 2,
+          "raw_timed_rank": 2
+        },
+        {
+          "alternative_id": "ALT-3eabc34a6476b1c338a9137d",
+          "ordered_service_ids": [
+            "SVC-5c819508b9dd64"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "FRLEH"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-5c819508b9dd64",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "FRLEH",
+              "departure_time": "2025-10-15T00:00:00Z",
+              "arrival_time": "2025-11-03T22:35:45.6Z",
+              "modeled_cost_usd": 1809.24,
+              "transit_days": 19.9415,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 905.88,
+              "origin_port_id": "KRPUS",
+              "planned_arrival": 265.8721,
+              "planned_departure": 259.0,
+              "sequence": 1,
+              "service_id": "SVC-f9a6678acbf541",
+              "leg_id": "PLAN-SHIP-000997:L1",
+              "actual_arrival_time": "2025-09-23T20:55:49.44Z"
+            },
+            {
+              "service_id": "SVC-5c819508b9dd64",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "FRLEH",
+              "departure_time": "2025-10-15T00:00:00Z",
+              "arrival_time": "2025-11-03T22:35:45.6Z",
+              "modeled_cost_usd": 1809.24,
+              "transit_days": 19.9415,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-11-03T22:35:45.6Z",
+          "deadline_slack_hours": 385.404,
+          "modeled_replacement_cost_usd": 1809.24,
+          "full_revised_modeled_cost_usd": 2715.12,
+          "additional_cost_vs_original_usd": 0.0,
+          "additional_delay_vs_original_hours": 336.0,
+          "replacement_leg_count": 1,
+          "replacement_transfer_count": 0,
+          "same_service_rescheduling": true,
+          "changed_service": false,
+          "changed_intermediate_port": false,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-20T22:35:45.6Z",
+          "hard_deadline": "2025-11-20T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-5c819508b9dd64"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 0,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "0.00",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 3,
+          "raw_timed_rank": 3
+        },
+        {
+          "alternative_id": "ALT-6ac8acc951c1ce586d40f0ed",
+          "ordered_service_ids": [
+            "SVC-35a7482f2af1d0",
+            "SVC-84df03a882c74b"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "NLRTM",
+            "FRLEH"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-35a7482f2af1d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-28T09:42:54.72Z",
+              "modeled_cost_usd": 1841.26,
+              "transit_days": 20.4048,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-84df03a882c74b",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "FRLEH",
+              "departure_time": "2025-11-05T00:00:00Z",
+              "arrival_time": "2025-11-06T13:47:16.8Z",
+              "modeled_cost_usd": 539.7,
+              "transit_days": 1.5745,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 905.88,
+              "origin_port_id": "KRPUS",
+              "planned_arrival": 265.8721,
+              "planned_departure": 259.0,
+              "sequence": 1,
+              "service_id": "SVC-f9a6678acbf541",
+              "leg_id": "PLAN-SHIP-000997:L1",
+              "actual_arrival_time": "2025-09-23T20:55:49.44Z"
+            },
+            {
+              "service_id": "SVC-35a7482f2af1d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-28T09:42:54.72Z",
+              "modeled_cost_usd": 1841.26,
+              "transit_days": 20.4048,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-84df03a882c74b",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "FRLEH",
+              "departure_time": "2025-11-05T00:00:00Z",
+              "arrival_time": "2025-11-06T13:47:16.8Z",
+              "modeled_cost_usd": 539.7,
+              "transit_days": 1.5745,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-11-06T13:47:16.8Z",
+          "deadline_slack_hours": 322.212,
+          "modeled_replacement_cost_usd": 2380.96,
+          "full_revised_modeled_cost_usd": 3286.84,
+          "additional_cost_vs_original_usd": 571.72,
+          "additional_delay_vs_original_hours": 399.192,
+          "replacement_leg_count": 2,
+          "replacement_transfer_count": 1,
+          "same_service_rescheduling": false,
+          "changed_service": true,
+          "changed_intermediate_port": true,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-20T22:35:45.6Z",
+          "hard_deadline": "2025-11-20T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-35a7482f2af1d0"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 1,
+              "service_id": "SVC-84df03a882c74b"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 1,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 1,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "571.72",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 4,
+          "raw_timed_rank": 4
+        },
+        {
+          "alternative_id": "ALT-d1e7fc398c1268771d5975bc",
+          "ordered_service_ids": [
+            "SVC-35a7482f2af1d0",
+            "SVC-84df03a882c74b"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "NLRTM",
+            "FRLEH"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-35a7482f2af1d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-15T00:00:00Z",
+              "arrival_time": "2025-11-04T09:42:54.72Z",
+              "modeled_cost_usd": 1841.26,
+              "transit_days": 20.4048,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-84df03a882c74b",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "FRLEH",
+              "departure_time": "2025-11-05T00:00:00Z",
+              "arrival_time": "2025-11-06T13:47:16.8Z",
+              "modeled_cost_usd": 539.7,
+              "transit_days": 1.5745,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 905.88,
+              "origin_port_id": "KRPUS",
+              "planned_arrival": 265.8721,
+              "planned_departure": 259.0,
+              "sequence": 1,
+              "service_id": "SVC-f9a6678acbf541",
+              "leg_id": "PLAN-SHIP-000997:L1",
+              "actual_arrival_time": "2025-09-23T20:55:49.44Z"
+            },
+            {
+              "service_id": "SVC-35a7482f2af1d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "NLRTM",
+              "departure_time": "2025-10-15T00:00:00Z",
+              "arrival_time": "2025-11-04T09:42:54.72Z",
+              "modeled_cost_usd": 1841.26,
+              "transit_days": 20.4048,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-84df03a882c74b",
+              "origin_port_id": "NLRTM",
+              "destination_port_id": "FRLEH",
+              "departure_time": "2025-11-05T00:00:00Z",
+              "arrival_time": "2025-11-06T13:47:16.8Z",
+              "modeled_cost_usd": 539.7,
+              "transit_days": 1.5745,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-11-06T13:47:16.8Z",
+          "deadline_slack_hours": 322.212,
+          "modeled_replacement_cost_usd": 2380.96,
+          "full_revised_modeled_cost_usd": 3286.84,
+          "additional_cost_vs_original_usd": 571.72,
+          "additional_delay_vs_original_hours": 399.192,
+          "replacement_leg_count": 2,
+          "replacement_transfer_count": 1,
+          "same_service_rescheduling": false,
+          "changed_service": true,
+          "changed_intermediate_port": true,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-20T22:35:45.6Z",
+          "hard_deadline": "2025-11-20T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-35a7482f2af1d0"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 1,
+              "service_id": "SVC-84df03a882c74b"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 1,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 1,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "571.72",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 5,
+          "raw_timed_rank": 5
+        }
+      ],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 438,
+        "completed_candidates": 17,
+        "hard_deadline_pruned_candidates": 105,
+        "hard_deadline_pruned_prefixes": 2680,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 17,
+        "base_policy_feasible_candidate_count": 17,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "EARLIEST_ETA"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-EXP-000098",
+      "recovery_status": "RECOVERED",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 1,
+      "ranked_alternatives": [
+        {
+          "alternative_id": "ALT-b963c4cdd6b94ae9006a17ef",
+          "ordered_service_ids": [
+            "SVC-da4bc9ff69bcf4"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "THLCH"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-da4bc9ff69bcf4",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "THLCH",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-10T20:35:22.56Z",
+              "modeled_cost_usd": 628.42,
+              "transit_days": 2.8579,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 2382.48,
+              "origin_port_id": "USHOU",
+              "planned_arrival": 266.2349,
+              "planned_departure": 238.0,
+              "sequence": 1,
+              "service_id": "SVC-EXP-22b2451cab3745",
+              "leg_id": "PLAN-SHIP-EXP-000098:L1",
+              "actual_arrival_time": "2025-09-24T05:38:15.36Z"
+            },
+            {
+              "service_id": "SVC-da4bc9ff69bcf4",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "THLCH",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-10T20:35:22.56Z",
+              "modeled_cost_usd": 628.42,
+              "transit_days": 2.8579,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-10-10T20:35:22.56Z",
+          "deadline_slack_hours": 3.4104,
+          "modeled_replacement_cost_usd": 628.42,
+          "full_revised_modeled_cost_usd": 3010.9,
+          "additional_cost_vs_original_usd": 0.0,
+          "additional_delay_vs_original_hours": 168.0,
+          "replacement_leg_count": 1,
+          "replacement_transfer_count": 0,
+          "same_service_rescheduling": true,
+          "changed_service": false,
+          "changed_intermediate_port": false,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-03T20:35:22.56Z",
+          "hard_deadline": "2025-10-11T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-da4bc9ff69bcf4"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 0,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "0.00",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 1,
+          "raw_timed_rank": 1
+        }
+      ],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 4,
+        "completed_candidates": 1,
+        "hard_deadline_pruned_candidates": 1,
+        "hard_deadline_pruned_prefixes": 38,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 1,
+        "base_policy_feasible_candidate_count": 1,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "EARLIEST_ETA"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-EXP-000339",
+      "recovery_status": "RECOVERED",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 2,
+      "ranked_alternatives": [
+        {
+          "alternative_id": "ALT-f01dd40b0b28e1c55595f02a",
+          "ordered_service_ids": [
+            "SVC-EXP-0a46814e21d98e"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "CNQIN"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-EXP-0a46814e21d98e",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "CNQIN",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-14T17:39:41.76Z",
+              "modeled_cost_usd": 896.46,
+              "transit_days": 6.7359,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 1290.92,
+              "origin_port_id": "ZADUR",
+              "planned_arrival": 271.4428,
+              "planned_departure": 259.0,
+              "sequence": 1,
+              "service_id": "SVC-3df59952b4298f",
+              "leg_id": "PLAN-SHIP-EXP-000339:L1",
+              "actual_arrival_time": "2025-09-29T10:37:37.92Z"
+            },
+            {
+              "service_id": "SVC-EXP-0a46814e21d98e",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "CNQIN",
+              "departure_time": "2025-10-08T00:00:00Z",
+              "arrival_time": "2025-10-14T17:39:41.76Z",
+              "modeled_cost_usd": 896.46,
+              "transit_days": 6.7359,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-10-14T17:39:41.76Z",
+          "deadline_slack_hours": 174.3384,
+          "modeled_replacement_cost_usd": 896.46,
+          "full_revised_modeled_cost_usd": 2187.38,
+          "additional_cost_vs_original_usd": 0.0,
+          "additional_delay_vs_original_hours": 168.0,
+          "replacement_leg_count": 1,
+          "replacement_transfer_count": 0,
+          "same_service_rescheduling": true,
+          "changed_service": false,
+          "changed_intermediate_port": false,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-07T17:39:41.76Z",
+          "hard_deadline": "2025-10-22T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-EXP-0a46814e21d98e"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 0,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "0.00",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 1,
+          "raw_timed_rank": 1
+        },
+        {
+          "alternative_id": "ALT-0071719cb3a77b2b538be422",
+          "ordered_service_ids": [
+            "SVC-EXP-0a46814e21d98e"
+          ],
+          "ordered_port_sequence": [
+            "SGSIN",
+            "CNQIN"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-EXP-0a46814e21d98e",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "CNQIN",
+              "departure_time": "2025-10-15T00:00:00Z",
+              "arrival_time": "2025-10-21T17:39:41.76Z",
+              "modeled_cost_usd": 896.46,
+              "transit_days": 6.7359,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "destination_port_id": "SGSIN",
+              "min_transfer_hours": 12.0,
+              "modeled_cost_usd": 1290.92,
+              "origin_port_id": "ZADUR",
+              "planned_arrival": 271.4428,
+              "planned_departure": 259.0,
+              "sequence": 1,
+              "service_id": "SVC-3df59952b4298f",
+              "leg_id": "PLAN-SHIP-EXP-000339:L1",
+              "actual_arrival_time": "2025-09-29T10:37:37.92Z"
+            },
+            {
+              "service_id": "SVC-EXP-0a46814e21d98e",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "CNQIN",
+              "departure_time": "2025-10-15T00:00:00Z",
+              "arrival_time": "2025-10-21T17:39:41.76Z",
+              "modeled_cost_usd": 896.46,
+              "transit_days": 6.7359,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-10-21T17:39:41.76Z",
+          "deadline_slack_hours": 6.3384,
+          "modeled_replacement_cost_usd": 896.46,
+          "full_revised_modeled_cost_usd": 2187.38,
+          "additional_cost_vs_original_usd": 0.0,
+          "additional_delay_vs_original_hours": 336.0,
+          "replacement_leg_count": 1,
+          "replacement_transfer_count": 0,
+          "same_service_rescheduling": true,
+          "changed_service": false,
+          "changed_intermediate_port": false,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-10-07T17:39:41.76Z",
+          "hard_deadline": "2025-10-22T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-EXP-0a46814e21d98e"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 0,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "0.00",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-001-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 2,
+          "raw_timed_rank": 2
+        }
+      ],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 27,
+        "completed_candidates": 2,
+        "hard_deadline_pruned_candidates": 0,
+        "hard_deadline_pruned_prefixes": 130,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 2,
+        "base_policy_feasible_candidate_count": 2,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "EARLIEST_ETA"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    }
+  ]
+}

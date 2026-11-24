@@ -1,0 +1,63 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-011",
+  "category": "Delay interacting with a later port closure",
+  "coverage_objective": "Delay-shifted arrival is tested against a later arrival closure.",
+  "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+  "dataset_manifest_declared_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+  "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "reference_methodology": "independent-reference-v1",
+  "scenario_selection_evidence": "SHIP-000001 L1 departure and arrival anchor the delay; arrival closure surrounds the delayed arrival, not the planned arrival.",
+  "scenario_selection_check": {
+    "verified": true,
+    "cause_trace": [
+      {
+        "leg_id": "PLAN-SHIP-000001:L1",
+        "leg_index": 0,
+        "service_id": "SVC-2ea64b2fee3ba2",
+        "planned_departure": "2025-09-24T00:00:00.000000Z",
+        "planned_arrival": "2025-09-26T11:15:47.520000Z",
+        "event_id": "SC-011-E1",
+        "type": "SERVICE_DELAY",
+        "operation": "DEPARTURE",
+        "reason_code": "SERVICE_DELAY_DEPARTURE_OVERLAP",
+        "delay_hours": "24",
+        "calculation": "2025-09-24T00:00:00.000000Z in [2025-09-24T00:00:00.000000Z, 2025-09-24T01:00:00.000000Z); delay=24h"
+      },
+      {
+        "leg_id": "PLAN-SHIP-000001:L1",
+        "leg_index": 0,
+        "service_id": "SVC-2ea64b2fee3ba2",
+        "planned_departure": "2025-09-24T00:00:00.000000Z",
+        "planned_arrival": "2025-09-26T11:15:47.520000Z",
+        "event_id": "SC-011-E2",
+        "type": "PORT_CLOSURE",
+        "operation": "ARRIVAL",
+        "reason_code": "PORT_CLOSURE_ARRIVAL_OVERLAP",
+        "actual_arrival": "2025-09-27T11:15:47.520000Z",
+        "calculation": "2025-09-27T11:15:47.520000Z in [2025-09-27T10:45:47.000000Z, 2025-09-27T11:45:47.000000Z)"
+      },
+      {
+        "event_id": "SC-011-E1",
+        "type": "SERVICE_DELAY",
+        "operation": "DOWNSTREAM_CONNECTION",
+        "leg_id": "PLAN-SHIP-000001:L2",
+        "leg_index": 1,
+        "service_id": "SVC-35a7482f2af1d0",
+        "reason_code": "RECOVERED_CONNECTION",
+        "actual_inbound_arrival": "2025-09-27T11:15:47.520000Z",
+        "minimum_transfer_hours": "12.0",
+        "earliest_ready": "2025-09-27T23:15:47.520000Z",
+        "fixed_departure": "2025-10-01T00:00:00.000000Z"
+      }
+    ]
+  },
+  "historical_fixture": false,
+  "historical_reference_path": null,
+  "verification_status": "PENDING_REVIEW",
+  "reviewer_decision": {
+    "status": "PENDING_REVIEW",
+    "reviewer": null,
+    "justification": null
+  }
+}

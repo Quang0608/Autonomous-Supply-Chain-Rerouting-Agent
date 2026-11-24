@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-006",
+  "category": "Suspension outside planned departure times",
+  "coverage_objective": "No planned departure on the target service falls in the half-open event window.",
+  "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+  "dataset_manifest_declared_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+  "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "reference_methodology": "independent-reference-v1",
+  "scenario_selection_evidence": "Inventory candidate between observed 12 February and 12 March 2025 departures; full cohort scan verifies the final interval.",
+  "scenario_selection_check": {
+    "verified": true,
+    "in_window_planned_departures": [],
+    "full_plan_scan": true
+  },
+  "historical_fixture": false,
+  "historical_reference_path": null,
+  "verification_status": "PENDING_REVIEW",
+  "reviewer_decision": {
+    "status": "PENDING_REVIEW",
+    "reviewer": null,
+    "justification": null
+  }
+}

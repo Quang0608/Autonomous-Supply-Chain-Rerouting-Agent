@@ -1,0 +1,119 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-007",
+  "historical_evidence": {
+    "ground_truth_path": "evaluation/ground_truth/SC-007.json",
+    "ground_truth_sha256": "c63a90ca7d370adf9b19e994d422f21f930e6cd413c840fd0d50a5a01a704a1a",
+    "comparison_path": "evaluation/comparisons/SC-007.json",
+    "comparison_sha256": "d5b8e7d30d66f4731486e3049e113f047ca489af1499ee270d88e777898fbb37",
+    "historical_affected_shipment_ids": [
+      "SHIP-000001"
+    ],
+    "independent_impact_membership_agrees": true,
+    "prior_comparison_summary": {
+      "all_selected_reference_route_signatures_agree": null,
+      "all_eta_and_cost_values_agree": null,
+      "all_observed_routes_independently_feasible": null,
+      "route_sequence_and_quantitative_results": null
+    }
+  },
+  "hidden_structured_events": [
+    {
+      "event_id": "SC-007-E1",
+      "type": "SERVICE_DELAY",
+      "target_service_id": "SVC-35a7482f2af1d0",
+      "semantics": "DEPARTURE_WINDOW",
+      "start_time": "2025-10-01T00:00:00Z",
+      "end_time": "2025-10-01T01:00:00Z",
+      "delay_hours": 1,
+      "source_type": "SYNTHETIC_SIMULATED_NOTICE",
+      "description": "One-hour arrival delay for departures of the modeled service in the stated window."
+    }
+  ],
+  "uncertainty": null,
+  "independent_impact": {
+    "affected_shipment_ids": [
+      "SHIP-000001"
+    ],
+    "affected_shipments": [
+      {
+        "shipment_id": "SHIP-000001",
+        "plan_id": "PLAN-SHIP-000001",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-000001:L2",
+            "leg_index": 1,
+            "service_id": "SVC-35a7482f2af1d0",
+            "planned_departure": "2025-10-01T00:00:00.000000Z",
+            "planned_arrival": "2025-10-21T09:42:54.720000Z",
+            "event_id": "SC-007-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DEPARTURE",
+            "reason_code": "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "delay_hours": "1",
+            "calculation": "2025-10-01T00:00:00.000000Z in [2025-10-01T00:00:00.000000Z, 2025-10-01T01:00:00.000000Z); delay=1h"
+          },
+          {
+            "event_id": "SC-007-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DOWNSTREAM_CONNECTION",
+            "leg_id": "PLAN-SHIP-000001:L3",
+            "leg_index": 2,
+            "service_id": "SVC-52b237e002da4b",
+            "reason_code": "RECOVERED_CONNECTION",
+            "actual_inbound_arrival": "2025-10-21T10:42:54.720000Z",
+            "minimum_transfer_hours": "12.0",
+            "earliest_ready": "2025-10-21T22:42:54.720000Z",
+            "fixed_departure": "2025-10-22T00:00:00.000000Z"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-000001:L1",
+            "planned_arrival": "2025-09-26T11:15:47.520000Z",
+            "actual_arrival": "2025-09-26T11:15:47.520000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-000001:L2",
+            "planned_arrival": "2025-10-21T09:42:54.720000Z",
+            "actual_arrival": "2025-10-21T10:42:54.720000Z",
+            "applied_delay_hours": "1",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-000001:L3",
+            "planned_arrival": "2025-10-24T08:45:44.640000Z",
+            "actual_arrival": "2025-10-24T09:45:44.640000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 3600
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": "2025-10-24T09:45:44.640000Z",
+        "hard_deadline": "2025-11-01T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": true,
+        "classification": "DELAY_ABSORBED"
+      }
+    ],
+    "unaffected_shipment_count": 1499,
+    "cohort_size": 1500,
+    "plans_scanned": 1500,
+    "planned_legs_scanned": 2936,
+    "method": "independent-full-cohort-schedule-reconstruction-v1"
+  },
+  "independent_recovery": {
+    "shipments": [
+      {
+        "shipment_id": "SHIP-000001",
+        "classification": "NO_REROUTE_REQUIRED",
+        "reason": "modeled delay leaves fixed connections feasible",
+        "search_completeness": "NOT_SEARCHED",
+        "routes": []
+      }
+    ],
+    "routes": [],
+    "search_completeness": "PER_SHIPMENT",
+    "notes": "Independent DFS: four replacement hops, 180 days, first three recurrence departures per expanded service, no cycles, policy expansion/candidate/label caps. Exactness is limited to this declared scope."
+  }
+}

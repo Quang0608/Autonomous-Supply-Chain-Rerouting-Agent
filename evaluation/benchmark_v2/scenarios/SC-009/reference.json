@@ -1,0 +1,2794 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-009",
+  "historical_evidence": null,
+  "hidden_structured_events": [
+    {
+      "event_id": "SC-009-E1",
+      "type": "SERVICE_DELAY",
+      "target_service_id": "SVC-5c819508b9dd64",
+      "start_time": "2025-10-29T00:00:00Z",
+      "end_time": "2025-10-29T01:00:00Z",
+      "source_type": "SIMULATED",
+      "semantics": "DEPARTURE_WINDOW",
+      "delay_hours": 192
+    }
+  ],
+  "uncertainty": null,
+  "independent_impact": {
+    "affected_shipment_ids": [
+      "SHIP-000126",
+      "SHIP-000129",
+      "SHIP-000243",
+      "SHIP-000316",
+      "SHIP-000717",
+      "SHIP-000758",
+      "SHIP-000923",
+      "SHIP-000959"
+    ],
+    "affected_shipments": [
+      {
+        "shipment_id": "SHIP-000126",
+        "plan_id": "PLAN-SHIP-000126",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-000126:L2",
+            "leg_index": 1,
+            "service_id": "SVC-5c819508b9dd64",
+            "planned_departure": "2025-10-29T00:00:00.000000Z",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "event_id": "SC-009-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DEPARTURE",
+            "reason_code": "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "delay_hours": "192",
+            "calculation": "2025-10-29T00:00:00.000000Z in [2025-10-29T00:00:00.000000Z, 2025-10-29T01:00:00.000000Z); delay=192h"
+          },
+          {
+            "event_id": "SC-009-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DOWNSTREAM_CONNECTION",
+            "leg_id": "PLAN-SHIP-000126:L3",
+            "leg_index": 2,
+            "service_id": "SVC-6652d23b5ce744",
+            "reason_code": "UNRESOLVED_CONNECTION",
+            "actual_inbound_arrival": "2025-11-25T22:35:45.600000Z",
+            "minimum_transfer_hours": "12.0",
+            "earliest_ready": "2025-11-26T10:35:45.600000Z",
+            "fixed_departure": "2025-11-19T00:00:00.000000Z"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-000126:L1",
+            "planned_arrival": "2025-10-22T19:23:05.280000Z",
+            "actual_arrival": "2025-10-22T19:23:05.280000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-000126:L2",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "actual_arrival": "2025-11-25T22:35:45.600000Z",
+            "applied_delay_hours": "192",
+            "propagated_delay_seconds": 0
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": "2025-11-25T22:35:45.600000Z",
+        "hard_deadline": "2025-11-29T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": true,
+        "classification": "MISSED_CONNECTION"
+      },
+      {
+        "shipment_id": "SHIP-000129",
+        "plan_id": "PLAN-SHIP-000129",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-000129:L2",
+            "leg_index": 1,
+            "service_id": "SVC-5c819508b9dd64",
+            "planned_departure": "2025-10-29T00:00:00.000000Z",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "event_id": "SC-009-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DEPARTURE",
+            "reason_code": "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "delay_hours": "192",
+            "calculation": "2025-10-29T00:00:00.000000Z in [2025-10-29T00:00:00.000000Z, 2025-10-29T01:00:00.000000Z); delay=192h"
+          },
+          {
+            "event_id": "SC-009-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DOWNSTREAM_CONNECTION",
+            "leg_id": "PLAN-SHIP-000129:L3",
+            "leg_index": 2,
+            "service_id": "SVC-6652d23b5ce744",
+            "reason_code": "UNRESOLVED_CONNECTION",
+            "actual_inbound_arrival": "2025-11-25T22:35:45.600000Z",
+            "minimum_transfer_hours": "12.0",
+            "earliest_ready": "2025-11-26T10:35:45.600000Z",
+            "fixed_departure": "2025-11-19T00:00:00.000000Z"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-000129:L1",
+            "planned_arrival": "2025-10-28T02:58:24.960000Z",
+            "actual_arrival": "2025-10-28T02:58:24.960000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-000129:L2",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "actual_arrival": "2025-11-25T22:35:45.600000Z",
+            "applied_delay_hours": "192",
+            "propagated_delay_seconds": 0
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": "2025-11-25T22:35:45.600000Z",
+        "hard_deadline": "2025-12-22T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": true,
+        "classification": "MISSED_CONNECTION"
+      },
+      {
+        "shipment_id": "SHIP-000243",
+        "plan_id": "PLAN-SHIP-000243",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-000243:L2",
+            "leg_index": 1,
+            "service_id": "SVC-5c819508b9dd64",
+            "planned_departure": "2025-10-29T00:00:00.000000Z",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "event_id": "SC-009-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DEPARTURE",
+            "reason_code": "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "delay_hours": "192",
+            "calculation": "2025-10-29T00:00:00.000000Z in [2025-10-29T00:00:00.000000Z, 2025-10-29T01:00:00.000000Z); delay=192h"
+          },
+          {
+            "event_id": "SC-009-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DOWNSTREAM_CONNECTION",
+            "leg_id": "PLAN-SHIP-000243:L3",
+            "leg_index": 2,
+            "service_id": "SVC-6652d23b5ce744",
+            "reason_code": "UNRESOLVED_CONNECTION",
+            "actual_inbound_arrival": "2025-11-25T22:35:45.600000Z",
+            "minimum_transfer_hours": "12.0",
+            "earliest_ready": "2025-11-26T10:35:45.600000Z",
+            "fixed_departure": "2025-11-19T00:00:00.000000Z"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-000243:L1",
+            "planned_arrival": "2025-10-28T02:58:24.960000Z",
+            "actual_arrival": "2025-10-28T02:58:24.960000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-000243:L2",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "actual_arrival": "2025-11-25T22:35:45.600000Z",
+            "applied_delay_hours": "192",
+            "propagated_delay_seconds": 0
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": "2025-11-25T22:35:45.600000Z",
+        "hard_deadline": "2025-12-06T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": true,
+        "classification": "MISSED_CONNECTION"
+      },
+      {
+        "shipment_id": "SHIP-000316",
+        "plan_id": "PLAN-SHIP-000316",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-000316:L2",
+            "leg_index": 1,
+            "service_id": "SVC-5c819508b9dd64",
+            "planned_departure": "2025-10-29T00:00:00.000000Z",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "event_id": "SC-009-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DEPARTURE",
+            "reason_code": "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "delay_hours": "192",
+            "calculation": "2025-10-29T00:00:00.000000Z in [2025-10-29T00:00:00.000000Z, 2025-10-29T01:00:00.000000Z); delay=192h"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-000316:L1",
+            "planned_arrival": "2025-10-22T19:23:05.280000Z",
+            "actual_arrival": "2025-10-22T19:23:05.280000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-000316:L2",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "actual_arrival": "2025-11-25T22:35:45.600000Z",
+            "applied_delay_hours": "192",
+            "propagated_delay_seconds": 0
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": "2025-11-25T22:35:45.600000Z",
+        "hard_deadline": "2025-11-25T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": false,
+        "classification": "HARD_DEADLINE_MISSED"
+      },
+      {
+        "shipment_id": "SHIP-000717",
+        "plan_id": "PLAN-SHIP-000717",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-000717:L2",
+            "leg_index": 1,
+            "service_id": "SVC-5c819508b9dd64",
+            "planned_departure": "2025-10-29T00:00:00.000000Z",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "event_id": "SC-009-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DEPARTURE",
+            "reason_code": "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "delay_hours": "192",
+            "calculation": "2025-10-29T00:00:00.000000Z in [2025-10-29T00:00:00.000000Z, 2025-10-29T01:00:00.000000Z); delay=192h"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-000717:L1",
+            "planned_arrival": "2025-10-21T20:55:49.440000Z",
+            "actual_arrival": "2025-10-21T20:55:49.440000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-000717:L2",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "actual_arrival": "2025-11-25T22:35:45.600000Z",
+            "applied_delay_hours": "192",
+            "propagated_delay_seconds": 0
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": "2025-11-25T22:35:45.600000Z",
+        "hard_deadline": "2025-12-18T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": true,
+        "classification": "DELAY_ABSORBED"
+      },
+      {
+        "shipment_id": "SHIP-000758",
+        "plan_id": "PLAN-SHIP-000758",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-000758:L2",
+            "leg_index": 1,
+            "service_id": "SVC-5c819508b9dd64",
+            "planned_departure": "2025-10-29T00:00:00.000000Z",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "event_id": "SC-009-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DEPARTURE",
+            "reason_code": "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "delay_hours": "192",
+            "calculation": "2025-10-29T00:00:00.000000Z in [2025-10-29T00:00:00.000000Z, 2025-10-29T01:00:00.000000Z); delay=192h"
+          },
+          {
+            "event_id": "SC-009-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DOWNSTREAM_CONNECTION",
+            "leg_id": "PLAN-SHIP-000758:L3",
+            "leg_index": 2,
+            "service_id": "SVC-6652d23b5ce744",
+            "reason_code": "UNRESOLVED_CONNECTION",
+            "actual_inbound_arrival": "2025-11-25T22:35:45.600000Z",
+            "minimum_transfer_hours": "12.0",
+            "earliest_ready": "2025-11-26T10:35:45.600000Z",
+            "fixed_departure": "2025-11-19T00:00:00.000000Z"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-000758:L1",
+            "planned_arrival": "2025-10-28T02:58:24.960000Z",
+            "actual_arrival": "2025-10-28T02:58:24.960000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-000758:L2",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "actual_arrival": "2025-11-25T22:35:45.600000Z",
+            "applied_delay_hours": "192",
+            "propagated_delay_seconds": 0
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": "2025-11-25T22:35:45.600000Z",
+        "hard_deadline": "2025-11-29T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": true,
+        "classification": "MISSED_CONNECTION"
+      },
+      {
+        "shipment_id": "SHIP-000923",
+        "plan_id": "PLAN-SHIP-000923",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-000923:L2",
+            "leg_index": 1,
+            "service_id": "SVC-5c819508b9dd64",
+            "planned_departure": "2025-10-29T00:00:00.000000Z",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "event_id": "SC-009-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DEPARTURE",
+            "reason_code": "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "delay_hours": "192",
+            "calculation": "2025-10-29T00:00:00.000000Z in [2025-10-29T00:00:00.000000Z, 2025-10-29T01:00:00.000000Z); delay=192h"
+          },
+          {
+            "event_id": "SC-009-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DOWNSTREAM_CONNECTION",
+            "leg_id": "PLAN-SHIP-000923:L3",
+            "leg_index": 2,
+            "service_id": "SVC-6652d23b5ce744",
+            "reason_code": "UNRESOLVED_CONNECTION",
+            "actual_inbound_arrival": "2025-11-25T22:35:45.600000Z",
+            "minimum_transfer_hours": "12.0",
+            "earliest_ready": "2025-11-26T10:35:45.600000Z",
+            "fixed_departure": "2025-11-19T00:00:00.000000Z"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-000923:L1",
+            "planned_arrival": "2025-10-22T19:23:05.280000Z",
+            "actual_arrival": "2025-10-22T19:23:05.280000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-000923:L2",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "actual_arrival": "2025-11-25T22:35:45.600000Z",
+            "applied_delay_hours": "192",
+            "propagated_delay_seconds": 0
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": "2025-11-25T22:35:45.600000Z",
+        "hard_deadline": "2025-11-29T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": true,
+        "classification": "MISSED_CONNECTION"
+      },
+      {
+        "shipment_id": "SHIP-000959",
+        "plan_id": "PLAN-SHIP-000959",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-000959:L2",
+            "leg_index": 1,
+            "service_id": "SVC-5c819508b9dd64",
+            "planned_departure": "2025-10-29T00:00:00.000000Z",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "event_id": "SC-009-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DEPARTURE",
+            "reason_code": "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "delay_hours": "192",
+            "calculation": "2025-10-29T00:00:00.000000Z in [2025-10-29T00:00:00.000000Z, 2025-10-29T01:00:00.000000Z); delay=192h"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-000959:L1",
+            "planned_arrival": "2025-10-22T19:23:05.280000Z",
+            "actual_arrival": "2025-10-22T19:23:05.280000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-000959:L2",
+            "planned_arrival": "2025-11-17T22:35:45.600000Z",
+            "actual_arrival": "2025-11-25T22:35:45.600000Z",
+            "applied_delay_hours": "192",
+            "propagated_delay_seconds": 0
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": "2025-11-25T22:35:45.600000Z",
+        "hard_deadline": "2025-12-02T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": true,
+        "classification": "DELAY_ABSORBED"
+      }
+    ],
+    "unaffected_shipment_count": 1492,
+    "cohort_size": 1500,
+    "plans_scanned": 1500,
+    "planned_legs_scanned": 2936,
+    "method": "independent-full-cohort-schedule-reconstruction-v1"
+  },
+  "independent_recovery": {
+    "shipments": [
+      {
+        "shipment_id": "SHIP-000126",
+        "classification": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+        "recovery_port_id": "FRLEH",
+        "earliest_recovery_time": "2025-11-26T10:35:45.600000Z",
+        "completed_prefix_leg_ids": [
+          "PLAN-SHIP-000126:L1",
+          "PLAN-SHIP-000126:L2"
+        ],
+        "search": {
+          "mode": "ranked-finite-scope-v1",
+          "expansions": 5809,
+          "completed_candidates": 0,
+          "departures_per_service_expansion": 3,
+          "max_hops": 4,
+          "horizon_days": 180,
+          "resource_limits": {
+            "max_expansions": 20000,
+            "max_candidates": 2000,
+            "max_labels_per_port": 1000
+          },
+          "search_limit_reached": false,
+          "rejected_candidate_counts": {
+            "NO_CYCLE": 9330,
+            "HARD_DEADLINE": 2334
+          },
+          "rejected_candidate_examples": [
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-04T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-11T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-e3ab1786547e47",
+              "origin": "NLRTM",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-11T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-25T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-e3ab1786547e47",
+              "origin": "NLRTM",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-25T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-03-04T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            }
+          ],
+          "rejected_candidate_examples_limit": 20,
+          "rejected_candidate_examples_truncated": true,
+          "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+        },
+        "routes_by_objective": {
+          "MIN_COST": [],
+          "EARLIEST_ETA": [],
+          "MIN_LEGS": []
+        },
+        "routes": []
+      },
+      {
+        "shipment_id": "SHIP-000129",
+        "classification": "FEASIBLE_RECOVERY",
+        "recovery_port_id": "FRLEH",
+        "earliest_recovery_time": "2025-11-26T10:35:45.600000Z",
+        "completed_prefix_leg_ids": [
+          "PLAN-SHIP-000129:L1",
+          "PLAN-SHIP-000129:L2"
+        ],
+        "search": {
+          "mode": "ranked-finite-scope-v1",
+          "expansions": 5809,
+          "completed_candidates": 8,
+          "departures_per_service_expansion": 3,
+          "max_hops": 4,
+          "horizon_days": 180,
+          "resource_limits": {
+            "max_expansions": 20000,
+            "max_candidates": 2000,
+            "max_labels_per_port": 1000
+          },
+          "search_limit_reached": false,
+          "rejected_candidate_counts": {
+            "NO_CYCLE": 9330,
+            "HARD_DEADLINE": 2326
+          },
+          "rejected_candidate_examples": [
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-04T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-11T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-e3ab1786547e47",
+              "origin": "NLRTM",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-11T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-25T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-e3ab1786547e47",
+              "origin": "NLRTM",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-25T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-03-04T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            }
+          ],
+          "rejected_candidate_examples_limit": 20,
+          "rejected_candidate_examples_truncated": true,
+          "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+        },
+        "routes_by_objective": {
+          "MIN_COST": [
+            {
+              "ports": [
+                "FRLEH",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-6652d23b5ce744",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-03T00:00:00.000000Z",
+                  "arrival_time": "2025-12-05T03:46:22.080000Z",
+                  "modeled_cost_usd": "1159.96"
+                }
+              ],
+              "eta": "2025-12-05T03:46:22.080000Z",
+              "additional_cost_usd": "0.00",
+              "total_cost_usd": "6486.76",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 1
+            },
+            {
+              "ports": [
+                "FRLEH",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-6652d23b5ce744",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-10T00:00:00.000000Z",
+                  "arrival_time": "2025-12-12T03:46:22.080000Z",
+                  "modeled_cost_usd": "1159.96"
+                }
+              ],
+              "eta": "2025-12-12T03:46:22.080000Z",
+              "additional_cost_usd": "0.00",
+              "total_cost_usd": "6486.76",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 2
+            },
+            {
+              "ports": [
+                "FRLEH",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-6652d23b5ce744",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-17T00:00:00.000000Z",
+                  "arrival_time": "2025-12-19T03:46:22.080000Z",
+                  "modeled_cost_usd": "1159.96"
+                }
+              ],
+              "eta": "2025-12-19T03:46:22.080000Z",
+              "additional_cost_usd": "0.00",
+              "total_cost_usd": "6486.76",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 3
+            },
+            {
+              "ports": [
+                "FRLEH",
+                "NLRTM",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-e94d50a21218c5",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "NLRTM",
+                  "departure_time": "2025-12-03T00:00:00.000000Z",
+                  "arrival_time": "2025-12-04T13:47:16.800000Z",
+                  "modeled_cost_usd": "1079.40"
+                },
+                {
+                  "service_id": "SVC-534311f36a1cb7",
+                  "origin_port_id": "NLRTM",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-10T00:00:00.000000Z",
+                  "arrival_time": "2025-12-11T17:21:15.840000Z",
+                  "modeled_cost_usd": "1099.96"
+                }
+              ],
+              "eta": "2025-12-11T17:21:15.840000Z",
+              "additional_cost_usd": "1019.40",
+              "total_cost_usd": "7506.16",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 4
+            },
+            {
+              "ports": [
+                "FRLEH",
+                "NLRTM",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-e94d50a21218c5",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "NLRTM",
+                  "departure_time": "2025-12-03T00:00:00.000000Z",
+                  "arrival_time": "2025-12-04T13:47:16.800000Z",
+                  "modeled_cost_usd": "1079.40"
+                },
+                {
+                  "service_id": "SVC-534311f36a1cb7",
+                  "origin_port_id": "NLRTM",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-17T00:00:00.000000Z",
+                  "arrival_time": "2025-12-18T17:21:15.840000Z",
+                  "modeled_cost_usd": "1099.96"
+                }
+              ],
+              "eta": "2025-12-18T17:21:15.840000Z",
+              "additional_cost_usd": "1019.40",
+              "total_cost_usd": "7506.16",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 5
+            }
+          ],
+          "EARLIEST_ETA": [
+            {
+              "ports": [
+                "FRLEH",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-6652d23b5ce744",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-03T00:00:00.000000Z",
+                  "arrival_time": "2025-12-05T03:46:22.080000Z",
+                  "modeled_cost_usd": "1159.96"
+                }
+              ],
+              "eta": "2025-12-05T03:46:22.080000Z",
+              "additional_cost_usd": "0.00",
+              "total_cost_usd": "6486.76",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 1
+            },
+            {
+              "ports": [
+                "FRLEH",
+                "NLRTM",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-e94d50a21218c5",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "NLRTM",
+                  "departure_time": "2025-12-03T00:00:00.000000Z",
+                  "arrival_time": "2025-12-04T13:47:16.800000Z",
+                  "modeled_cost_usd": "1079.40"
+                },
+                {
+                  "service_id": "SVC-534311f36a1cb7",
+                  "origin_port_id": "NLRTM",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-10T00:00:00.000000Z",
+                  "arrival_time": "2025-12-11T17:21:15.840000Z",
+                  "modeled_cost_usd": "1099.96"
+                }
+              ],
+              "eta": "2025-12-11T17:21:15.840000Z",
+              "additional_cost_usd": "1019.40",
+              "total_cost_usd": "7506.16",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 2
+            },
+            {
+              "ports": [
+                "FRLEH",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-6652d23b5ce744",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-10T00:00:00.000000Z",
+                  "arrival_time": "2025-12-12T03:46:22.080000Z",
+                  "modeled_cost_usd": "1159.96"
+                }
+              ],
+              "eta": "2025-12-12T03:46:22.080000Z",
+              "additional_cost_usd": "0.00",
+              "total_cost_usd": "6486.76",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 3
+            },
+            {
+              "ports": [
+                "FRLEH",
+                "NLRTM",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-e94d50a21218c5",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "NLRTM",
+                  "departure_time": "2025-12-03T00:00:00.000000Z",
+                  "arrival_time": "2025-12-04T13:47:16.800000Z",
+                  "modeled_cost_usd": "1079.40"
+                },
+                {
+                  "service_id": "SVC-534311f36a1cb7",
+                  "origin_port_id": "NLRTM",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-17T00:00:00.000000Z",
+                  "arrival_time": "2025-12-18T17:21:15.840000Z",
+                  "modeled_cost_usd": "1099.96"
+                }
+              ],
+              "eta": "2025-12-18T17:21:15.840000Z",
+              "additional_cost_usd": "1019.40",
+              "total_cost_usd": "7506.16",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 4
+            },
+            {
+              "ports": [
+                "FRLEH",
+                "NLRTM",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-e94d50a21218c5",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "NLRTM",
+                  "departure_time": "2025-12-10T00:00:00.000000Z",
+                  "arrival_time": "2025-12-11T13:47:16.800000Z",
+                  "modeled_cost_usd": "1079.40"
+                },
+                {
+                  "service_id": "SVC-534311f36a1cb7",
+                  "origin_port_id": "NLRTM",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-17T00:00:00.000000Z",
+                  "arrival_time": "2025-12-18T17:21:15.840000Z",
+                  "modeled_cost_usd": "1099.96"
+                }
+              ],
+              "eta": "2025-12-18T17:21:15.840000Z",
+              "additional_cost_usd": "1019.40",
+              "total_cost_usd": "7506.16",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 5
+            }
+          ],
+          "MIN_LEGS": [
+            {
+              "ports": [
+                "FRLEH",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-6652d23b5ce744",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-03T00:00:00.000000Z",
+                  "arrival_time": "2025-12-05T03:46:22.080000Z",
+                  "modeled_cost_usd": "1159.96"
+                }
+              ],
+              "eta": "2025-12-05T03:46:22.080000Z",
+              "additional_cost_usd": "0.00",
+              "total_cost_usd": "6486.76",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 1
+            },
+            {
+              "ports": [
+                "FRLEH",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-6652d23b5ce744",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-10T00:00:00.000000Z",
+                  "arrival_time": "2025-12-12T03:46:22.080000Z",
+                  "modeled_cost_usd": "1159.96"
+                }
+              ],
+              "eta": "2025-12-12T03:46:22.080000Z",
+              "additional_cost_usd": "0.00",
+              "total_cost_usd": "6486.76",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 2
+            },
+            {
+              "ports": [
+                "FRLEH",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-6652d23b5ce744",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-17T00:00:00.000000Z",
+                  "arrival_time": "2025-12-19T03:46:22.080000Z",
+                  "modeled_cost_usd": "1159.96"
+                }
+              ],
+              "eta": "2025-12-19T03:46:22.080000Z",
+              "additional_cost_usd": "0.00",
+              "total_cost_usd": "6486.76",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 3
+            },
+            {
+              "ports": [
+                "FRLEH",
+                "NLRTM",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-e94d50a21218c5",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "NLRTM",
+                  "departure_time": "2025-12-03T00:00:00.000000Z",
+                  "arrival_time": "2025-12-04T13:47:16.800000Z",
+                  "modeled_cost_usd": "1079.40"
+                },
+                {
+                  "service_id": "SVC-534311f36a1cb7",
+                  "origin_port_id": "NLRTM",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-10T00:00:00.000000Z",
+                  "arrival_time": "2025-12-11T17:21:15.840000Z",
+                  "modeled_cost_usd": "1099.96"
+                }
+              ],
+              "eta": "2025-12-11T17:21:15.840000Z",
+              "additional_cost_usd": "1019.40",
+              "total_cost_usd": "7506.16",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 4
+            },
+            {
+              "ports": [
+                "FRLEH",
+                "NLRTM",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1708.32",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000129:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "3618.48",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000129:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-e94d50a21218c5",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "NLRTM",
+                  "departure_time": "2025-12-03T00:00:00.000000Z",
+                  "arrival_time": "2025-12-04T13:47:16.800000Z",
+                  "modeled_cost_usd": "1079.40"
+                },
+                {
+                  "service_id": "SVC-534311f36a1cb7",
+                  "origin_port_id": "NLRTM",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-17T00:00:00.000000Z",
+                  "arrival_time": "2025-12-18T17:21:15.840000Z",
+                  "modeled_cost_usd": "1099.96"
+                }
+              ],
+              "eta": "2025-12-18T17:21:15.840000Z",
+              "additional_cost_usd": "1019.40",
+              "total_cost_usd": "7506.16",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 5
+            }
+          ]
+        },
+        "routes": [
+          {
+            "ports": [
+              "FRLEH",
+              "DEHAM"
+            ],
+            "completed_prefix": [
+              {
+                "destination_port_id": "SGSIN",
+                "min_transfer_hours": "12.0",
+                "modeled_cost_usd": "1708.32",
+                "origin_port_id": "CNSGH",
+                "planned_arrival": "300.1239",
+                "planned_departure": "294.0",
+                "sequence": 1,
+                "service_id": "SVC-e7414655dd419e",
+                "leg_id": "PLAN-SHIP-000129:L1"
+              },
+              {
+                "destination_port_id": "FRLEH",
+                "min_transfer_hours": "12.0",
+                "modeled_cost_usd": "3618.48",
+                "origin_port_id": "SGSIN",
+                "planned_arrival": "320.9415",
+                "planned_departure": "301.0",
+                "sequence": 2,
+                "service_id": "SVC-5c819508b9dd64",
+                "leg_id": "PLAN-SHIP-000129:L2"
+              }
+            ],
+            "suffix": [
+              {
+                "service_id": "SVC-6652d23b5ce744",
+                "origin_port_id": "FRLEH",
+                "destination_port_id": "DEHAM",
+                "departure_time": "2025-12-03T00:00:00.000000Z",
+                "arrival_time": "2025-12-05T03:46:22.080000Z",
+                "modeled_cost_usd": "1159.96"
+              }
+            ],
+            "eta": "2025-12-05T03:46:22.080000Z",
+            "additional_cost_usd": "0.00",
+            "total_cost_usd": "6486.76",
+            "validation": "PASS",
+            "validated_constraints": [
+              "directed continuity",
+              "recurrence departure",
+              "transfer readiness",
+              "disruption windows",
+              "cargo class",
+              "individual capacity",
+              "no cycle",
+              "hop bound",
+              "horizon",
+              "hard deadline"
+            ],
+            "rank": 1
+          },
+          {
+            "ports": [
+              "FRLEH",
+              "DEHAM"
+            ],
+            "completed_prefix": [
+              {
+                "destination_port_id": "SGSIN",
+                "min_transfer_hours": "12.0",
+                "modeled_cost_usd": "1708.32",
+                "origin_port_id": "CNSGH",
+                "planned_arrival": "300.1239",
+                "planned_departure": "294.0",
+                "sequence": 1,
+                "service_id": "SVC-e7414655dd419e",
+                "leg_id": "PLAN-SHIP-000129:L1"
+              },
+              {
+                "destination_port_id": "FRLEH",
+                "min_transfer_hours": "12.0",
+                "modeled_cost_usd": "3618.48",
+                "origin_port_id": "SGSIN",
+                "planned_arrival": "320.9415",
+                "planned_departure": "301.0",
+                "sequence": 2,
+                "service_id": "SVC-5c819508b9dd64",
+                "leg_id": "PLAN-SHIP-000129:L2"
+              }
+            ],
+            "suffix": [
+              {
+                "service_id": "SVC-6652d23b5ce744",
+                "origin_port_id": "FRLEH",
+                "destination_port_id": "DEHAM",
+                "departure_time": "2025-12-10T00:00:00.000000Z",
+                "arrival_time": "2025-12-12T03:46:22.080000Z",
+                "modeled_cost_usd": "1159.96"
+              }
+            ],
+            "eta": "2025-12-12T03:46:22.080000Z",
+            "additional_cost_usd": "0.00",
+            "total_cost_usd": "6486.76",
+            "validation": "PASS",
+            "validated_constraints": [
+              "directed continuity",
+              "recurrence departure",
+              "transfer readiness",
+              "disruption windows",
+              "cargo class",
+              "individual capacity",
+              "no cycle",
+              "hop bound",
+              "horizon",
+              "hard deadline"
+            ],
+            "rank": 2
+          },
+          {
+            "ports": [
+              "FRLEH",
+              "DEHAM"
+            ],
+            "completed_prefix": [
+              {
+                "destination_port_id": "SGSIN",
+                "min_transfer_hours": "12.0",
+                "modeled_cost_usd": "1708.32",
+                "origin_port_id": "CNSGH",
+                "planned_arrival": "300.1239",
+                "planned_departure": "294.0",
+                "sequence": 1,
+                "service_id": "SVC-e7414655dd419e",
+                "leg_id": "PLAN-SHIP-000129:L1"
+              },
+              {
+                "destination_port_id": "FRLEH",
+                "min_transfer_hours": "12.0",
+                "modeled_cost_usd": "3618.48",
+                "origin_port_id": "SGSIN",
+                "planned_arrival": "320.9415",
+                "planned_departure": "301.0",
+                "sequence": 2,
+                "service_id": "SVC-5c819508b9dd64",
+                "leg_id": "PLAN-SHIP-000129:L2"
+              }
+            ],
+            "suffix": [
+              {
+                "service_id": "SVC-6652d23b5ce744",
+                "origin_port_id": "FRLEH",
+                "destination_port_id": "DEHAM",
+                "departure_time": "2025-12-17T00:00:00.000000Z",
+                "arrival_time": "2025-12-19T03:46:22.080000Z",
+                "modeled_cost_usd": "1159.96"
+              }
+            ],
+            "eta": "2025-12-19T03:46:22.080000Z",
+            "additional_cost_usd": "0.00",
+            "total_cost_usd": "6486.76",
+            "validation": "PASS",
+            "validated_constraints": [
+              "directed continuity",
+              "recurrence departure",
+              "transfer readiness",
+              "disruption windows",
+              "cargo class",
+              "individual capacity",
+              "no cycle",
+              "hop bound",
+              "horizon",
+              "hard deadline"
+            ],
+            "rank": 3
+          },
+          {
+            "ports": [
+              "FRLEH",
+              "NLRTM",
+              "DEHAM"
+            ],
+            "completed_prefix": [
+              {
+                "destination_port_id": "SGSIN",
+                "min_transfer_hours": "12.0",
+                "modeled_cost_usd": "1708.32",
+                "origin_port_id": "CNSGH",
+                "planned_arrival": "300.1239",
+                "planned_departure": "294.0",
+                "sequence": 1,
+                "service_id": "SVC-e7414655dd419e",
+                "leg_id": "PLAN-SHIP-000129:L1"
+              },
+              {
+                "destination_port_id": "FRLEH",
+                "min_transfer_hours": "12.0",
+                "modeled_cost_usd": "3618.48",
+                "origin_port_id": "SGSIN",
+                "planned_arrival": "320.9415",
+                "planned_departure": "301.0",
+                "sequence": 2,
+                "service_id": "SVC-5c819508b9dd64",
+                "leg_id": "PLAN-SHIP-000129:L2"
+              }
+            ],
+            "suffix": [
+              {
+                "service_id": "SVC-e94d50a21218c5",
+                "origin_port_id": "FRLEH",
+                "destination_port_id": "NLRTM",
+                "departure_time": "2025-12-03T00:00:00.000000Z",
+                "arrival_time": "2025-12-04T13:47:16.800000Z",
+                "modeled_cost_usd": "1079.40"
+              },
+              {
+                "service_id": "SVC-534311f36a1cb7",
+                "origin_port_id": "NLRTM",
+                "destination_port_id": "DEHAM",
+                "departure_time": "2025-12-10T00:00:00.000000Z",
+                "arrival_time": "2025-12-11T17:21:15.840000Z",
+                "modeled_cost_usd": "1099.96"
+              }
+            ],
+            "eta": "2025-12-11T17:21:15.840000Z",
+            "additional_cost_usd": "1019.40",
+            "total_cost_usd": "7506.16",
+            "validation": "PASS",
+            "validated_constraints": [
+              "directed continuity",
+              "recurrence departure",
+              "transfer readiness",
+              "disruption windows",
+              "cargo class",
+              "individual capacity",
+              "no cycle",
+              "hop bound",
+              "horizon",
+              "hard deadline"
+            ],
+            "rank": 4
+          },
+          {
+            "ports": [
+              "FRLEH",
+              "NLRTM",
+              "DEHAM"
+            ],
+            "completed_prefix": [
+              {
+                "destination_port_id": "SGSIN",
+                "min_transfer_hours": "12.0",
+                "modeled_cost_usd": "1708.32",
+                "origin_port_id": "CNSGH",
+                "planned_arrival": "300.1239",
+                "planned_departure": "294.0",
+                "sequence": 1,
+                "service_id": "SVC-e7414655dd419e",
+                "leg_id": "PLAN-SHIP-000129:L1"
+              },
+              {
+                "destination_port_id": "FRLEH",
+                "min_transfer_hours": "12.0",
+                "modeled_cost_usd": "3618.48",
+                "origin_port_id": "SGSIN",
+                "planned_arrival": "320.9415",
+                "planned_departure": "301.0",
+                "sequence": 2,
+                "service_id": "SVC-5c819508b9dd64",
+                "leg_id": "PLAN-SHIP-000129:L2"
+              }
+            ],
+            "suffix": [
+              {
+                "service_id": "SVC-e94d50a21218c5",
+                "origin_port_id": "FRLEH",
+                "destination_port_id": "NLRTM",
+                "departure_time": "2025-12-03T00:00:00.000000Z",
+                "arrival_time": "2025-12-04T13:47:16.800000Z",
+                "modeled_cost_usd": "1079.40"
+              },
+              {
+                "service_id": "SVC-534311f36a1cb7",
+                "origin_port_id": "NLRTM",
+                "destination_port_id": "DEHAM",
+                "departure_time": "2025-12-17T00:00:00.000000Z",
+                "arrival_time": "2025-12-18T17:21:15.840000Z",
+                "modeled_cost_usd": "1099.96"
+              }
+            ],
+            "eta": "2025-12-18T17:21:15.840000Z",
+            "additional_cost_usd": "1019.40",
+            "total_cost_usd": "7506.16",
+            "validation": "PASS",
+            "validated_constraints": [
+              "directed continuity",
+              "recurrence departure",
+              "transfer readiness",
+              "disruption windows",
+              "cargo class",
+              "individual capacity",
+              "no cycle",
+              "hop bound",
+              "horizon",
+              "hard deadline"
+            ],
+            "rank": 5
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000243",
+        "classification": "FEASIBLE_RECOVERY",
+        "recovery_port_id": "FRLEH",
+        "earliest_recovery_time": "2025-11-26T10:35:45.600000Z",
+        "completed_prefix_leg_ids": [
+          "PLAN-SHIP-000243:L1",
+          "PLAN-SHIP-000243:L2"
+        ],
+        "search": {
+          "mode": "ranked-finite-scope-v1",
+          "expansions": 5809,
+          "completed_candidates": 1,
+          "departures_per_service_expansion": 3,
+          "max_hops": 4,
+          "horizon_days": 180,
+          "resource_limits": {
+            "max_expansions": 20000,
+            "max_candidates": 2000,
+            "max_labels_per_port": 1000
+          },
+          "search_limit_reached": false,
+          "rejected_candidate_counts": {
+            "NO_CYCLE": 9330,
+            "HARD_DEADLINE": 2333
+          },
+          "rejected_candidate_examples": [
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-04T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-11T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-e3ab1786547e47",
+              "origin": "NLRTM",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-11T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-25T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-e3ab1786547e47",
+              "origin": "NLRTM",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-25T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-03-04T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            }
+          ],
+          "rejected_candidate_examples_limit": 20,
+          "rejected_candidate_examples_truncated": true,
+          "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+        },
+        "routes_by_objective": {
+          "MIN_COST": [
+            {
+              "ports": [
+                "FRLEH",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "854.16",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000243:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1809.24",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000243:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-6652d23b5ce744",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-03T00:00:00.000000Z",
+                  "arrival_time": "2025-12-05T03:46:22.080000Z",
+                  "modeled_cost_usd": "579.98"
+                }
+              ],
+              "eta": "2025-12-05T03:46:22.080000Z",
+              "additional_cost_usd": "0.00",
+              "total_cost_usd": "3243.38",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 1
+            }
+          ],
+          "EARLIEST_ETA": [
+            {
+              "ports": [
+                "FRLEH",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "854.16",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000243:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1809.24",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000243:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-6652d23b5ce744",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-03T00:00:00.000000Z",
+                  "arrival_time": "2025-12-05T03:46:22.080000Z",
+                  "modeled_cost_usd": "579.98"
+                }
+              ],
+              "eta": "2025-12-05T03:46:22.080000Z",
+              "additional_cost_usd": "0.00",
+              "total_cost_usd": "3243.38",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 1
+            }
+          ],
+          "MIN_LEGS": [
+            {
+              "ports": [
+                "FRLEH",
+                "DEHAM"
+              ],
+              "completed_prefix": [
+                {
+                  "destination_port_id": "SGSIN",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "854.16",
+                  "origin_port_id": "CNSGH",
+                  "planned_arrival": "300.1239",
+                  "planned_departure": "294.0",
+                  "sequence": 1,
+                  "service_id": "SVC-e7414655dd419e",
+                  "leg_id": "PLAN-SHIP-000243:L1"
+                },
+                {
+                  "destination_port_id": "FRLEH",
+                  "min_transfer_hours": "12.0",
+                  "modeled_cost_usd": "1809.24",
+                  "origin_port_id": "SGSIN",
+                  "planned_arrival": "320.9415",
+                  "planned_departure": "301.0",
+                  "sequence": 2,
+                  "service_id": "SVC-5c819508b9dd64",
+                  "leg_id": "PLAN-SHIP-000243:L2"
+                }
+              ],
+              "suffix": [
+                {
+                  "service_id": "SVC-6652d23b5ce744",
+                  "origin_port_id": "FRLEH",
+                  "destination_port_id": "DEHAM",
+                  "departure_time": "2025-12-03T00:00:00.000000Z",
+                  "arrival_time": "2025-12-05T03:46:22.080000Z",
+                  "modeled_cost_usd": "579.98"
+                }
+              ],
+              "eta": "2025-12-05T03:46:22.080000Z",
+              "additional_cost_usd": "0.00",
+              "total_cost_usd": "3243.38",
+              "validation": "PASS",
+              "validated_constraints": [
+                "directed continuity",
+                "recurrence departure",
+                "transfer readiness",
+                "disruption windows",
+                "cargo class",
+                "individual capacity",
+                "no cycle",
+                "hop bound",
+                "horizon",
+                "hard deadline"
+              ],
+              "rank": 1
+            }
+          ]
+        },
+        "routes": [
+          {
+            "ports": [
+              "FRLEH",
+              "DEHAM"
+            ],
+            "completed_prefix": [
+              {
+                "destination_port_id": "SGSIN",
+                "min_transfer_hours": "12.0",
+                "modeled_cost_usd": "854.16",
+                "origin_port_id": "CNSGH",
+                "planned_arrival": "300.1239",
+                "planned_departure": "294.0",
+                "sequence": 1,
+                "service_id": "SVC-e7414655dd419e",
+                "leg_id": "PLAN-SHIP-000243:L1"
+              },
+              {
+                "destination_port_id": "FRLEH",
+                "min_transfer_hours": "12.0",
+                "modeled_cost_usd": "1809.24",
+                "origin_port_id": "SGSIN",
+                "planned_arrival": "320.9415",
+                "planned_departure": "301.0",
+                "sequence": 2,
+                "service_id": "SVC-5c819508b9dd64",
+                "leg_id": "PLAN-SHIP-000243:L2"
+              }
+            ],
+            "suffix": [
+              {
+                "service_id": "SVC-6652d23b5ce744",
+                "origin_port_id": "FRLEH",
+                "destination_port_id": "DEHAM",
+                "departure_time": "2025-12-03T00:00:00.000000Z",
+                "arrival_time": "2025-12-05T03:46:22.080000Z",
+                "modeled_cost_usd": "579.98"
+              }
+            ],
+            "eta": "2025-12-05T03:46:22.080000Z",
+            "additional_cost_usd": "0.00",
+            "total_cost_usd": "3243.38",
+            "validation": "PASS",
+            "validated_constraints": [
+              "directed continuity",
+              "recurrence departure",
+              "transfer readiness",
+              "disruption windows",
+              "cargo class",
+              "individual capacity",
+              "no cycle",
+              "hop bound",
+              "horizon",
+              "hard deadline"
+            ],
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000316",
+        "classification": "DEADLINE_MISSED_ON_FIXED_PLAN",
+        "reason": "independently calculated fixed-plan ETA exceeds hard deadline; no route claim is inferred",
+        "search_completeness": "NOT_SEARCHED",
+        "routes": []
+      },
+      {
+        "shipment_id": "SHIP-000717",
+        "classification": "NO_REROUTE_REQUIRED",
+        "reason": "modeled delay leaves fixed connections feasible",
+        "search_completeness": "NOT_SEARCHED",
+        "routes": []
+      },
+      {
+        "shipment_id": "SHIP-000758",
+        "classification": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+        "recovery_port_id": "FRLEH",
+        "earliest_recovery_time": "2025-11-26T10:35:45.600000Z",
+        "completed_prefix_leg_ids": [
+          "PLAN-SHIP-000758:L1",
+          "PLAN-SHIP-000758:L2"
+        ],
+        "search": {
+          "mode": "ranked-finite-scope-v1",
+          "expansions": 5809,
+          "completed_candidates": 0,
+          "departures_per_service_expansion": 3,
+          "max_hops": 4,
+          "horizon_days": 180,
+          "resource_limits": {
+            "max_expansions": 20000,
+            "max_candidates": 2000,
+            "max_labels_per_port": 1000
+          },
+          "search_limit_reached": false,
+          "rejected_candidate_counts": {
+            "NO_CYCLE": 9330,
+            "HARD_DEADLINE": 2334
+          },
+          "rejected_candidate_examples": [
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-04T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-11T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-e3ab1786547e47",
+              "origin": "NLRTM",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-11T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-25T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-e3ab1786547e47",
+              "origin": "NLRTM",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-25T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-03-04T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            }
+          ],
+          "rejected_candidate_examples_limit": 20,
+          "rejected_candidate_examples_truncated": true,
+          "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+        },
+        "routes_by_objective": {
+          "MIN_COST": [],
+          "EARLIEST_ETA": [],
+          "MIN_LEGS": []
+        },
+        "routes": []
+      },
+      {
+        "shipment_id": "SHIP-000923",
+        "classification": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+        "recovery_port_id": "FRLEH",
+        "earliest_recovery_time": "2025-11-26T10:35:45.600000Z",
+        "completed_prefix_leg_ids": [
+          "PLAN-SHIP-000923:L1",
+          "PLAN-SHIP-000923:L2"
+        ],
+        "search": {
+          "mode": "ranked-finite-scope-v1",
+          "expansions": 5809,
+          "completed_candidates": 0,
+          "departures_per_service_expansion": 3,
+          "max_hops": 4,
+          "horizon_days": 180,
+          "resource_limits": {
+            "max_expansions": 20000,
+            "max_candidates": 2000,
+            "max_labels_per_port": 1000
+          },
+          "search_limit_reached": false,
+          "rejected_candidate_counts": {
+            "NO_CYCLE": 9330,
+            "HARD_DEADLINE": 2334
+          },
+          "rejected_candidate_examples": [
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-1b368bea71f270",
+              "origin": "MYPKG",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-04T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-11T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-e3ab1786547e47",
+              "origin": "NLRTM",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-11T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-25T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-e3ab1786547e47",
+              "origin": "NLRTM",
+              "destination": "SGSIN",
+              "departure": null
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-18T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-02-25T00:00:00.000000Z"
+            },
+            {
+              "reason": "HARD_DEADLINE",
+              "service_id": "SVC-534311f36a1cb7",
+              "origin": "NLRTM",
+              "destination": "DEHAM",
+              "departure": "2026-03-04T00:00:00.000000Z"
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-84df03a882c74b",
+              "origin": "NLRTM",
+              "destination": "FRLEH",
+              "departure": null
+            },
+            {
+              "reason": "NO_CYCLE",
+              "service_id": "SVC-99c8cd27dda46a",
+              "origin": "NLRTM",
+              "destination": "BRSSZ",
+              "departure": null
+            }
+          ],
+          "rejected_candidate_examples_limit": 20,
+          "rejected_candidate_examples_truncated": true,
+          "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+        },
+        "routes_by_objective": {
+          "MIN_COST": [],
+          "EARLIEST_ETA": [],
+          "MIN_LEGS": []
+        },
+        "routes": []
+      },
+      {
+        "shipment_id": "SHIP-000959",
+        "classification": "NO_REROUTE_REQUIRED",
+        "reason": "modeled delay leaves fixed connections feasible",
+        "search_completeness": "NOT_SEARCHED",
+        "routes": []
+      }
+    ],
+    "routes": [],
+    "search_completeness": "PER_SHIPMENT",
+    "notes": "Independent DFS: four replacement hops, 180 days, first three recurrence departures per expanded service, no cycles, policy expansion/candidate/label caps. Exactness is limited to this declared scope."
+  }
+}

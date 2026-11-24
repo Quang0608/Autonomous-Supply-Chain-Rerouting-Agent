@@ -1,0 +1,167 @@
+[
+  {
+    "scenario_id": "SC-001",
+    "input_constructed": true,
+    "impact_verified": "YES",
+    "recovery_verified": "FEASIBLE_RECOVERY",
+    "ranking_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+    "human_approval": "PENDING_REVIEW",
+    "production_precision": 1.0,
+    "production_recall": 1.0,
+    "production_f1": 1.0
+  },
+  {
+    "scenario_id": "SC-002",
+    "input_constructed": true,
+    "impact_verified": "YES",
+    "recovery_verified": "OPERATOR_INTERVENTION_REQUIRED",
+    "ranking_completeness": "NOT_SEARCHED",
+    "human_approval": "PENDING_REVIEW",
+    "production_precision": 1.0,
+    "production_recall": 1.0,
+    "production_f1": 1.0
+  },
+  {
+    "scenario_id": "SC-003",
+    "input_constructed": true,
+    "impact_verified": "YES",
+    "recovery_verified": "OPERATOR_INTERVENTION_REQUIRED",
+    "ranking_completeness": "NOT_SEARCHED",
+    "human_approval": "PENDING_REVIEW",
+    "production_precision": 1.0,
+    "production_recall": 1.0,
+    "production_f1": 1.0
+  },
+  {
+    "scenario_id": "SC-004",
+    "input_constructed": true,
+    "impact_verified": "YES",
+    "recovery_verified": "FEASIBLE_RECOVERY",
+    "ranking_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+    "human_approval": "PENDING_REVIEW",
+    "production_precision": 1.0,
+    "production_recall": 1.0,
+    "production_f1": 1.0
+  },
+  {
+    "scenario_id": "SC-005",
+    "input_constructed": true,
+    "impact_verified": "YES",
+    "recovery_verified": "FEASIBLE_RECOVERY, NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+    "ranking_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+    "human_approval": "INCONCLUSIVE",
+    "production_precision": 1.0,
+    "production_recall": 1.0,
+    "production_f1": 1.0
+  },
+  {
+    "scenario_id": "SC-006",
+    "input_constructed": true,
+    "impact_verified": "YES",
+    "recovery_verified": "N/A",
+    "ranking_completeness": "N/A",
+    "human_approval": "PENDING_REVIEW",
+    "production_precision": 1.0,
+    "production_recall": 1.0,
+    "production_f1": 1.0
+  },
+  {
+    "scenario_id": "SC-007",
+    "input_constructed": true,
+    "impact_verified": "YES",
+    "recovery_verified": "NO_REROUTE_REQUIRED",
+    "ranking_completeness": "NOT_SEARCHED",
+    "human_approval": "PENDING_REVIEW",
+    "production_precision": 1.0,
+    "production_recall": 1.0,
+    "production_f1": 1.0
+  },
+  {
+    "scenario_id": "SC-008",
+    "input_constructed": true,
+    "impact_verified": "YES",
+    "recovery_verified": "FEASIBLE_RECOVERY",
+    "ranking_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+    "human_approval": "PENDING_REVIEW",
+    "production_precision": 1.0,
+    "production_recall": 1.0,
+    "production_f1": 1.0
+  },
+  {
+    "scenario_id": "SC-009",
+    "input_constructed": true,
+    "impact_verified": "YES",
+    "recovery_verified": "DEADLINE_MISSED_ON_FIXED_PLAN, FEASIBLE_RECOVERY, NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE, NO_REROUTE_REQUIRED",
+    "ranking_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE, NOT_SEARCHED",
+    "human_approval": "PENDING_REVIEW",
+    "production_precision": 1.0,
+    "production_recall": 1.0,
+    "production_f1": 1.0
+  },
+  {
+    "scenario_id": "SC-010",
+    "input_constructed": true,
+    "impact_verified": "YES",
+    "recovery_verified": "FEASIBLE_RECOVERY",
+    "ranking_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+    "human_approval": "PENDING_REVIEW",
+    "production_precision": 1.0,
+    "production_recall": 1.0,
+    "production_f1": 1.0
+  },
+  {
+    "scenario_id": "SC-011",
+    "input_constructed": true,
+    "impact_verified": "YES",
+    "recovery_verified": "OPERATOR_INTERVENTION_REQUIRED",
+    "ranking_completeness": "NOT_SEARCHED",
+    "human_approval": "PENDING_REVIEW",
+    "production_precision": 1.0,
+    "production_recall": 1.0,
+    "production_f1": 1.0
+  },
+  {
+    "scenario_id": "SC-012",
+    "input_constructed": true,
+    "impact_verified": "YES",
+    "recovery_verified": "N/A",
+    "ranking_completeness": "N/A",
+    "human_approval": "PENDING_REVIEW",
+    "production_precision": 1.0,
+    "production_recall": 1.0,
+    "production_f1": 1.0
+  },
+  {
+    "scenario_id": "SC-013",
+    "input_constructed": true,
+    "impact_verified": "YES",
+    "recovery_verified": "N/A",
+    "ranking_completeness": "N/A",
+    "human_approval": "PENDING_REVIEW",
+    "production_precision": 1.0,
+    "production_recall": 1.0,
+    "production_f1": 1.0
+  },
+  {
+    "scenario_id": "SC-014",
+    "input_constructed": true,
+    "impact_verified": "UNRESOLVED",
+    "recovery_verified": "N/A",
+    "ranking_completeness": "N/A",
+    "human_approval": "PENDING_REVIEW",
+    "production_precision": null,
+    "production_recall": null,
+    "production_f1": null
+  },
+  {
+    "scenario_id": "SC-015",
+    "input_constructed": true,
+    "impact_verified": "YES",
+    "recovery_verified": "OPERATOR_INTERVENTION_REQUIRED",
+    "ranking_completeness": "NOT_SEARCHED",
+    "human_approval": "PENDING_REVIEW",
+    "production_precision": 1.0,
+    "production_recall": 1.0,
+    "production_f1": 1.0
+  }
+]

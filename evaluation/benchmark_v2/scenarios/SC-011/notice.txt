@@ -1,0 +1,1 @@
+For benchmark use only, service SVC-2ea64b2fee3ba2 incurs a 24-hour departure delay, followed by an arrival restriction at SGSIN around 2025-09-27T11:15:47Z UTC.

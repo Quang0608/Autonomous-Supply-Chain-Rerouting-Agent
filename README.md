@@ -79,6 +79,8 @@ python scripts/import_neo4j.py --canonical --data-dir data/builds/research_1500
 
 The Compose service exposes the local Neo4j browser on port 7474 and Bolt on 7687. Do not use the example Compose default password for a shared or production database. Importer behavior and example Cypher queries are documented in [`docs/phase2_1500_shipments_report.md`](docs/phase2_1500_shipments_report.md).
 
+For an isolated, exact frozen `research_1500` benchmark graph, use [`docker-compose.benchmark.yml`](docker-compose.benchmark.yml) and the guarded benchmark importer. It uses separate ports (7475/7688), a separate named volume, and requires `NEO4J_BENCHMARK_PASSWORD`; it never targets the development database on 7687. See [Phase 5.2f-A2 Neo4j benchmark parity](docs/phase5_2f_a2_neo4j_benchmark.md) for setup, import, repeat-import, and audit commands.
+
 ## Limitations and next phase
 
 The model does not represent confirmed physical facilities, booked liner services, actual schedules, market prices, or allocated shared capacity. The current phase creates feasible initial route plans; it does not implement time-windowed disruptions, recovery optimization, an LLM routing agent, or independent ground truth. Phase 3 should add temporal disruption detection and deterministic recovery over the canonical dataset, then compare against an independent reference solver.

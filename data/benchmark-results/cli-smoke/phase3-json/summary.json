@@ -1,0 +1,32 @@
+{
+  "affected_shipments": 7,
+  "blocked_count": 7,
+  "directly_affected": 7,
+  "disrupted_legs": 7,
+  "earliest_affected_operation": "2025-10-01T00:00:00Z",
+  "event_types": [
+    "PORT_CLOSURE"
+  ],
+  "indirectly_affected": 0,
+  "latest_affected_operation": "2025-10-01T00:00:00Z",
+  "no_recovery_statuses": {
+    "BLOCKED": 7,
+    "DEADLINE_MISSED": 0,
+    "DELAYED": 0,
+    "OUTCOME_UNDETERMINED": 0,
+    "UNAFFECTED": 1493,
+    "UNRESOLVED_CONNECTION": 0
+  },
+  "scenario_id": "SC-001",
+  "status_percentages": {
+    "BLOCKED": 0.4667,
+    "DEADLINE_MISSED": 0.0,
+    "DELAYED": 0.0,
+    "OUTCOME_UNDETERMINED": 0.0,
+    "UNAFFECTED": 99.5333,
+    "UNRESOLVED_CONNECTION": 0.0
+  },
+  "total_shipments": 1500,
+  "unaffected": 1493,
+  "unresolved_count": 0
+}

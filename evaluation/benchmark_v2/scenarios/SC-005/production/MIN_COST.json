@@ -1,0 +1,790 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-005",
+  "scenario_sha256": "6a99e7773a7ea67eb8963f20cdb679b3f461c91a6f7651d0ffe119ef2ed94c1d",
+  "policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "objective": "MIN_COST",
+  "requested_top_k": 5,
+  "search_completeness_summary": {
+    "exhaustive_within_declared_scope": 12,
+    "search_limit_reached": 0,
+    "not_searched": 1488
+  },
+  "results": [
+    {
+      "shipment_id": "SHIP-000224",
+      "recovery_status": "NO_FEASIBLE_ROUTE",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 1,
+        "completed_candidates": 0,
+        "hard_deadline_pruned_candidates": 0,
+        "hard_deadline_pruned_prefixes": 0,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 0,
+        "base_policy_feasible_candidate_count": 0,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "MIN_COST"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-000450",
+      "recovery_status": "NO_FEASIBLE_ROUTE",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 1,
+        "completed_candidates": 0,
+        "hard_deadline_pruned_candidates": 0,
+        "hard_deadline_pruned_prefixes": 0,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 0,
+        "base_policy_feasible_candidate_count": 0,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "MIN_COST"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-000475",
+      "recovery_status": "NO_FEASIBLE_ROUTE",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 1,
+        "completed_candidates": 0,
+        "hard_deadline_pruned_candidates": 0,
+        "hard_deadline_pruned_prefixes": 0,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 0,
+        "base_policy_feasible_candidate_count": 0,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "MIN_COST"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-000487",
+      "recovery_status": "NO_FEASIBLE_ROUTE",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 1,
+        "completed_candidates": 0,
+        "hard_deadline_pruned_candidates": 0,
+        "hard_deadline_pruned_prefixes": 0,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 0,
+        "base_policy_feasible_candidate_count": 0,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "MIN_COST"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-000556",
+      "recovery_status": "NO_FEASIBLE_ROUTE",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 1,
+        "completed_candidates": 0,
+        "hard_deadline_pruned_candidates": 0,
+        "hard_deadline_pruned_prefixes": 0,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 0,
+        "base_policy_feasible_candidate_count": 0,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "MIN_COST"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-000557",
+      "recovery_status": "NO_FEASIBLE_ROUTE",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 1,
+        "completed_candidates": 0,
+        "hard_deadline_pruned_candidates": 0,
+        "hard_deadline_pruned_prefixes": 0,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 0,
+        "base_policy_feasible_candidate_count": 0,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "MIN_COST"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-000589",
+      "recovery_status": "RECOVERED",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 1,
+      "ranked_alternatives": [
+        {
+          "alternative_id": "ALT-592400508cd582d618e6ada2",
+          "ordered_service_ids": [
+            "SVC-f8a52a68d2dcd5",
+            "SVC-9487ce0240e2d0"
+          ],
+          "ordered_port_sequence": [
+            "INDMQ",
+            "SGSIN",
+            "JPYOK"
+          ],
+          "timed_replacement_legs": [
+            {
+              "service_id": "SVC-f8a52a68d2dcd5",
+              "origin_port_id": "INDMQ",
+              "destination_port_id": "SGSIN",
+              "departure_time": "2025-11-26T00:00:00Z",
+              "arrival_time": "2025-11-30T13:41:39.84Z",
+              "modeled_cost_usd": 1493.6,
+              "transit_days": 4.5706,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-9487ce0240e2d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "JPYOK",
+              "departure_time": "2025-12-03T00:00:00Z",
+              "arrival_time": "2025-12-10T19:23:05.28Z",
+              "modeled_cost_usd": 1941.08,
+              "transit_days": 7.8077,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "full_revised_itinerary": [
+            {
+              "service_id": "SVC-f8a52a68d2dcd5",
+              "origin_port_id": "INDMQ",
+              "destination_port_id": "SGSIN",
+              "departure_time": "2025-11-26T00:00:00Z",
+              "arrival_time": "2025-11-30T13:41:39.84Z",
+              "modeled_cost_usd": 1493.6,
+              "transit_days": 4.5706,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            },
+            {
+              "service_id": "SVC-9487ce0240e2d0",
+              "origin_port_id": "SGSIN",
+              "destination_port_id": "JPYOK",
+              "departure_time": "2025-12-03T00:00:00Z",
+              "arrival_time": "2025-12-10T19:23:05.28Z",
+              "modeled_cost_usd": 1941.08,
+              "transit_days": 7.8077,
+              "min_transfer_hours": 12.0,
+              "applied_delay_hours": 0,
+              "applied_delay_event_ids": []
+            }
+          ],
+          "final_eta": "2025-12-10T19:23:05.28Z",
+          "deadline_slack_hours": 4.6152,
+          "modeled_replacement_cost_usd": 3434.68,
+          "full_revised_modeled_cost_usd": 3434.68,
+          "additional_cost_vs_original_usd": 0.0,
+          "additional_delay_vs_original_hours": 336.0,
+          "replacement_leg_count": 2,
+          "replacement_transfer_count": 1,
+          "same_service_rescheduling": true,
+          "changed_service": false,
+          "changed_intermediate_port": false,
+          "applied_delay_event_ids": [],
+          "original_eta": "2025-11-26T19:23:05.28Z",
+          "hard_deadline": "2025-12-11T00:00:00Z",
+          "constraint_validation": [
+            {
+              "constraint": "PREFIX_IMMUTABLE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_HOPS",
+              "result": "PASS"
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 0,
+              "service_id": "SVC-f8a52a68d2dcd5"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 0,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 0
+            },
+            {
+              "constraint": "SERVICE_EXISTS",
+              "result": "PASS",
+              "leg": 1,
+              "service_id": "SVC-9487ce0240e2d0"
+            },
+            {
+              "constraint": "DIRECTED_CONTINUITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "CHRONOLOGY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_DEPARTURE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "TRANSIT_DURATION",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "ACTIVE_EVENTS",
+              "result": "PASS",
+              "leg": 1,
+              "blocking_event_ids": []
+            },
+            {
+              "constraint": "CARGO_CLASS",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "INDIVIDUAL_CAPACITY",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "MODELED_COST",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "NO_CYCLE",
+              "result": "PASS",
+              "leg": 1
+            },
+            {
+              "constraint": "DESTINATION",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HORIZON",
+              "result": "PASS"
+            },
+            {
+              "constraint": "HARD_DEADLINE",
+              "result": "PASS"
+            },
+            {
+              "constraint": "MAX_REPLACEMENT_TRANSFERS",
+              "result": "PASS",
+              "count": 1,
+              "maximum": null
+            },
+            {
+              "constraint": "REQUEST_LATEST_ARRIVAL",
+              "result": "PASS",
+              "requested_latest": null
+            },
+            {
+              "constraint": "MAX_ADDITIONAL_MODELED_COST",
+              "result": "PASS",
+              "additional_cost_usd": "0.00",
+              "maximum_usd": null
+            },
+            {
+              "constraint": "PREFERENCE_CONFIGURATION",
+              "result": "PASS",
+              "schema_version": "1.0"
+            }
+          ],
+          "event_associations": {
+            "disruption_event_ids": [
+              "SC-005-E1"
+            ],
+            "applied_delay_event_ids": []
+          },
+          "rank": 1,
+          "raw_timed_rank": 1
+        }
+      ],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 12,
+        "completed_candidates": 1,
+        "hard_deadline_pruned_candidates": 8,
+        "hard_deadline_pruned_prefixes": 78,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 1,
+        "base_policy_feasible_candidate_count": 1,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "MIN_COST"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-000590",
+      "recovery_status": "NO_FEASIBLE_ROUTE",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 1,
+        "completed_candidates": 0,
+        "hard_deadline_pruned_candidates": 0,
+        "hard_deadline_pruned_prefixes": 0,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 0,
+        "base_policy_feasible_candidate_count": 0,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "MIN_COST"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-000656",
+      "recovery_status": "NO_FEASIBLE_ROUTE",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 1,
+        "completed_candidates": 0,
+        "hard_deadline_pruned_candidates": 0,
+        "hard_deadline_pruned_prefixes": 0,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 0,
+        "base_policy_feasible_candidate_count": 0,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "MIN_COST"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-000739",
+      "recovery_status": "NO_FEASIBLE_ROUTE",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 1,
+        "completed_candidates": 0,
+        "hard_deadline_pruned_candidates": 0,
+        "hard_deadline_pruned_prefixes": 0,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 0,
+        "base_policy_feasible_candidate_count": 0,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "MIN_COST"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-EXP-000094",
+      "recovery_status": "NO_FEASIBLE_ROUTE",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 1,
+        "completed_candidates": 0,
+        "hard_deadline_pruned_candidates": 0,
+        "hard_deadline_pruned_prefixes": 0,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 0,
+        "base_policy_feasible_candidate_count": 0,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "MIN_COST"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-EXP-000162",
+      "recovery_status": "NO_FEASIBLE_ROUTE",
+      "search_completeness_status": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": true,
+        "expansions": 1,
+        "completed_candidates": 0,
+        "hard_deadline_pruned_candidates": 0,
+        "hard_deadline_pruned_prefixes": 0,
+        "search_limit_reached": false,
+        "limit_reasons": [],
+        "declared_bounds": {
+          "search_mode": "ranked-finite-scope-v1",
+          "max_hops": 4,
+          "horizon_days": 180,
+          "departures_per_service_expansion": 3,
+          "max_expansions": 20000,
+          "max_completed_candidates": 2000,
+          "max_labels_per_port_per_hop": 1000,
+          "no_cycles": true,
+          "dominance_pruning": false,
+          "hard_deadline_monotonic_pruning": true
+        },
+        "raw_feasible_candidate_count": 0,
+        "base_policy_feasible_candidate_count": 0,
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "candidate_generation_scope": "all simple directed paths up to max_hops; for each expanded service, the first departures_per_service recurrence departures at/after readiness; within horizon_days and declared resource limits",
+        "rank_validation": [
+          {
+            "constraint": "TIMED_ITINERARY_UNIQUENESS",
+            "result": "PASS"
+          },
+          {
+            "constraint": "RANKING_ORDER",
+            "result": "PASS",
+            "objective": "MIN_COST"
+          }
+        ]
+      },
+      "rejected_candidates": []
+    }
+  ]
+}

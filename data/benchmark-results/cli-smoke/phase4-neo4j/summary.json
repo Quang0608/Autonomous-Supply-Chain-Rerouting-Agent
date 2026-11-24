@@ -1,0 +1,27 @@
+{
+  "affected_shipments": 7,
+  "attempted": 7,
+  "independent_validation_fail": 1,
+  "independent_validation_pass": 8,
+  "no_recovery_statuses": {
+    "BLOCKED": 7,
+    "UNAFFECTED": 1493
+  },
+  "scenario_id": "SC-001",
+  "schema_version": "1.1",
+  "search_diagnostics": {
+    "attempted": 7,
+    "candidates": 9,
+    "expansions": 261
+  },
+  "statuses": {
+    "DEADLINE_INFEASIBLE": 0,
+    "NO_FEASIBLE_ROUTE": 0,
+    "NO_REROUTE_REQUIRED": 0,
+    "OPERATOR_INTERVENTION_REQUIRED": 0,
+    "RECOVERED": 7,
+    "SEARCH_LIMIT_REACHED": 0,
+    "UNCHANGED": 1493
+  },
+  "total_shipments": 1500
+}

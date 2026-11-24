@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-002",
+  "scenario_sha256": "72676b7a62648e4bdb721f04d0f256944f43e9d6fa8186397023186bfe9310f0",
+  "policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "objective": "MIN_LEGS",
+  "requested_top_k": 5,
+  "search_completeness_summary": {
+    "exhaustive_within_declared_scope": 0,
+    "search_limit_reached": 0,
+    "not_searched": 1500
+  },
+  "results": [
+    {
+      "shipment_id": "SHIP-000001",
+      "recovery_status": "OPERATOR_INTERVENTION_REQUIRED",
+      "search_completeness_status": "NOT_SEARCHED",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": false,
+        "reason": "ARRIVAL_CLOSURE_POSITION_UNRESOLVED"
+      },
+      "rejected_candidates": []
+    }
+  ]
+}

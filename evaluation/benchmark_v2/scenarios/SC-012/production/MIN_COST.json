@@ -1,0 +1,14 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-012",
+  "scenario_sha256": "8edefa490ff1bc9c75b47886d3518e945469cdc20204397abba2016ee92e949f",
+  "policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "objective": "MIN_COST",
+  "requested_top_k": 5,
+  "search_completeness_summary": {
+    "exhaustive_within_declared_scope": 0,
+    "search_limit_reached": 0,
+    "not_searched": 1500
+  },
+  "results": []
+}

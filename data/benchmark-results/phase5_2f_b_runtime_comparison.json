@@ -1,0 +1,282 @@
+{
+  "canonical_file_sha256": {
+    "ports.json": "d6c5eb8baf1499e322283771acc208ccba2a6a1eefdb7bdc4b85467179f713ed",
+    "route_plans.json": "d2e2fef7184ab0b957369ff9c3dd442e6e052a0131d5901ad1400234564740cf",
+    "services.json": "e39e0e5ec162e469a96c379ba8b0b52fcd29ba41960ccbc7dc9518455a727bc0",
+    "shipments.json": "5b22521748fa2ee68e38bcad5464e58f0e326d42b29e47a8b4f38a3864524e95"
+  },
+  "created_utc": "2026-11-20T16:57:10Z",
+  "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+  "mismatch_count": 0,
+  "neo4j_target": {
+    "compose_project": "maritime-reroute-benchmark",
+    "container": "maritime-reroute-benchmark-neo4j",
+    "database": "neo4j",
+    "edition": "community",
+    "name": "Neo4j Kernel",
+    "uri": "bolt://127.0.0.1:7688",
+    "versions": [
+      "5.26.32"
+    ],
+    "volume": "maritime-reroute-benchmark-data"
+  },
+  "result": "PASS",
+  "results": {
+    "SC-001": {
+      "candidate_investigation": {
+        "candidate_plan_count": 627,
+        "candidate_shipment_count": 627,
+        "full_impacted_plan_count": 7,
+        "full_plan_count": 1500,
+        "missed_impacted_plan_ids": [],
+        "mode": "targeted_graph_with_full_cohort_oracle",
+        "targeted_equivalent_to_full": true,
+        "used_full_cohort_fallback": false
+      },
+      "json_phase3_seconds": 0.304171,
+      "json_phase4_seconds": 0.670567,
+      "neo4j_phase3_full_seconds": 1.383542,
+      "neo4j_phase3_targeted_seconds": 0.65175,
+      "neo4j_phase4_first_seconds": 1.300983,
+      "neo4j_phase4_repeat_seconds": 1.339601,
+      "neo4j_repeat_deterministic": true,
+      "phase3_differences": [],
+      "phase3_full_equivalent": true,
+      "phase3_impacted_shipments": 7,
+      "phase3_targeted_differences": [],
+      "phase3_targeted_equivalent": true,
+      "phase4_differences": [],
+      "phase4_equivalent": true,
+      "phase4_recovery_statuses": {
+        "DEADLINE_INFEASIBLE": 0,
+        "NO_FEASIBLE_ROUTE": 0,
+        "NO_REROUTE_REQUIRED": 0,
+        "OPERATOR_INTERVENTION_REQUIRED": 0,
+        "RECOVERED": 7,
+        "SEARCH_LIMIT_REACHED": 0,
+        "UNCHANGED": 1493
+      },
+      "phase4_search_diagnostics": {
+        "attempted": 7,
+        "candidates": 9,
+        "expansions": 261
+      },
+      "repeat_differences": []
+    },
+    "SC-002": {
+      "candidate_investigation": {
+        "candidate_plan_count": 627,
+        "candidate_shipment_count": 627,
+        "full_impacted_plan_count": 1,
+        "full_plan_count": 1500,
+        "missed_impacted_plan_ids": [],
+        "mode": "targeted_graph_with_full_cohort_oracle",
+        "targeted_equivalent_to_full": true,
+        "used_full_cohort_fallback": false
+      },
+      "json_phase3_seconds": 0.408214,
+      "json_phase4_seconds": 0.598125,
+      "neo4j_phase3_full_seconds": 0.444488,
+      "neo4j_phase3_targeted_seconds": 0.897191,
+      "neo4j_phase4_first_seconds": 1.01641,
+      "neo4j_phase4_repeat_seconds": 1.026243,
+      "neo4j_repeat_deterministic": true,
+      "phase3_differences": [],
+      "phase3_full_equivalent": true,
+      "phase3_impacted_shipments": 1,
+      "phase3_targeted_differences": [],
+      "phase3_targeted_equivalent": true,
+      "phase4_differences": [],
+      "phase4_equivalent": true,
+      "phase4_recovery_statuses": {
+        "DEADLINE_INFEASIBLE": 0,
+        "NO_FEASIBLE_ROUTE": 0,
+        "NO_REROUTE_REQUIRED": 0,
+        "OPERATOR_INTERVENTION_REQUIRED": 1,
+        "RECOVERED": 0,
+        "SEARCH_LIMIT_REACHED": 0,
+        "UNCHANGED": 1499
+      },
+      "phase4_search_diagnostics": {
+        "attempted": 0,
+        "candidates": 0,
+        "expansions": 0
+      },
+      "repeat_differences": []
+    },
+    "SC-004": {
+      "candidate_investigation": {
+        "candidate_plan_count": 48,
+        "candidate_shipment_count": 48,
+        "full_impacted_plan_count": 5,
+        "full_plan_count": 1500,
+        "missed_impacted_plan_ids": [],
+        "mode": "targeted_graph_with_full_cohort_oracle",
+        "targeted_equivalent_to_full": true,
+        "used_full_cohort_fallback": false
+      },
+      "json_phase3_seconds": 0.337098,
+      "json_phase4_seconds": 0.783393,
+      "neo4j_phase3_full_seconds": 0.307784,
+      "neo4j_phase3_targeted_seconds": 0.574675,
+      "neo4j_phase4_first_seconds": 0.97396,
+      "neo4j_phase4_repeat_seconds": 1.007198,
+      "neo4j_repeat_deterministic": true,
+      "phase3_differences": [],
+      "phase3_full_equivalent": true,
+      "phase3_impacted_shipments": 5,
+      "phase3_targeted_differences": [],
+      "phase3_targeted_equivalent": true,
+      "phase4_differences": [],
+      "phase4_equivalent": true,
+      "phase4_recovery_statuses": {
+        "DEADLINE_INFEASIBLE": 0,
+        "NO_FEASIBLE_ROUTE": 0,
+        "NO_REROUTE_REQUIRED": 0,
+        "OPERATOR_INTERVENTION_REQUIRED": 0,
+        "RECOVERED": 5,
+        "SEARCH_LIMIT_REACHED": 0,
+        "UNCHANGED": 1495
+      },
+      "phase4_search_diagnostics": {
+        "attempted": 5,
+        "candidates": 59,
+        "expansions": 505
+      },
+      "repeat_differences": []
+    },
+    "SC-007": {
+      "candidate_investigation": {
+        "candidate_plan_count": 64,
+        "candidate_shipment_count": 64,
+        "full_impacted_plan_count": 1,
+        "full_plan_count": 1500,
+        "missed_impacted_plan_ids": [],
+        "mode": "targeted_graph_with_full_cohort_oracle",
+        "targeted_equivalent_to_full": true,
+        "used_full_cohort_fallback": false
+      },
+      "json_phase3_seconds": 0.344385,
+      "json_phase4_seconds": 0.435967,
+      "neo4j_phase3_full_seconds": 0.356445,
+      "neo4j_phase3_targeted_seconds": 0.545859,
+      "neo4j_phase4_first_seconds": 0.737561,
+      "neo4j_phase4_repeat_seconds": 0.656663,
+      "neo4j_repeat_deterministic": true,
+      "phase3_differences": [],
+      "phase3_full_equivalent": true,
+      "phase3_impacted_shipments": 1,
+      "phase3_targeted_differences": [],
+      "phase3_targeted_equivalent": true,
+      "phase4_differences": [],
+      "phase4_equivalent": true,
+      "phase4_recovery_statuses": {
+        "DEADLINE_INFEASIBLE": 0,
+        "NO_FEASIBLE_ROUTE": 0,
+        "NO_REROUTE_REQUIRED": 1,
+        "OPERATOR_INTERVENTION_REQUIRED": 0,
+        "RECOVERED": 0,
+        "SEARCH_LIMIT_REACHED": 0,
+        "UNCHANGED": 1499
+      },
+      "phase4_search_diagnostics": {
+        "attempted": 0,
+        "candidates": 0,
+        "expansions": 0
+      },
+      "repeat_differences": []
+    },
+    "SC-008": {
+      "candidate_investigation": {
+        "candidate_plan_count": 64,
+        "candidate_shipment_count": 64,
+        "full_impacted_plan_count": 3,
+        "full_plan_count": 1500,
+        "missed_impacted_plan_ids": [],
+        "mode": "targeted_graph_with_full_cohort_oracle",
+        "targeted_equivalent_to_full": true,
+        "used_full_cohort_fallback": false
+      },
+      "json_phase3_seconds": 0.331778,
+      "json_phase4_seconds": 0.568856,
+      "neo4j_phase3_full_seconds": 0.323841,
+      "neo4j_phase3_targeted_seconds": 0.56961,
+      "neo4j_phase4_first_seconds": 0.940955,
+      "neo4j_phase4_repeat_seconds": 1.044632,
+      "neo4j_repeat_deterministic": true,
+      "phase3_differences": [],
+      "phase3_full_equivalent": true,
+      "phase3_impacted_shipments": 3,
+      "phase3_targeted_differences": [],
+      "phase3_targeted_equivalent": true,
+      "phase4_differences": [],
+      "phase4_equivalent": true,
+      "phase4_recovery_statuses": {
+        "DEADLINE_INFEASIBLE": 0,
+        "NO_FEASIBLE_ROUTE": 0,
+        "NO_REROUTE_REQUIRED": 0,
+        "OPERATOR_INTERVENTION_REQUIRED": 0,
+        "RECOVERED": 3,
+        "SEARCH_LIMIT_REACHED": 0,
+        "UNCHANGED": 1497
+      },
+      "phase4_search_diagnostics": {
+        "attempted": 3,
+        "candidates": 3,
+        "expansions": 117
+      },
+      "repeat_differences": []
+    },
+    "SC-012": {
+      "candidate_investigation": {
+        "candidate_plan_count": 12,
+        "candidate_shipment_count": 12,
+        "full_impacted_plan_count": 0,
+        "full_plan_count": 1500,
+        "missed_impacted_plan_ids": [],
+        "mode": "targeted_graph_with_full_cohort_oracle",
+        "targeted_equivalent_to_full": true,
+        "used_full_cohort_fallback": false
+      },
+      "json_phase3_seconds": 0.513371,
+      "json_phase4_seconds": 0.718218,
+      "neo4j_phase3_full_seconds": 0.449721,
+      "neo4j_phase3_targeted_seconds": 0.752532,
+      "neo4j_phase4_first_seconds": 1.123503,
+      "neo4j_phase4_repeat_seconds": 0.823865,
+      "neo4j_repeat_deterministic": true,
+      "phase3_differences": [],
+      "phase3_full_equivalent": true,
+      "phase3_impacted_shipments": 0,
+      "phase3_targeted_differences": [],
+      "phase3_targeted_equivalent": true,
+      "phase4_differences": [],
+      "phase4_equivalent": true,
+      "phase4_recovery_statuses": {
+        "DEADLINE_INFEASIBLE": 0,
+        "NO_FEASIBLE_ROUTE": 0,
+        "NO_REROUTE_REQUIRED": 0,
+        "OPERATOR_INTERVENTION_REQUIRED": 0,
+        "RECOVERED": 0,
+        "SEARCH_LIMIT_REACHED": 0,
+        "UNCHANGED": 1500
+      },
+      "phase4_search_diagnostics": {
+        "attempted": 0,
+        "candidates": 0,
+        "expansions": 0
+      },
+      "repeat_differences": []
+    }
+  },
+  "scenario_ids": [
+    "SC-001",
+    "SC-002",
+    "SC-004",
+    "SC-007",
+    "SC-008",
+    "SC-012"
+  ],
+  "schema_version": "1.0",
+  "task": "Phase 5.2f-B JSON/Neo4j runtime comparison"
+}

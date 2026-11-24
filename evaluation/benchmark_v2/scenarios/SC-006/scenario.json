@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "SC-006",
+  "events": [
+    {
+      "event_id": "SC-006-E1",
+      "type": "SERVICE_SUSPENSION",
+      "target_service_id": "SVC-1097dba52f83f4",
+      "start_time": "2025-02-20T00:00:00Z",
+      "end_time": "2025-02-21T00:00:00Z",
+      "source_type": "SIMULATED",
+      "semantics": "DEPARTURE_WINDOW"
+    }
+  ]
+}

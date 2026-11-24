@@ -2,11 +2,18 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from decimal import Decimal, ROUND_HALF_UP
 
 from .phase3 import day_time, iso, parse_time, _inside, _overlap
+from .recovery_preferences import RecoveryPreferences, RankingObjective
 
 
-def checks_for_route(shipment, plan, state, suffix, services, scenario, policy):
+def money(value) -> Decimal:
+    return Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def checks_for_route(shipment, plan, state, suffix, services, scenario, policy,
+                     preferences: RecoveryPreferences | None = None):
     """Return PASS/FAIL/UNSUPPORTED records; callers accept only all PASS."""
     checks = []
     def check(code, ok, **evidence):
@@ -86,6 +93,54 @@ def checks_for_route(shipment, plan, state, suffix, services, scenario, policy):
         check("HORIZON", parse_time(suffix[-1]["arrival_time"]) <= parse_time(state["earliest_recovery_time"]) +
               timedelta(days=policy["horizon_days"]))
         check("HARD_DEADLINE", parse_time(suffix[-1]["arrival_time"]) <= day_time(shipment["delivery_deadline"]))
+        final_arrival = parse_time(suffix[-1]["arrival_time"])
     else:
         check("HARD_DEADLINE", ready <= day_time(shipment["delivery_deadline"]))
+        final_arrival = ready
+    if preferences is not None:
+        transfers = max(0, len(suffix) - 1)
+        check("MAX_REPLACEMENT_TRANSFERS",
+              preferences.max_transfers is None or transfers <= preferences.max_transfers,
+              count=transfers, maximum=preferences.max_transfers)
+        latest = (parse_time(preferences.latest_arrival)
+                  if preferences.latest_arrival is not None else None)
+        check("REQUEST_LATEST_ARRIVAL", latest is None or final_arrival <= latest,
+              requested_latest=preferences.latest_arrival)
+        original_cost = plan.get("total_cost_usd")
+        prefix_cost = sum((money(item.get("modeled_cost_usd", 0)) for item in prefix), Decimal("0.00"))
+        suffix_cost = sum((money(item.get("modeled_cost_usd", 0)) for item in suffix), Decimal("0.00"))
+        revised_cost = prefix_cost + suffix_cost
+        additional_cost = money(revised_cost - money(original_cost)) if original_cost is not None else None
+        budget = preferences.max_additional_cost_usd
+        check("MAX_ADDITIONAL_MODELED_COST",
+              budget is None or (additional_cost is not None and additional_cost <= budget),
+              additional_cost_usd=format(additional_cost, "f") if additional_cost is not None else None,
+              maximum_usd=format(budget, "f") if budget is not None else None)
+        check("PREFERENCE_CONFIGURATION", isinstance(preferences, RecoveryPreferences),
+              schema_version="1.0")
+    return checks
+
+
+def checks_for_ranked_alternatives(alternatives: list[dict], objective: RankingObjective) -> list[dict]:
+    """Validate stable timed identity and deterministic objective ordering."""
+    checks = []
+    identities = [item["alternative_id"] for item in alternatives]
+    checks.append({"constraint": "TIMED_ITINERARY_UNIQUENESS",
+                   "result": "PASS" if len(identities) == len(set(identities)) else "FAIL"})
+    def key(item):
+        eta = item["final_eta"]
+        cost = money(item["modeled_replacement_cost_usd"])
+        legs = item["replacement_leg_count"]
+        services = tuple(item["ordered_service_ids"])
+        departures = tuple(leg["departure_time"] for leg in item["timed_replacement_legs"])
+        if objective == RankingObjective.MIN_COST:
+            return (cost, eta, legs, services, departures)
+        if objective == RankingObjective.EARLIEST_ETA:
+            return (eta, cost, legs, services, departures)
+        return (legs, cost, eta, services, departures)
+    ordered = all(key(alternatives[index]) <= key(alternatives[index + 1])
+                  for index in range(len(alternatives) - 1))
+    checks.append({"constraint": "RANKING_ORDER",
+                   "result": "PASS" if ordered else "FAIL",
+                   "objective": objective.value})
     return checks

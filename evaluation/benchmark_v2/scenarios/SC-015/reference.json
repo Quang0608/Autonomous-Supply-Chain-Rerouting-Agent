@@ -1,0 +1,236 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-015",
+  "historical_evidence": null,
+  "hidden_structured_events": [
+    {
+      "event_id": "SC-015-E1",
+      "type": "PORT_CLOSURE",
+      "target_port_id": "SGSIN",
+      "start_time": "2025-12-23T16:10:27Z",
+      "end_time": "2025-12-23T22:10:27Z",
+      "source_type": "SIMULATED",
+      "affected_operations": [
+        "TRANSSHIPMENT"
+      ]
+    }
+  ],
+  "uncertainty": null,
+  "independent_impact": {
+    "affected_shipment_ids": [
+      "SHIP-000456",
+      "SHIP-EXP-000005",
+      "SHIP-EXP-000087",
+      "SHIP-EXP-000270"
+    ],
+    "affected_shipments": [
+      {
+        "shipment_id": "SHIP-000456",
+        "plan_id": "PLAN-SHIP-000456",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-000456:L2",
+            "leg_index": 1,
+            "service_id": "SVC-35a7482f2af1d0",
+            "planned_departure": "2025-12-24T00:00:00.000000Z",
+            "planned_arrival": "2026-01-13T09:42:54.720000Z",
+            "event_id": "SC-015-E1",
+            "type": "PORT_CLOSURE",
+            "operation": "TRANSSHIPMENT",
+            "reason_code": "PORT_CLOSURE_TRANSSHIPMENT_OVERLAP",
+            "occupancy_start": "2025-12-17T19:23:05.280000Z",
+            "occupancy_end": "2025-12-24T00:00:00.000000Z",
+            "calculation": "[2025-12-17T19:23:05.280000Z, 2025-12-24T00:00:00.000000Z) intersects [2025-12-23T16:10:27.000000Z, 2025-12-23T22:10:27.000000Z)"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-000456:L1",
+            "planned_arrival": "2025-12-17T19:23:05.280000Z",
+            "actual_arrival": "2025-12-17T19:23:05.280000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-000456:L2",
+            "planned_arrival": "2026-01-13T09:42:54.720000Z",
+            "actual_arrival": "2026-01-13T09:42:54.720000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-000456:L3",
+            "planned_arrival": "2026-01-16T06:28:56.640000Z",
+            "actual_arrival": "2026-01-16T06:28:56.640000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": "2026-01-16T06:28:56.640000Z",
+        "hard_deadline": "2026-01-24T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": true,
+        "classification": "OPERATOR_INTERVENTION_REQUIRED"
+      },
+      {
+        "shipment_id": "SHIP-EXP-000005",
+        "plan_id": "PLAN-SHIP-EXP-000005",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-EXP-000005:L2",
+            "leg_index": 1,
+            "service_id": "SVC-EXP-9111eb8d6264a7",
+            "planned_departure": "2025-12-24T00:00:00.000000Z",
+            "planned_arrival": "2026-01-11T22:58:13.440000Z",
+            "event_id": "SC-015-E1",
+            "type": "PORT_CLOSURE",
+            "operation": "TRANSSHIPMENT",
+            "reason_code": "PORT_CLOSURE_TRANSSHIPMENT_OVERLAP",
+            "occupancy_start": "2025-12-23T02:58:24.960000Z",
+            "occupancy_end": "2025-12-24T00:00:00.000000Z",
+            "calculation": "[2025-12-23T02:58:24.960000Z, 2025-12-24T00:00:00.000000Z) intersects [2025-12-23T16:10:27.000000Z, 2025-12-23T22:10:27.000000Z)"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-EXP-000005:L1",
+            "planned_arrival": "2025-12-23T02:58:24.960000Z",
+            "actual_arrival": "2025-12-23T02:58:24.960000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-EXP-000005:L2",
+            "planned_arrival": "2026-01-11T22:58:13.440000Z",
+            "actual_arrival": "2026-01-11T22:58:13.440000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": "2026-01-11T22:58:13.440000Z",
+        "hard_deadline": "2026-01-19T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": true,
+        "classification": "OPERATOR_INTERVENTION_REQUIRED"
+      },
+      {
+        "shipment_id": "SHIP-EXP-000087",
+        "plan_id": "PLAN-SHIP-EXP-000087",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-EXP-000087:L2",
+            "leg_index": 1,
+            "service_id": "SVC-34f996b1905704",
+            "planned_departure": "2025-12-31T00:00:00.000000Z",
+            "planned_arrival": "2026-01-01T15:51:24.480000Z",
+            "event_id": "SC-015-E1",
+            "type": "PORT_CLOSURE",
+            "operation": "TRANSSHIPMENT",
+            "reason_code": "PORT_CLOSURE_TRANSSHIPMENT_OVERLAP",
+            "occupancy_start": "2025-12-23T14:10:27.840000Z",
+            "occupancy_end": "2025-12-31T00:00:00.000000Z",
+            "calculation": "[2025-12-23T14:10:27.840000Z, 2025-12-31T00:00:00.000000Z) intersects [2025-12-23T16:10:27.000000Z, 2025-12-23T22:10:27.000000Z)"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-EXP-000087:L1",
+            "planned_arrival": "2025-12-23T14:10:27.840000Z",
+            "actual_arrival": "2025-12-23T14:10:27.840000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-EXP-000087:L2",
+            "planned_arrival": "2026-01-01T15:51:24.480000Z",
+            "actual_arrival": "2026-01-01T15:51:24.480000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": "2026-01-01T15:51:24.480000Z",
+        "hard_deadline": "2026-01-16T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": true,
+        "classification": "OPERATOR_INTERVENTION_REQUIRED"
+      },
+      {
+        "shipment_id": "SHIP-EXP-000270",
+        "plan_id": "PLAN-SHIP-EXP-000270",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-EXP-000270:L2",
+            "leg_index": 1,
+            "service_id": "SVC-ede3a04e1ad245",
+            "planned_departure": "2025-12-24T00:00:00.000000Z",
+            "planned_arrival": "2025-12-30T20:55:49.440000Z",
+            "event_id": "SC-015-E1",
+            "type": "PORT_CLOSURE",
+            "operation": "TRANSSHIPMENT",
+            "reason_code": "PORT_CLOSURE_TRANSSHIPMENT_OVERLAP",
+            "occupancy_start": "2025-12-22T20:38:49.920000Z",
+            "occupancy_end": "2025-12-24T00:00:00.000000Z",
+            "calculation": "[2025-12-22T20:38:49.920000Z, 2025-12-24T00:00:00.000000Z) intersects [2025-12-23T16:10:27.000000Z, 2025-12-23T22:10:27.000000Z)"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-EXP-000270:L1",
+            "planned_arrival": "2025-12-22T20:38:49.920000Z",
+            "actual_arrival": "2025-12-22T20:38:49.920000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          },
+          {
+            "leg_id": "PLAN-SHIP-EXP-000270:L2",
+            "planned_arrival": "2025-12-30T20:55:49.440000Z",
+            "actual_arrival": "2025-12-30T20:55:49.440000Z",
+            "applied_delay_hours": "0",
+            "propagated_delay_seconds": 0
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": "2025-12-30T20:55:49.440000Z",
+        "hard_deadline": "2026-01-07T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": true,
+        "classification": "OPERATOR_INTERVENTION_REQUIRED"
+      }
+    ],
+    "unaffected_shipment_count": 1496,
+    "cohort_size": 1500,
+    "plans_scanned": 1500,
+    "planned_legs_scanned": 2936,
+    "method": "independent-full-cohort-schedule-reconstruction-v1"
+  },
+  "independent_recovery": {
+    "shipments": [
+      {
+        "shipment_id": "SHIP-000456",
+        "classification": "OPERATOR_INTERVENTION_REQUIRED",
+        "reason": "arrival position/diversion or transshipment handling policy is unsupported",
+        "search_completeness": "NOT_SEARCHED",
+        "routes": []
+      },
+      {
+        "shipment_id": "SHIP-EXP-000005",
+        "classification": "OPERATOR_INTERVENTION_REQUIRED",
+        "reason": "arrival position/diversion or transshipment handling policy is unsupported",
+        "search_completeness": "NOT_SEARCHED",
+        "routes": []
+      },
+      {
+        "shipment_id": "SHIP-EXP-000087",
+        "classification": "OPERATOR_INTERVENTION_REQUIRED",
+        "reason": "arrival position/diversion or transshipment handling policy is unsupported",
+        "search_completeness": "NOT_SEARCHED",
+        "routes": []
+      },
+      {
+        "shipment_id": "SHIP-EXP-000270",
+        "classification": "OPERATOR_INTERVENTION_REQUIRED",
+        "reason": "arrival position/diversion or transshipment handling policy is unsupported",
+        "search_completeness": "NOT_SEARCHED",
+        "routes": []
+      }
+    ],
+    "routes": [],
+    "search_completeness": "PER_SHIPMENT",
+    "notes": "Independent DFS: four replacement hops, 180 days, first three recurrence departures per expanded service, no cycles, policy expansion/candidate/label caps. Exactness is limited to this declared scope."
+  }
+}

@@ -1,0 +1,383 @@
+{
+  "report_version": "1.0",
+  "task": "Phase 5.2f-A2 Neo4j canonical parity",
+  "audited_at_utc": "2026-11-20T15:19:03Z",
+  "result": "PASS",
+  "mismatch_count": 0,
+  "mismatches": [],
+  "importer_version": "phase5.2f-A2-neo4j-benchmark-1.0.0",
+  "neo4j_python_driver_version": "5.28.8",
+  "database_target": {
+    "uri": "bolt://127.0.0.1:7688",
+    "database": "neo4j",
+    "compose_project": "maritime-reroute-benchmark",
+    "container": "maritime-reroute-benchmark-neo4j",
+    "volume": "maritime-reroute-benchmark-data",
+    "name": "Neo4j Kernel",
+    "versions": [
+      "5.26.32"
+    ],
+    "edition": "community"
+  },
+  "neo4j_facts": {
+    "database": "neo4j",
+    "database_status": "online",
+    "components": {
+      "name": "Neo4j Kernel",
+      "versions": [
+        "5.26.32"
+      ],
+      "edition": "community"
+    },
+    "node_counts": {
+      "Company": 6222,
+      "Country": 96,
+      "Port": 6779,
+      "ServiceLeg": 122,
+      "Shipment": 1500,
+      "RoutePlan": 1500,
+      "PlannedLeg": 2936
+    },
+    "node_label_sets": {
+      "Company": 6222,
+      "Country": 96,
+      "Port": 6779,
+      "ServiceLeg": 122,
+      "Shipment": 1500,
+      "RoutePlan": 1500,
+      "PlannedLeg": 2936
+    },
+    "relationship_counts": {
+      "locatedIn": 6222,
+      "suppliesTo": 16640,
+      "DEPARTS_FROM": 122,
+      "ARRIVES_AT": 122,
+      "ORIGINATES": 1500,
+      "DELIVERED_TO": 1500,
+      "ORIGIN_PORT": 1500,
+      "DESTINATION_PORT": 1500,
+      "HAS_PLAN": 1500,
+      "HAS_LEG": 2936,
+      "USES_SERVICE": 2936
+    },
+    "relationship_property_keys": {
+      "locatedIn": [
+        {
+          "keys": [],
+          "count": 6222
+        }
+      ],
+      "suppliesTo": [
+        {
+          "keys": [
+            "edge_id"
+          ],
+          "count": 16640
+        }
+      ],
+      "DEPARTS_FROM": [
+        {
+          "keys": [],
+          "count": 122
+        }
+      ],
+      "ARRIVES_AT": [
+        {
+          "keys": [],
+          "count": 122
+        }
+      ],
+      "ORIGINATES": [
+        {
+          "keys": [],
+          "count": 1500
+        }
+      ],
+      "DELIVERED_TO": [
+        {
+          "keys": [],
+          "count": 1500
+        }
+      ],
+      "ORIGIN_PORT": [
+        {
+          "keys": [],
+          "count": 1500
+        }
+      ],
+      "DESTINATION_PORT": [
+        {
+          "keys": [],
+          "count": 1500
+        }
+      ],
+      "HAS_PLAN": [
+        {
+          "keys": [],
+          "count": 1500
+        }
+      ],
+      "HAS_LEG": [
+        {
+          "keys": [],
+          "count": 2936
+        }
+      ],
+      "USES_SERVICE": [
+        {
+          "keys": [],
+          "count": 2936
+        }
+      ]
+    },
+    "constraints": [
+      {
+        "name": "company_name",
+        "type": "UNIQUENESS",
+        "labelsOrTypes": [
+          "Company"
+        ],
+        "properties": [
+          "name"
+        ]
+      },
+      {
+        "name": "country_name",
+        "type": "UNIQUENESS",
+        "labelsOrTypes": [
+          "Country"
+        ],
+        "properties": [
+          "name"
+        ]
+      },
+      {
+        "name": "leg_id",
+        "type": "UNIQUENESS",
+        "labelsOrTypes": [
+          "PlannedLeg"
+        ],
+        "properties": [
+          "id"
+        ]
+      },
+      {
+        "name": "plan_id",
+        "type": "UNIQUENESS",
+        "labelsOrTypes": [
+          "RoutePlan"
+        ],
+        "properties": [
+          "id"
+        ]
+      },
+      {
+        "name": "port_id",
+        "type": "UNIQUENESS",
+        "labelsOrTypes": [
+          "Port"
+        ],
+        "properties": [
+          "id"
+        ]
+      },
+      {
+        "name": "service_id",
+        "type": "UNIQUENESS",
+        "labelsOrTypes": [
+          "ServiceLeg"
+        ],
+        "properties": [
+          "id"
+        ]
+      },
+      {
+        "name": "shipment_id",
+        "type": "UNIQUENESS",
+        "labelsOrTypes": [
+          "Shipment"
+        ],
+        "properties": [
+          "id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "company_name",
+        "type": "RANGE",
+        "state": "ONLINE",
+        "entityType": "NODE",
+        "labelsOrTypes": [
+          "Company"
+        ],
+        "properties": [
+          "name"
+        ]
+      },
+      {
+        "name": "country_name",
+        "type": "RANGE",
+        "state": "ONLINE",
+        "entityType": "NODE",
+        "labelsOrTypes": [
+          "Country"
+        ],
+        "properties": [
+          "name"
+        ]
+      },
+      {
+        "name": "index_343aff4e",
+        "type": "LOOKUP",
+        "state": "ONLINE",
+        "entityType": "NODE",
+        "labelsOrTypes": null,
+        "properties": null
+      },
+      {
+        "name": "index_f7700477",
+        "type": "LOOKUP",
+        "state": "ONLINE",
+        "entityType": "RELATIONSHIP",
+        "labelsOrTypes": null,
+        "properties": null
+      },
+      {
+        "name": "leg_id",
+        "type": "RANGE",
+        "state": "ONLINE",
+        "entityType": "NODE",
+        "labelsOrTypes": [
+          "PlannedLeg"
+        ],
+        "properties": [
+          "id"
+        ]
+      },
+      {
+        "name": "plan_id",
+        "type": "RANGE",
+        "state": "ONLINE",
+        "entityType": "NODE",
+        "labelsOrTypes": [
+          "RoutePlan"
+        ],
+        "properties": [
+          "id"
+        ]
+      },
+      {
+        "name": "port_id",
+        "type": "RANGE",
+        "state": "ONLINE",
+        "entityType": "NODE",
+        "labelsOrTypes": [
+          "Port"
+        ],
+        "properties": [
+          "id"
+        ]
+      },
+      {
+        "name": "service_id",
+        "type": "RANGE",
+        "state": "ONLINE",
+        "entityType": "NODE",
+        "labelsOrTypes": [
+          "ServiceLeg"
+        ],
+        "properties": [
+          "id"
+        ]
+      },
+      {
+        "name": "shipment_id",
+        "type": "RANGE",
+        "state": "ONLINE",
+        "entityType": "NODE",
+        "labelsOrTypes": [
+          "Shipment"
+        ],
+        "properties": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "dataset": {
+    "directory": "D:\\fyp-research\\maritime-reroute-agent\\data\\builds\\research_1500",
+    "manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+    "canonical_file_sha256": {
+      "ports.json": "d6c5eb8baf1499e322283771acc208ccba2a6a1eefdb7bdc4b85467179f713ed",
+      "services.json": "e39e0e5ec162e469a96c379ba8b0b52fcd29ba41960ccbc7dc9518455a727bc0",
+      "shipments.json": "5b22521748fa2ee68e38bcad5464e58f0e326d42b29e47a8b4f38a3864524e95",
+      "route_plans.json": "d2e2fef7184ab0b957369ff9c3dd442e6e052a0131d5901ad1400234564740cf"
+    },
+    "upstream_csv_sha256": "e5192809c1334d46893eea44c53cd2b527c939c2fb88c0e81c9e4e8bf60c784a",
+    "canonical_counts": {
+      "additional_legs": 960,
+      "additional_operational_ports": 8,
+      "additional_plans": 500,
+      "additional_services": 32,
+      "additional_shipments": 500,
+      "base_legs": 1976,
+      "base_operational_ports": 25,
+      "base_plans": 1000,
+      "base_services": 90,
+      "base_shipments": 1000,
+      "distinct_base_edges": 500,
+      "distinct_new_edges": 100,
+      "distinct_total_edges": 600,
+      "total_legs": 2936,
+      "total_operational_ports": 33,
+      "total_plans": 1500,
+      "total_services": 122,
+      "total_shipments": 1500
+    },
+    "expected_node_counts": {
+      "Company": 6222,
+      "Country": 96,
+      "Port": 6779,
+      "ServiceLeg": 122,
+      "Shipment": 1500,
+      "RoutePlan": 1500,
+      "PlannedLeg": 2936
+    },
+    "expected_relationship_counts": {
+      "suppliesTo": 16640,
+      "locatedIn": 6222,
+      "DEPARTS_FROM": 122,
+      "ARRIVES_AT": 122,
+      "ORIGINATES": 1500,
+      "DELIVERED_TO": 1500,
+      "ORIGIN_PORT": 1500,
+      "DESTINATION_PORT": 1500,
+      "HAS_PLAN": 1500,
+      "HAS_LEG": 2936,
+      "USES_SERVICE": 2936
+    },
+    "actual_node_counts": {
+      "Company": 6222,
+      "Country": 96,
+      "Port": 6779,
+      "ServiceLeg": 122,
+      "Shipment": 1500,
+      "RoutePlan": 1500,
+      "PlannedLeg": 2936
+    },
+    "actual_relationship_counts": {
+      "locatedIn": 6222,
+      "suppliesTo": 16640,
+      "DEPARTS_FROM": 122,
+      "ARRIVES_AT": 122,
+      "ORIGINATES": 1500,
+      "DELIVERED_TO": 1500,
+      "ORIGIN_PORT": 1500,
+      "DESTINATION_PORT": 1500,
+      "HAS_PLAN": 1500,
+      "HAS_LEG": 2936,
+      "USES_SERVICE": 2936
+    }
+  }
+}

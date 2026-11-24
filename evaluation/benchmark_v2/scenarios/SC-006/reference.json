@@ -1,0 +1,32 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-006",
+  "historical_evidence": null,
+  "hidden_structured_events": [
+    {
+      "event_id": "SC-006-E1",
+      "type": "SERVICE_SUSPENSION",
+      "target_service_id": "SVC-1097dba52f83f4",
+      "start_time": "2025-02-20T00:00:00Z",
+      "end_time": "2025-02-21T00:00:00Z",
+      "source_type": "SIMULATED",
+      "semantics": "DEPARTURE_WINDOW"
+    }
+  ],
+  "uncertainty": null,
+  "independent_impact": {
+    "affected_shipment_ids": [],
+    "affected_shipments": [],
+    "unaffected_shipment_count": 1500,
+    "cohort_size": 1500,
+    "plans_scanned": 1500,
+    "planned_legs_scanned": 2936,
+    "method": "independent-full-cohort-schedule-reconstruction-v1"
+  },
+  "independent_recovery": {
+    "shipments": [],
+    "routes": [],
+    "search_completeness": "PER_SHIPMENT",
+    "notes": "Independent DFS: four replacement hops, 180 days, first three recurrence departures per expanded service, no cycles, policy expansion/candidate/label caps. Exactness is limited to this declared scope."
+  }
+}
