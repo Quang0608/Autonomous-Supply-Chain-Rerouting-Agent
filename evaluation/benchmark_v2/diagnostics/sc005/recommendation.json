@@ -1,0 +1,19 @@
+{
+  "recommendation": "PRESERVE_EVENT_REFINE_COVERAGE",
+  "coverage_objective": "Distinguish first-three-departure unavailability from deadline infeasibility under expanded recurrence, and retain a delayed recovery within the hard deadline.",
+  "base_scope_deadline_blocked_shipments": [],
+  "expanded_scope_deadline_blocked_shipments": [
+    "SHIP-000224",
+    "SHIP-000450",
+    "SHIP-000475",
+    "SHIP-000487",
+    "SHIP-000556",
+    "SHIP-000557",
+    "SHIP-000590",
+    "SHIP-000656",
+    "SHIP-000739",
+    "SHIP-EXP-000094",
+    "SHIP-EXP-000162"
+  ],
+  "human_approval": "PENDING"
+}

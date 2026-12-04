@@ -1,0 +1,37 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-013",
+  "category": "Half-open interval boundary no-impact case",
+  "coverage_objective": "Departure exactly at end_time is excluded; no other target departure is in-window.",
+  "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+  "dataset_manifest_declared_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+  "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "reference_methodology": "independent-reference-v1",
+  "scenario_selection_evidence": "Boundary candidate from inventory; generator checks every planned departure on the service for exact exclusion and no in-window departure.",
+  "scenario_selection_check": {
+    "verified": true,
+    "exact_end_boundary_departures": [
+      {
+        "shipment_id": "SHIP-000201",
+        "plan_id": "PLAN-SHIP-000201",
+        "departure": "28.0"
+      },
+      {
+        "shipment_id": "SHIP-EXP-000101",
+        "plan_id": "PLAN-SHIP-EXP-000101",
+        "departure": "28.0"
+      }
+    ],
+    "other_in_window_departures": [],
+    "interval": "[start_time,end_time)",
+    "full_plan_scan": true
+  },
+  "historical_fixture": false,
+  "historical_reference_path": null,
+  "verification_status": "PENDING_REVIEW",
+  "reviewer_decision": {
+    "status": "PENDING_REVIEW",
+    "reviewer": null,
+    "justification": null
+  }
+}

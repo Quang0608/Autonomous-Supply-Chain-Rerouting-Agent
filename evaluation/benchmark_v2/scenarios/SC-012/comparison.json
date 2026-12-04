@@ -1,0 +1,92 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-012",
+  "scenario_sha256": "8edefa490ff1bc9c75b47886d3518e945469cdc20204397abba2016ee92e949f",
+  "policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "status": "COMPARED",
+  "phase3": {
+    "affected_shipment_ids": [],
+    "membership_metrics": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0
+    },
+    "reason_agreement": {},
+    "reason_agreement_count": 0,
+    "reason_comparison_count": 0,
+    "records": [],
+    "runtime_summary": {
+      "schema_version": "1.0",
+      "scenario_id": "SC-012",
+      "events": [
+        {
+          "event_id": "SC-012-E1",
+          "type": "PORT_CLOSURE",
+          "target_port_id": "ARBUE",
+          "start_time": "2025-01-01T00:00:00Z",
+          "end_time": "2025-01-02T00:00:00Z",
+          "affected_operations": [
+            "ARRIVAL",
+            "DEPARTURE",
+            "TRANSSHIPMENT"
+          ],
+          "source_type": "SYNTHETIC_SIMULATED_NOTICE",
+          "description": "Temporary closure of all supported operations at Port of Buenos Aires."
+        }
+      ]
+    }
+  },
+  "phase4": {
+    "status_by_shipment": {},
+    "reference_status_agreement": {},
+    "objectives": {
+      "MIN_COST": {
+        "checkpoint_path": "production/MIN_COST.json",
+        "search_completeness_summary": {
+          "exhaustive_within_declared_scope": 0,
+          "search_limit_reached": 0,
+          "not_searched": 1500
+        }
+      },
+      "EARLIEST_ETA": {
+        "checkpoint_path": "production/EARLIEST_ETA.json",
+        "search_completeness_summary": {
+          "exhaustive_within_declared_scope": 0,
+          "search_limit_reached": 0,
+          "not_searched": 1500
+        }
+      },
+      "MIN_LEGS": {
+        "checkpoint_path": "production/MIN_LEGS.json",
+        "search_completeness_summary": {
+          "exhaustive_within_declared_scope": 0,
+          "search_limit_reached": 0,
+          "not_searched": 1500
+        }
+      }
+    },
+    "route_rank_comparisons": []
+  },
+  "metrics": {
+    "event_parser_accuracy": "NOT_EVALUATED",
+    "crewai_metrics": "NOT_EVALUATED",
+    "affected_shipment": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0
+    },
+    "impact_reason_correct_count": 0,
+    "impact_reason_count": 0,
+    "recovery_classification_agreement_count": 0,
+    "recovery_classification_count": 0,
+    "constraint_valid_recommendation_rate": "REPORTED_PER_ALTERNATIVE_IN_PRODUCTION_OUTPUTS",
+    "ranking_disagreement_count": 0,
+    "unresolved_disagreement_count": 0
+  }
+}

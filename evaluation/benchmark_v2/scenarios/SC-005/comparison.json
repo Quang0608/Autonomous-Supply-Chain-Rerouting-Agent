@@ -1,0 +1,837 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-005",
+  "scenario_sha256": "6a99e7773a7ea67eb8963f20cdb679b3f461c91a6f7651d0ffe119ef2ed94c1d",
+  "policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "status": "COMPARED",
+  "phase3": {
+    "affected_shipment_ids": [
+      "SHIP-000224",
+      "SHIP-000450",
+      "SHIP-000475",
+      "SHIP-000487",
+      "SHIP-000556",
+      "SHIP-000557",
+      "SHIP-000589",
+      "SHIP-000590",
+      "SHIP-000656",
+      "SHIP-000739",
+      "SHIP-EXP-000094",
+      "SHIP-EXP-000162"
+    ],
+    "membership_metrics": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0
+    },
+    "reason_agreement": {
+      "SHIP-000224": true,
+      "SHIP-000450": true,
+      "SHIP-000475": true,
+      "SHIP-000487": true,
+      "SHIP-000556": true,
+      "SHIP-000557": true,
+      "SHIP-000589": true,
+      "SHIP-000590": true,
+      "SHIP-000656": true,
+      "SHIP-000739": true,
+      "SHIP-EXP-000094": true,
+      "SHIP-EXP-000162": true
+    },
+    "reason_agreement_count": 12,
+    "reason_comparison_count": 12,
+    "records": [
+      {
+        "shipment_id": "SHIP-000224",
+        "plan_id": "PLAN-SHIP-000224",
+        "direct_leg_ids": [
+          "PLAN-SHIP-000224:L1"
+        ],
+        "indirect_leg_ids": [],
+        "reason_codes": [
+          "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+        ],
+        "causes": [
+          {
+            "event_id": "SC-005-E1",
+            "target_entity_id": "SVC-f8a52a68d2dcd5",
+            "event_type": "SERVICE_SUSPENSION",
+            "leg_id": "PLAN-SHIP-000224:L1",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "operation": "DEPARTURE",
+            "conflict_time": "2025-11-05T00:00:00Z",
+            "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000450",
+        "plan_id": "PLAN-SHIP-000450",
+        "direct_leg_ids": [
+          "PLAN-SHIP-000450:L1"
+        ],
+        "indirect_leg_ids": [],
+        "reason_codes": [
+          "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+        ],
+        "causes": [
+          {
+            "event_id": "SC-005-E1",
+            "target_entity_id": "SVC-f8a52a68d2dcd5",
+            "event_type": "SERVICE_SUSPENSION",
+            "leg_id": "PLAN-SHIP-000450:L1",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "operation": "DEPARTURE",
+            "conflict_time": "2025-08-27T00:00:00Z",
+            "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000475",
+        "plan_id": "PLAN-SHIP-000475",
+        "direct_leg_ids": [
+          "PLAN-SHIP-000475:L1"
+        ],
+        "indirect_leg_ids": [],
+        "reason_codes": [
+          "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+        ],
+        "causes": [
+          {
+            "event_id": "SC-005-E1",
+            "target_entity_id": "SVC-f8a52a68d2dcd5",
+            "event_type": "SERVICE_SUSPENSION",
+            "leg_id": "PLAN-SHIP-000475:L1",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "operation": "DEPARTURE",
+            "conflict_time": "2025-10-15T00:00:00Z",
+            "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000487",
+        "plan_id": "PLAN-SHIP-000487",
+        "direct_leg_ids": [
+          "PLAN-SHIP-000487:L1"
+        ],
+        "indirect_leg_ids": [],
+        "reason_codes": [
+          "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+        ],
+        "causes": [
+          {
+            "event_id": "SC-005-E1",
+            "target_entity_id": "SVC-f8a52a68d2dcd5",
+            "event_type": "SERVICE_SUSPENSION",
+            "leg_id": "PLAN-SHIP-000487:L1",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "operation": "DEPARTURE",
+            "conflict_time": "2025-09-03T00:00:00Z",
+            "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000556",
+        "plan_id": "PLAN-SHIP-000556",
+        "direct_leg_ids": [
+          "PLAN-SHIP-000556:L1"
+        ],
+        "indirect_leg_ids": [],
+        "reason_codes": [
+          "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+        ],
+        "causes": [
+          {
+            "event_id": "SC-005-E1",
+            "target_entity_id": "SVC-f8a52a68d2dcd5",
+            "event_type": "SERVICE_SUSPENSION",
+            "leg_id": "PLAN-SHIP-000556:L1",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "operation": "DEPARTURE",
+            "conflict_time": "2025-08-27T00:00:00Z",
+            "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000557",
+        "plan_id": "PLAN-SHIP-000557",
+        "direct_leg_ids": [
+          "PLAN-SHIP-000557:L1"
+        ],
+        "indirect_leg_ids": [],
+        "reason_codes": [
+          "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+        ],
+        "causes": [
+          {
+            "event_id": "SC-005-E1",
+            "target_entity_id": "SVC-f8a52a68d2dcd5",
+            "event_type": "SERVICE_SUSPENSION",
+            "leg_id": "PLAN-SHIP-000557:L1",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "operation": "DEPARTURE",
+            "conflict_time": "2025-10-08T00:00:00Z",
+            "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000589",
+        "plan_id": "PLAN-SHIP-000589",
+        "direct_leg_ids": [
+          "PLAN-SHIP-000589:L1"
+        ],
+        "indirect_leg_ids": [],
+        "reason_codes": [
+          "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+        ],
+        "causes": [
+          {
+            "event_id": "SC-005-E1",
+            "target_entity_id": "SVC-f8a52a68d2dcd5",
+            "event_type": "SERVICE_SUSPENSION",
+            "leg_id": "PLAN-SHIP-000589:L1",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "operation": "DEPARTURE",
+            "conflict_time": "2025-11-12T00:00:00Z",
+            "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000590",
+        "plan_id": "PLAN-SHIP-000590",
+        "direct_leg_ids": [
+          "PLAN-SHIP-000590:L1"
+        ],
+        "indirect_leg_ids": [],
+        "reason_codes": [
+          "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+        ],
+        "causes": [
+          {
+            "event_id": "SC-005-E1",
+            "target_entity_id": "SVC-f8a52a68d2dcd5",
+            "event_type": "SERVICE_SUSPENSION",
+            "leg_id": "PLAN-SHIP-000590:L1",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "operation": "DEPARTURE",
+            "conflict_time": "2025-09-10T00:00:00Z",
+            "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000656",
+        "plan_id": "PLAN-SHIP-000656",
+        "direct_leg_ids": [
+          "PLAN-SHIP-000656:L1"
+        ],
+        "indirect_leg_ids": [],
+        "reason_codes": [
+          "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+        ],
+        "causes": [
+          {
+            "event_id": "SC-005-E1",
+            "target_entity_id": "SVC-f8a52a68d2dcd5",
+            "event_type": "SERVICE_SUSPENSION",
+            "leg_id": "PLAN-SHIP-000656:L1",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "operation": "DEPARTURE",
+            "conflict_time": "2025-09-17T00:00:00Z",
+            "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000739",
+        "plan_id": "PLAN-SHIP-000739",
+        "direct_leg_ids": [
+          "PLAN-SHIP-000739:L1"
+        ],
+        "indirect_leg_ids": [],
+        "reason_codes": [
+          "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+        ],
+        "causes": [
+          {
+            "event_id": "SC-005-E1",
+            "target_entity_id": "SVC-f8a52a68d2dcd5",
+            "event_type": "SERVICE_SUSPENSION",
+            "leg_id": "PLAN-SHIP-000739:L1",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "operation": "DEPARTURE",
+            "conflict_time": "2025-10-29T00:00:00Z",
+            "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-EXP-000094",
+        "plan_id": "PLAN-SHIP-EXP-000094",
+        "direct_leg_ids": [
+          "PLAN-SHIP-EXP-000094:L1"
+        ],
+        "indirect_leg_ids": [],
+        "reason_codes": [
+          "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+        ],
+        "causes": [
+          {
+            "event_id": "SC-005-E1",
+            "target_entity_id": "SVC-f8a52a68d2dcd5",
+            "event_type": "SERVICE_SUSPENSION",
+            "leg_id": "PLAN-SHIP-EXP-000094:L1",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "operation": "DEPARTURE",
+            "conflict_time": "2025-08-27T00:00:00Z",
+            "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-EXP-000162",
+        "plan_id": "PLAN-SHIP-EXP-000162",
+        "direct_leg_ids": [
+          "PLAN-SHIP-EXP-000162:L1"
+        ],
+        "indirect_leg_ids": [],
+        "reason_codes": [
+          "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+        ],
+        "causes": [
+          {
+            "event_id": "SC-005-E1",
+            "target_entity_id": "SVC-f8a52a68d2dcd5",
+            "event_type": "SERVICE_SUSPENSION",
+            "leg_id": "PLAN-SHIP-EXP-000162:L1",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "operation": "DEPARTURE",
+            "conflict_time": "2025-10-22T00:00:00Z",
+            "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          }
+        ]
+      }
+    ],
+    "runtime_summary": {
+      "schema_version": "1.0",
+      "scenario_id": "SC-005",
+      "events": [
+        {
+          "event_id": "SC-005-E1",
+          "type": "SERVICE_SUSPENSION",
+          "target_service_id": "SVC-f8a52a68d2dcd5",
+          "start_time": "2025-08-27T00:00:00Z",
+          "end_time": "2025-11-25T00:00:00Z",
+          "source_type": "SIMULATED",
+          "semantics": "DEPARTURE_WINDOW"
+        }
+      ]
+    }
+  },
+  "phase4": {
+    "status_by_shipment": {
+      "SHIP-000224": "NO_FEASIBLE_ROUTE",
+      "SHIP-000450": "NO_FEASIBLE_ROUTE",
+      "SHIP-000475": "NO_FEASIBLE_ROUTE",
+      "SHIP-000487": "NO_FEASIBLE_ROUTE",
+      "SHIP-000556": "NO_FEASIBLE_ROUTE",
+      "SHIP-000557": "NO_FEASIBLE_ROUTE",
+      "SHIP-000589": "RECOVERED",
+      "SHIP-000590": "NO_FEASIBLE_ROUTE",
+      "SHIP-000656": "NO_FEASIBLE_ROUTE",
+      "SHIP-000739": "NO_FEASIBLE_ROUTE",
+      "SHIP-EXP-000094": "NO_FEASIBLE_ROUTE",
+      "SHIP-EXP-000162": "NO_FEASIBLE_ROUTE"
+    },
+    "reference_status_agreement": {
+      "SHIP-000224": {
+        "reference": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+        "production": "NO_FEASIBLE_ROUTE",
+        "reference_search_complete": true,
+        "agree": true
+      },
+      "SHIP-000450": {
+        "reference": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+        "production": "NO_FEASIBLE_ROUTE",
+        "reference_search_complete": true,
+        "agree": true
+      },
+      "SHIP-000475": {
+        "reference": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+        "production": "NO_FEASIBLE_ROUTE",
+        "reference_search_complete": true,
+        "agree": true
+      },
+      "SHIP-000487": {
+        "reference": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+        "production": "NO_FEASIBLE_ROUTE",
+        "reference_search_complete": true,
+        "agree": true
+      },
+      "SHIP-000556": {
+        "reference": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+        "production": "NO_FEASIBLE_ROUTE",
+        "reference_search_complete": true,
+        "agree": true
+      },
+      "SHIP-000557": {
+        "reference": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+        "production": "NO_FEASIBLE_ROUTE",
+        "reference_search_complete": true,
+        "agree": true
+      },
+      "SHIP-000589": {
+        "reference": "FEASIBLE_RECOVERY",
+        "production": "RECOVERED",
+        "reference_search_complete": true,
+        "agree": true
+      },
+      "SHIP-000590": {
+        "reference": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+        "production": "NO_FEASIBLE_ROUTE",
+        "reference_search_complete": true,
+        "agree": true
+      },
+      "SHIP-000656": {
+        "reference": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+        "production": "NO_FEASIBLE_ROUTE",
+        "reference_search_complete": true,
+        "agree": true
+      },
+      "SHIP-000739": {
+        "reference": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+        "production": "NO_FEASIBLE_ROUTE",
+        "reference_search_complete": true,
+        "agree": true
+      },
+      "SHIP-EXP-000094": {
+        "reference": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+        "production": "NO_FEASIBLE_ROUTE",
+        "reference_search_complete": true,
+        "agree": true
+      },
+      "SHIP-EXP-000162": {
+        "reference": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+        "production": "NO_FEASIBLE_ROUTE",
+        "reference_search_complete": true,
+        "agree": true
+      }
+    },
+    "objectives": {
+      "MIN_COST": {
+        "checkpoint_path": "production/MIN_COST.json",
+        "search_completeness_summary": {
+          "exhaustive_within_declared_scope": 12,
+          "search_limit_reached": 0,
+          "not_searched": 1488
+        }
+      },
+      "EARLIEST_ETA": {
+        "checkpoint_path": "production/EARLIEST_ETA.json",
+        "search_completeness_summary": {
+          "exhaustive_within_declared_scope": 12,
+          "search_limit_reached": 0,
+          "not_searched": 1488
+        }
+      },
+      "MIN_LEGS": {
+        "checkpoint_path": "production/MIN_LEGS.json",
+        "search_completeness_summary": {
+          "exhaustive_within_declared_scope": 12,
+          "search_limit_reached": 0,
+          "not_searched": 1488
+        }
+      }
+    },
+    "route_rank_comparisons": [
+      {
+        "objective": "MIN_COST",
+        "shipment_id": "SHIP-000224",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_COST",
+        "shipment_id": "SHIP-000450",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_COST",
+        "shipment_id": "SHIP-000475",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_COST",
+        "shipment_id": "SHIP-000487",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_COST",
+        "shipment_id": "SHIP-000556",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_COST",
+        "shipment_id": "SHIP-000557",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_COST",
+        "shipment_id": "SHIP-000589",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": true,
+        "reference_count": 1,
+        "production_count": 1,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_COST",
+        "shipment_id": "SHIP-000590",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_COST",
+        "shipment_id": "SHIP-000656",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_COST",
+        "shipment_id": "SHIP-000739",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_COST",
+        "shipment_id": "SHIP-EXP-000094",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_COST",
+        "shipment_id": "SHIP-EXP-000162",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "EARLIEST_ETA",
+        "shipment_id": "SHIP-000224",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "EARLIEST_ETA",
+        "shipment_id": "SHIP-000450",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "EARLIEST_ETA",
+        "shipment_id": "SHIP-000475",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "EARLIEST_ETA",
+        "shipment_id": "SHIP-000487",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "EARLIEST_ETA",
+        "shipment_id": "SHIP-000556",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "EARLIEST_ETA",
+        "shipment_id": "SHIP-000557",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "EARLIEST_ETA",
+        "shipment_id": "SHIP-000589",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": true,
+        "reference_count": 1,
+        "production_count": 1,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "EARLIEST_ETA",
+        "shipment_id": "SHIP-000590",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "EARLIEST_ETA",
+        "shipment_id": "SHIP-000656",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "EARLIEST_ETA",
+        "shipment_id": "SHIP-000739",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "EARLIEST_ETA",
+        "shipment_id": "SHIP-EXP-000094",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "EARLIEST_ETA",
+        "shipment_id": "SHIP-EXP-000162",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_LEGS",
+        "shipment_id": "SHIP-000224",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_LEGS",
+        "shipment_id": "SHIP-000450",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_LEGS",
+        "shipment_id": "SHIP-000475",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_LEGS",
+        "shipment_id": "SHIP-000487",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_LEGS",
+        "shipment_id": "SHIP-000556",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_LEGS",
+        "shipment_id": "SHIP-000557",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_LEGS",
+        "shipment_id": "SHIP-000589",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": true,
+        "reference_count": 1,
+        "production_count": 1,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_LEGS",
+        "shipment_id": "SHIP-000590",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_LEGS",
+        "shipment_id": "SHIP-000656",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_LEGS",
+        "shipment_id": "SHIP-000739",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_LEGS",
+        "shipment_id": "SHIP-EXP-000094",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      },
+      {
+        "objective": "MIN_LEGS",
+        "shipment_id": "SHIP-EXP-000162",
+        "reference_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "production_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "rank1_signature_agrees": false,
+        "reference_count": 0,
+        "production_count": 0,
+        "different_valid_route_is_error": false
+      }
+    ]
+  },
+  "metrics": {
+    "event_parser_accuracy": "NOT_EVALUATED",
+    "crewai_metrics": "NOT_EVALUATED",
+    "affected_shipment": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0
+    },
+    "impact_reason_correct_count": 12,
+    "impact_reason_count": 12,
+    "recovery_classification_agreement_count": 12,
+    "recovery_classification_count": 12,
+    "constraint_valid_recommendation_rate": "REPORTED_PER_ALTERNATIVE_IN_PRODUCTION_OUTPUTS",
+    "ranking_disagreement_count": 0,
+    "unresolved_disagreement_count": 0
+  }
+}

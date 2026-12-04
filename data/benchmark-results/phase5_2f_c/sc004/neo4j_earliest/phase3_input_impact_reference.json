@@ -1,0 +1,125 @@
+{
+  "impacts": [
+    {
+      "causes": [
+        {
+          "conflict_time": "2025-01-22T00:00:00Z",
+          "event_id": "SC-004-E1",
+          "event_type": "SERVICE_SUSPENSION",
+          "leg_id": "PLAN-SHIP-000005:L2",
+          "operation": "DEPARTURE",
+          "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP",
+          "service_id": "SVC-e3ab1786547e47",
+          "target_entity_id": "SVC-e3ab1786547e47"
+        }
+      ],
+      "deadline": "2025-03-21T00:00:00Z",
+      "direct_leg_ids": [
+        "PLAN-SHIP-000005:L2"
+      ],
+      "directly_affected": true,
+      "indirect_leg_ids": [],
+      "indirectly_affected": false,
+      "original_eta": "2025-02-18T02:58:24.96Z",
+      "plan_id": "PLAN-SHIP-000005",
+      "shipment_id": "SHIP-000005"
+    },
+    {
+      "causes": [
+        {
+          "conflict_time": "2025-01-22T00:00:00Z",
+          "event_id": "SC-004-E1",
+          "event_type": "SERVICE_SUSPENSION",
+          "leg_id": "PLAN-SHIP-000320:L2",
+          "operation": "DEPARTURE",
+          "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP",
+          "service_id": "SVC-e3ab1786547e47",
+          "target_entity_id": "SVC-e3ab1786547e47"
+        }
+      ],
+      "deadline": "2025-02-27T00:00:00Z",
+      "direct_leg_ids": [
+        "PLAN-SHIP-000320:L2"
+      ],
+      "directly_affected": true,
+      "indirect_leg_ids": [],
+      "indirectly_affected": false,
+      "original_eta": "2025-02-19T19:23:05.28Z",
+      "plan_id": "PLAN-SHIP-000320",
+      "shipment_id": "SHIP-000320"
+    },
+    {
+      "causes": [
+        {
+          "conflict_time": "2025-01-29T00:00:00Z",
+          "event_id": "SC-004-E1",
+          "event_type": "SERVICE_SUSPENSION",
+          "leg_id": "PLAN-SHIP-000417:L2",
+          "operation": "DEPARTURE",
+          "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP",
+          "service_id": "SVC-e3ab1786547e47",
+          "target_entity_id": "SVC-e3ab1786547e47"
+        }
+      ],
+      "deadline": "2025-03-06T00:00:00Z",
+      "direct_leg_ids": [
+        "PLAN-SHIP-000417:L2"
+      ],
+      "directly_affected": true,
+      "indirect_leg_ids": [],
+      "indirectly_affected": false,
+      "original_eta": "2025-02-26T19:23:05.28Z",
+      "plan_id": "PLAN-SHIP-000417",
+      "shipment_id": "SHIP-000417"
+    },
+    {
+      "causes": [
+        {
+          "conflict_time": "2025-01-22T00:00:00Z",
+          "event_id": "SC-004-E1",
+          "event_type": "SERVICE_SUSPENSION",
+          "leg_id": "PLAN-SHIP-000637:L2",
+          "operation": "DEPARTURE",
+          "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP",
+          "service_id": "SVC-e3ab1786547e47",
+          "target_entity_id": "SVC-e3ab1786547e47"
+        }
+      ],
+      "deadline": "2025-03-22T00:00:00Z",
+      "direct_leg_ids": [
+        "PLAN-SHIP-000637:L2"
+      ],
+      "directly_affected": true,
+      "indirect_leg_ids": [],
+      "indirectly_affected": false,
+      "original_eta": "2025-02-19T19:23:05.28Z",
+      "plan_id": "PLAN-SHIP-000637",
+      "shipment_id": "SHIP-000637"
+    },
+    {
+      "causes": [
+        {
+          "conflict_time": "2025-02-05T00:00:00Z",
+          "event_id": "SC-004-E1",
+          "event_type": "SERVICE_SUSPENSION",
+          "leg_id": "PLAN-SHIP-000930:L2",
+          "operation": "DEPARTURE",
+          "reason_code": "SERVICE_SUSPENSION_DEPARTURE_OVERLAP",
+          "service_id": "SVC-e3ab1786547e47",
+          "target_entity_id": "SVC-e3ab1786547e47"
+        }
+      ],
+      "deadline": "2025-03-19T00:00:00Z",
+      "direct_leg_ids": [
+        "PLAN-SHIP-000930:L2"
+      ],
+      "directly_affected": true,
+      "indirect_leg_ids": [],
+      "indirectly_affected": false,
+      "original_eta": "2025-03-04T02:58:24.96Z",
+      "plan_id": "PLAN-SHIP-000930",
+      "shipment_id": "SHIP-000930"
+    }
+  ],
+  "scenario_id": "SC-004"
+}

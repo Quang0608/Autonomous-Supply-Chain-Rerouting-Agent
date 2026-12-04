@@ -1,0 +1,170 @@
+[
+  {
+    "causes": [
+      {
+        "conflict_time": "2025-10-01T00:00:00Z",
+        "event_id": "SC-001-E1",
+        "event_type": "PORT_CLOSURE",
+        "leg_id": "PLAN-SHIP-000001:L2",
+        "operation": "DEPARTURE",
+        "reason_code": "PORT_CLOSURE_DEPARTURE_OVERLAP",
+        "service_id": "SVC-35a7482f2af1d0",
+        "target_entity_id": "SGSIN"
+      }
+    ],
+    "deadline": "2025-11-01T00:00:00Z",
+    "direct_leg_ids": [
+      "PLAN-SHIP-000001:L2"
+    ],
+    "directly_affected": true,
+    "indirect_leg_ids": [],
+    "indirectly_affected": false,
+    "original_eta": "2025-10-24T08:45:44.64Z",
+    "plan_id": "PLAN-SHIP-000001",
+    "shipment_id": "SHIP-000001"
+  },
+  {
+    "causes": [
+      {
+        "conflict_time": "2025-10-01T00:00:00Z",
+        "event_id": "SC-001-E1",
+        "event_type": "PORT_CLOSURE",
+        "leg_id": "PLAN-SHIP-000164:L3",
+        "operation": "DEPARTURE",
+        "reason_code": "PORT_CLOSURE_DEPARTURE_OVERLAP",
+        "service_id": "SVC-37336995968ed1",
+        "target_entity_id": "SGSIN"
+      }
+    ],
+    "deadline": "2025-11-03T00:00:00Z",
+    "direct_leg_ids": [
+      "PLAN-SHIP-000164:L3"
+    ],
+    "directly_affected": true,
+    "indirect_leg_ids": [],
+    "indirectly_affected": false,
+    "original_eta": "2025-10-03T11:15:47.52Z",
+    "plan_id": "PLAN-SHIP-000164",
+    "shipment_id": "SHIP-000164"
+  },
+  {
+    "causes": [
+      {
+        "conflict_time": "2025-10-01T00:00:00Z",
+        "event_id": "SC-001-E1",
+        "event_type": "PORT_CLOSURE",
+        "leg_id": "PLAN-SHIP-000212:L3",
+        "operation": "DEPARTURE",
+        "reason_code": "PORT_CLOSURE_DEPARTURE_OVERLAP",
+        "service_id": "SVC-9487ce0240e2d0",
+        "target_entity_id": "SGSIN"
+      }
+    ],
+    "deadline": "2025-10-23T00:00:00Z",
+    "direct_leg_ids": [
+      "PLAN-SHIP-000212:L3"
+    ],
+    "directly_affected": true,
+    "indirect_leg_ids": [],
+    "indirectly_affected": false,
+    "original_eta": "2025-10-08T19:23:05.28Z",
+    "plan_id": "PLAN-SHIP-000212",
+    "shipment_id": "SHIP-000212"
+  },
+  {
+    "causes": [
+      {
+        "conflict_time": "2025-10-01T00:00:00Z",
+        "event_id": "SC-001-E1",
+        "event_type": "PORT_CLOSURE",
+        "leg_id": "PLAN-SHIP-000630:L2",
+        "operation": "DEPARTURE",
+        "reason_code": "PORT_CLOSURE_DEPARTURE_OVERLAP",
+        "service_id": "SVC-5c819508b9dd64",
+        "target_entity_id": "SGSIN"
+      }
+    ],
+    "deadline": "2025-11-08T00:00:00Z",
+    "direct_leg_ids": [
+      "PLAN-SHIP-000630:L2"
+    ],
+    "directly_affected": true,
+    "indirect_leg_ids": [],
+    "indirectly_affected": false,
+    "original_eta": "2025-10-24T03:46:22.08Z",
+    "plan_id": "PLAN-SHIP-000630",
+    "shipment_id": "SHIP-000630"
+  },
+  {
+    "causes": [
+      {
+        "conflict_time": "2025-10-01T00:00:00Z",
+        "event_id": "SC-001-E1",
+        "event_type": "PORT_CLOSURE",
+        "leg_id": "PLAN-SHIP-000997:L2",
+        "operation": "DEPARTURE",
+        "reason_code": "PORT_CLOSURE_DEPARTURE_OVERLAP",
+        "service_id": "SVC-5c819508b9dd64",
+        "target_entity_id": "SGSIN"
+      }
+    ],
+    "deadline": "2025-11-20T00:00:00Z",
+    "direct_leg_ids": [
+      "PLAN-SHIP-000997:L2"
+    ],
+    "directly_affected": true,
+    "indirect_leg_ids": [],
+    "indirectly_affected": false,
+    "original_eta": "2025-10-20T22:35:45.6Z",
+    "plan_id": "PLAN-SHIP-000997",
+    "shipment_id": "SHIP-000997"
+  },
+  {
+    "causes": [
+      {
+        "conflict_time": "2025-10-01T00:00:00Z",
+        "event_id": "SC-001-E1",
+        "event_type": "PORT_CLOSURE",
+        "leg_id": "PLAN-SHIP-EXP-000098:L2",
+        "operation": "DEPARTURE",
+        "reason_code": "PORT_CLOSURE_DEPARTURE_OVERLAP",
+        "service_id": "SVC-da4bc9ff69bcf4",
+        "target_entity_id": "SGSIN"
+      }
+    ],
+    "deadline": "2025-10-11T00:00:00Z",
+    "direct_leg_ids": [
+      "PLAN-SHIP-EXP-000098:L2"
+    ],
+    "directly_affected": true,
+    "indirect_leg_ids": [],
+    "indirectly_affected": false,
+    "original_eta": "2025-10-03T20:35:22.56Z",
+    "plan_id": "PLAN-SHIP-EXP-000098",
+    "shipment_id": "SHIP-EXP-000098"
+  },
+  {
+    "causes": [
+      {
+        "conflict_time": "2025-10-01T00:00:00Z",
+        "event_id": "SC-001-E1",
+        "event_type": "PORT_CLOSURE",
+        "leg_id": "PLAN-SHIP-EXP-000339:L2",
+        "operation": "DEPARTURE",
+        "reason_code": "PORT_CLOSURE_DEPARTURE_OVERLAP",
+        "service_id": "SVC-EXP-0a46814e21d98e",
+        "target_entity_id": "SGSIN"
+      }
+    ],
+    "deadline": "2025-10-22T00:00:00Z",
+    "direct_leg_ids": [
+      "PLAN-SHIP-EXP-000339:L2"
+    ],
+    "directly_affected": true,
+    "indirect_leg_ids": [],
+    "indirectly_affected": false,
+    "original_eta": "2025-10-07T17:39:41.76Z",
+    "plan_id": "PLAN-SHIP-EXP-000339",
+    "shipment_id": "SHIP-EXP-000339"
+  }
+]

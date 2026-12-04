@@ -1,0 +1,51 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-003",
+  "scenario_sha256": "06de61d2fd9b48d81de68ed8b502bb9869d34a8c9960f9c2ef9f368d9c8bdb67",
+  "policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "objective": "MIN_COST",
+  "requested_top_k": 5,
+  "search_completeness_summary": {
+    "exhaustive_within_declared_scope": 0,
+    "search_limit_reached": 0,
+    "not_searched": 1500
+  },
+  "results": [
+    {
+      "shipment_id": "SHIP-000001",
+      "recovery_status": "OPERATOR_INTERVENTION_REQUIRED",
+      "search_completeness_status": "NOT_SEARCHED",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": false,
+        "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE"
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-000997",
+      "recovery_status": "OPERATOR_INTERVENTION_REQUIRED",
+      "search_completeness_status": "NOT_SEARCHED",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": false,
+        "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE"
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-EXP-000098",
+      "recovery_status": "OPERATOR_INTERVENTION_REQUIRED",
+      "search_completeness_status": "NOT_SEARCHED",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": false,
+        "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE"
+      },
+      "rejected_candidates": []
+    }
+  ]
+}

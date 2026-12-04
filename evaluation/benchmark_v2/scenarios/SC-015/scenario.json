@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "SC-015",
+  "events": [
+    {
+      "event_id": "SC-015-E1",
+      "type": "PORT_CLOSURE",
+      "target_port_id": "SGSIN",
+      "start_time": "2025-12-23T16:10:27Z",
+      "end_time": "2025-12-23T22:10:27Z",
+      "source_type": "SIMULATED",
+      "affected_operations": [
+        "TRANSSHIPMENT"
+      ]
+    }
+  ]
+}

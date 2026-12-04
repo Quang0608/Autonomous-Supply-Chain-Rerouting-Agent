@@ -1,0 +1,1 @@
+For benchmark use only, port SGSIN will be closed to transshipment handling from 2025-12-23T16:10:27Z to 2025-12-23T22:10:27Z UTC.

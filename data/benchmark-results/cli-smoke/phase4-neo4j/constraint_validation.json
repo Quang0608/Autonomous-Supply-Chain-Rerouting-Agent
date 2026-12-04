@@ -1,0 +1,987 @@
+[
+  {
+    "candidate_service_ids": [
+      "SVC-35a7482f2af1d0",
+      "SVC-52b237e002da4b"
+    ],
+    "checks": [
+      {
+        "constraint": "PREFIX_IMMUTABLE",
+        "result": "PASS"
+      },
+      {
+        "constraint": "MAX_HOPS",
+        "result": "PASS"
+      },
+      {
+        "constraint": "SERVICE_EXISTS",
+        "leg": 0,
+        "result": "PASS",
+        "service_id": "SVC-35a7482f2af1d0"
+      },
+      {
+        "constraint": "DIRECTED_CONTINUITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CHRONOLOGY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_DEPARTURE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "TRANSIT_DURATION",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "blocking_event_ids": [],
+        "constraint": "ACTIVE_EVENTS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CARGO_CLASS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "INDIVIDUAL_CAPACITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_COST",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "NO_CYCLE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "SERVICE_EXISTS",
+        "leg": 1,
+        "result": "PASS",
+        "service_id": "SVC-52b237e002da4b"
+      },
+      {
+        "constraint": "DIRECTED_CONTINUITY",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CHRONOLOGY",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_DEPARTURE",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "TRANSIT_DURATION",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "blocking_event_ids": [],
+        "constraint": "ACTIVE_EVENTS",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CARGO_CLASS",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "INDIVIDUAL_CAPACITY",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_COST",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "NO_CYCLE",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "DESTINATION",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HORIZON",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HARD_DEADLINE",
+        "result": "PASS"
+      }
+    ],
+    "shipment_id": "SHIP-000001"
+  },
+  {
+    "candidate_service_ids": [
+      "SVC-5c819508b9dd64",
+      "SVC-6652d23b5ce744",
+      "SVC-ebd769ebf84e07"
+    ],
+    "checks": [
+      {
+        "constraint": "PREFIX_IMMUTABLE",
+        "result": "PASS"
+      },
+      {
+        "constraint": "MAX_HOPS",
+        "result": "PASS"
+      },
+      {
+        "constraint": "SERVICE_EXISTS",
+        "leg": 0,
+        "result": "PASS",
+        "service_id": "SVC-5c819508b9dd64"
+      },
+      {
+        "constraint": "DIRECTED_CONTINUITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CHRONOLOGY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_DEPARTURE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "TRANSIT_DURATION",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "blocking_event_ids": [],
+        "constraint": "ACTIVE_EVENTS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CARGO_CLASS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "INDIVIDUAL_CAPACITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_COST",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "NO_CYCLE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "SERVICE_EXISTS",
+        "leg": 1,
+        "result": "PASS",
+        "service_id": "SVC-6652d23b5ce744"
+      },
+      {
+        "constraint": "DIRECTED_CONTINUITY",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CHRONOLOGY",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_DEPARTURE",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "TRANSIT_DURATION",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "blocking_event_ids": [],
+        "constraint": "ACTIVE_EVENTS",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CARGO_CLASS",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "INDIVIDUAL_CAPACITY",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_COST",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "NO_CYCLE",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "SERVICE_EXISTS",
+        "leg": 2,
+        "result": "PASS",
+        "service_id": "SVC-ebd769ebf84e07"
+      },
+      {
+        "constraint": "DIRECTED_CONTINUITY",
+        "leg": 2,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CHRONOLOGY",
+        "leg": 2,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_DEPARTURE",
+        "leg": 2,
+        "result": "PASS"
+      },
+      {
+        "constraint": "TRANSIT_DURATION",
+        "leg": 2,
+        "result": "PASS"
+      },
+      {
+        "blocking_event_ids": [],
+        "constraint": "ACTIVE_EVENTS",
+        "leg": 2,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CARGO_CLASS",
+        "leg": 2,
+        "result": "PASS"
+      },
+      {
+        "constraint": "INDIVIDUAL_CAPACITY",
+        "leg": 2,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_COST",
+        "leg": 2,
+        "result": "PASS"
+      },
+      {
+        "constraint": "NO_CYCLE",
+        "leg": 2,
+        "result": "PASS"
+      },
+      {
+        "constraint": "DESTINATION",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HORIZON",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HARD_DEADLINE",
+        "result": "FAIL"
+      }
+    ],
+    "shipment_id": "SHIP-000001"
+  },
+  {
+    "candidate_service_ids": [
+      "SVC-37336995968ed1"
+    ],
+    "checks": [
+      {
+        "constraint": "PREFIX_IMMUTABLE",
+        "result": "PASS"
+      },
+      {
+        "constraint": "MAX_HOPS",
+        "result": "PASS"
+      },
+      {
+        "constraint": "SERVICE_EXISTS",
+        "leg": 0,
+        "result": "PASS",
+        "service_id": "SVC-37336995968ed1"
+      },
+      {
+        "constraint": "DIRECTED_CONTINUITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CHRONOLOGY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_DEPARTURE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "TRANSIT_DURATION",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "blocking_event_ids": [],
+        "constraint": "ACTIVE_EVENTS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CARGO_CLASS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "INDIVIDUAL_CAPACITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_COST",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "NO_CYCLE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "DESTINATION",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HORIZON",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HARD_DEADLINE",
+        "result": "PASS"
+      }
+    ],
+    "shipment_id": "SHIP-000164"
+  },
+  {
+    "candidate_service_ids": [
+      "SVC-9487ce0240e2d0"
+    ],
+    "checks": [
+      {
+        "constraint": "PREFIX_IMMUTABLE",
+        "result": "PASS"
+      },
+      {
+        "constraint": "MAX_HOPS",
+        "result": "PASS"
+      },
+      {
+        "constraint": "SERVICE_EXISTS",
+        "leg": 0,
+        "result": "PASS",
+        "service_id": "SVC-9487ce0240e2d0"
+      },
+      {
+        "constraint": "DIRECTED_CONTINUITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CHRONOLOGY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_DEPARTURE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "TRANSIT_DURATION",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "blocking_event_ids": [],
+        "constraint": "ACTIVE_EVENTS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CARGO_CLASS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "INDIVIDUAL_CAPACITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_COST",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "NO_CYCLE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "DESTINATION",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HORIZON",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HARD_DEADLINE",
+        "result": "PASS"
+      }
+    ],
+    "shipment_id": "SHIP-000212"
+  },
+  {
+    "candidate_service_ids": [
+      "SVC-5c819508b9dd64",
+      "SVC-6652d23b5ce744"
+    ],
+    "checks": [
+      {
+        "constraint": "PREFIX_IMMUTABLE",
+        "result": "PASS"
+      },
+      {
+        "constraint": "MAX_HOPS",
+        "result": "PASS"
+      },
+      {
+        "constraint": "SERVICE_EXISTS",
+        "leg": 0,
+        "result": "PASS",
+        "service_id": "SVC-5c819508b9dd64"
+      },
+      {
+        "constraint": "DIRECTED_CONTINUITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CHRONOLOGY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_DEPARTURE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "TRANSIT_DURATION",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "blocking_event_ids": [],
+        "constraint": "ACTIVE_EVENTS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CARGO_CLASS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "INDIVIDUAL_CAPACITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_COST",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "NO_CYCLE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "SERVICE_EXISTS",
+        "leg": 1,
+        "result": "PASS",
+        "service_id": "SVC-6652d23b5ce744"
+      },
+      {
+        "constraint": "DIRECTED_CONTINUITY",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CHRONOLOGY",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_DEPARTURE",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "TRANSIT_DURATION",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "blocking_event_ids": [],
+        "constraint": "ACTIVE_EVENTS",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CARGO_CLASS",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "INDIVIDUAL_CAPACITY",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_COST",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "NO_CYCLE",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "DESTINATION",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HORIZON",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HARD_DEADLINE",
+        "result": "PASS"
+      }
+    ],
+    "shipment_id": "SHIP-000630"
+  },
+  {
+    "candidate_service_ids": [
+      "SVC-35a7482f2af1d0",
+      "SVC-534311f36a1cb7"
+    ],
+    "checks": [
+      {
+        "constraint": "PREFIX_IMMUTABLE",
+        "result": "PASS"
+      },
+      {
+        "constraint": "MAX_HOPS",
+        "result": "PASS"
+      },
+      {
+        "constraint": "SERVICE_EXISTS",
+        "leg": 0,
+        "result": "PASS",
+        "service_id": "SVC-35a7482f2af1d0"
+      },
+      {
+        "constraint": "DIRECTED_CONTINUITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CHRONOLOGY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_DEPARTURE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "TRANSIT_DURATION",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "blocking_event_ids": [],
+        "constraint": "ACTIVE_EVENTS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CARGO_CLASS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "INDIVIDUAL_CAPACITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_COST",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "NO_CYCLE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "SERVICE_EXISTS",
+        "leg": 1,
+        "result": "PASS",
+        "service_id": "SVC-534311f36a1cb7"
+      },
+      {
+        "constraint": "DIRECTED_CONTINUITY",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CHRONOLOGY",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_DEPARTURE",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "TRANSIT_DURATION",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "blocking_event_ids": [],
+        "constraint": "ACTIVE_EVENTS",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CARGO_CLASS",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "INDIVIDUAL_CAPACITY",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_COST",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "NO_CYCLE",
+        "leg": 1,
+        "result": "PASS"
+      },
+      {
+        "constraint": "DESTINATION",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HORIZON",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HARD_DEADLINE",
+        "result": "PASS"
+      }
+    ],
+    "shipment_id": "SHIP-000630"
+  },
+  {
+    "candidate_service_ids": [
+      "SVC-5c819508b9dd64"
+    ],
+    "checks": [
+      {
+        "constraint": "PREFIX_IMMUTABLE",
+        "result": "PASS"
+      },
+      {
+        "constraint": "MAX_HOPS",
+        "result": "PASS"
+      },
+      {
+        "constraint": "SERVICE_EXISTS",
+        "leg": 0,
+        "result": "PASS",
+        "service_id": "SVC-5c819508b9dd64"
+      },
+      {
+        "constraint": "DIRECTED_CONTINUITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CHRONOLOGY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_DEPARTURE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "TRANSIT_DURATION",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "blocking_event_ids": [],
+        "constraint": "ACTIVE_EVENTS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CARGO_CLASS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "INDIVIDUAL_CAPACITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_COST",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "NO_CYCLE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "DESTINATION",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HORIZON",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HARD_DEADLINE",
+        "result": "PASS"
+      }
+    ],
+    "shipment_id": "SHIP-000997"
+  },
+  {
+    "candidate_service_ids": [
+      "SVC-da4bc9ff69bcf4"
+    ],
+    "checks": [
+      {
+        "constraint": "PREFIX_IMMUTABLE",
+        "result": "PASS"
+      },
+      {
+        "constraint": "MAX_HOPS",
+        "result": "PASS"
+      },
+      {
+        "constraint": "SERVICE_EXISTS",
+        "leg": 0,
+        "result": "PASS",
+        "service_id": "SVC-da4bc9ff69bcf4"
+      },
+      {
+        "constraint": "DIRECTED_CONTINUITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CHRONOLOGY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_DEPARTURE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "TRANSIT_DURATION",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "blocking_event_ids": [],
+        "constraint": "ACTIVE_EVENTS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CARGO_CLASS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "INDIVIDUAL_CAPACITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_COST",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "NO_CYCLE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "DESTINATION",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HORIZON",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HARD_DEADLINE",
+        "result": "PASS"
+      }
+    ],
+    "shipment_id": "SHIP-EXP-000098"
+  },
+  {
+    "candidate_service_ids": [
+      "SVC-EXP-0a46814e21d98e"
+    ],
+    "checks": [
+      {
+        "constraint": "PREFIX_IMMUTABLE",
+        "result": "PASS"
+      },
+      {
+        "constraint": "MAX_HOPS",
+        "result": "PASS"
+      },
+      {
+        "constraint": "SERVICE_EXISTS",
+        "leg": 0,
+        "result": "PASS",
+        "service_id": "SVC-EXP-0a46814e21d98e"
+      },
+      {
+        "constraint": "DIRECTED_CONTINUITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CHRONOLOGY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_DEPARTURE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "TRANSIT_DURATION",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "blocking_event_ids": [],
+        "constraint": "ACTIVE_EVENTS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "CARGO_CLASS",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "INDIVIDUAL_CAPACITY",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "MODELED_COST",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "NO_CYCLE",
+        "leg": 0,
+        "result": "PASS"
+      },
+      {
+        "constraint": "DESTINATION",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HORIZON",
+        "result": "PASS"
+      },
+      {
+        "constraint": "HARD_DEADLINE",
+        "result": "PASS"
+      }
+    ],
+    "shipment_id": "SHIP-EXP-000339"
+  }
+]

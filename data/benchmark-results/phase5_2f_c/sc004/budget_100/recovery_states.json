@@ -1,0 +1,247 @@
+[
+  {
+    "completed_leg_ids": [
+      "PLAN-SHIP-000005:L1"
+    ],
+    "earliest_recovery_time": "2025-01-22T00:00:00Z",
+    "executed_prefix": [
+      {
+        "actual_arrival_time": "2025-01-17T06:28:56.64Z",
+        "destination_port_id": "NLRTM",
+        "leg_id": "PLAN-SHIP-000005:L1",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 587.8,
+        "origin_port_id": "GBBPT",
+        "planned_arrival": 16.2701,
+        "planned_departure": 14.0,
+        "sequence": 1,
+        "service_id": "SVC-2154f66a466da4"
+      }
+    ],
+    "first_disruption_event_ids": [
+      "SC-004-E1"
+    ],
+    "position_confidence": "MODELED_PORT_STATE",
+    "recovery_port_id": "NLRTM",
+    "shipment_id": "SHIP-000005",
+    "state_reason": "BLOCKED_FIXED_DEPARTURE",
+    "unexecuted_original_suffix": [
+      {
+        "destination_port_id": "SGSIN",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 1841.26,
+        "origin_port_id": "NLRTM",
+        "planned_arrival": 41.4048,
+        "planned_departure": 21.0,
+        "sequence": 2,
+        "service_id": "SVC-e3ab1786547e47"
+      },
+      {
+        "destination_port_id": "CNSGH",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 854.16,
+        "origin_port_id": "SGSIN",
+        "planned_arrival": 48.1239,
+        "planned_departure": 42.0,
+        "sequence": 3,
+        "service_id": "SVC-c88aa6c1b50312"
+      }
+    ]
+  },
+  {
+    "completed_leg_ids": [
+      "PLAN-SHIP-000320:L1"
+    ],
+    "earliest_recovery_time": "2025-01-22T00:00:00Z",
+    "executed_prefix": [
+      {
+        "actual_arrival_time": "2025-01-17T06:28:56.64Z",
+        "destination_port_id": "NLRTM",
+        "leg_id": "PLAN-SHIP-000320:L1",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 587.8,
+        "origin_port_id": "GBBPT",
+        "planned_arrival": 16.2701,
+        "planned_departure": 14.0,
+        "sequence": 1,
+        "service_id": "SVC-2154f66a466da4"
+      }
+    ],
+    "first_disruption_event_ids": [
+      "SC-004-E1"
+    ],
+    "position_confidence": "MODELED_PORT_STATE",
+    "recovery_port_id": "NLRTM",
+    "shipment_id": "SHIP-000320",
+    "state_reason": "BLOCKED_FIXED_DEPARTURE",
+    "unexecuted_original_suffix": [
+      {
+        "destination_port_id": "SGSIN",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 1841.26,
+        "origin_port_id": "NLRTM",
+        "planned_arrival": 41.4048,
+        "planned_departure": 21.0,
+        "sequence": 2,
+        "service_id": "SVC-e3ab1786547e47"
+      },
+      {
+        "destination_port_id": "JPYOK",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 970.54,
+        "origin_port_id": "SGSIN",
+        "planned_arrival": 49.8077,
+        "planned_departure": 42.0,
+        "sequence": 3,
+        "service_id": "SVC-9487ce0240e2d0"
+      }
+    ]
+  },
+  {
+    "completed_leg_ids": [
+      "PLAN-SHIP-000417:L1"
+    ],
+    "earliest_recovery_time": "2025-01-29T00:00:00Z",
+    "executed_prefix": [
+      {
+        "actual_arrival_time": "2025-01-22T10:52:10.56Z",
+        "destination_port_id": "NLRTM",
+        "leg_id": "PLAN-SHIP-000417:L1",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 1892.04,
+        "origin_port_id": "CAAVP",
+        "planned_arrival": 21.4529,
+        "planned_departure": 14.0,
+        "sequence": 1,
+        "service_id": "SVC-64f05381717f16"
+      }
+    ],
+    "first_disruption_event_ids": [
+      "SC-004-E1"
+    ],
+    "position_confidence": "MODELED_PORT_STATE",
+    "recovery_port_id": "NLRTM",
+    "shipment_id": "SHIP-000417",
+    "state_reason": "BLOCKED_FIXED_DEPARTURE",
+    "unexecuted_original_suffix": [
+      {
+        "destination_port_id": "SGSIN",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 3682.52,
+        "origin_port_id": "NLRTM",
+        "planned_arrival": 48.4048,
+        "planned_departure": 28.0,
+        "sequence": 2,
+        "service_id": "SVC-e3ab1786547e47"
+      },
+      {
+        "destination_port_id": "JPYOK",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 1941.08,
+        "origin_port_id": "SGSIN",
+        "planned_arrival": 56.8077,
+        "planned_departure": 49.0,
+        "sequence": 3,
+        "service_id": "SVC-9487ce0240e2d0"
+      }
+    ]
+  },
+  {
+    "completed_leg_ids": [
+      "PLAN-SHIP-000637:L1"
+    ],
+    "earliest_recovery_time": "2025-01-22T00:00:00Z",
+    "executed_prefix": [
+      {
+        "actual_arrival_time": "2025-01-20T03:08:47.04Z",
+        "destination_port_id": "NLRTM",
+        "leg_id": "PLAN-SHIP-000637:L1",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 1571.08,
+        "origin_port_id": "ESPNY",
+        "planned_arrival": 19.1311,
+        "planned_departure": 14.0,
+        "sequence": 1,
+        "service_id": "SVC-ce195ab1daaeaf"
+      }
+    ],
+    "first_disruption_event_ids": [
+      "SC-004-E1"
+    ],
+    "position_confidence": "MODELED_PORT_STATE",
+    "recovery_port_id": "NLRTM",
+    "shipment_id": "SHIP-000637",
+    "state_reason": "BLOCKED_FIXED_DEPARTURE",
+    "unexecuted_original_suffix": [
+      {
+        "destination_port_id": "SGSIN",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 3682.52,
+        "origin_port_id": "NLRTM",
+        "planned_arrival": 41.4048,
+        "planned_departure": 21.0,
+        "sequence": 2,
+        "service_id": "SVC-e3ab1786547e47"
+      },
+      {
+        "destination_port_id": "JPYOK",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 1941.08,
+        "origin_port_id": "SGSIN",
+        "planned_arrival": 49.8077,
+        "planned_departure": 42.0,
+        "sequence": 3,
+        "service_id": "SVC-9487ce0240e2d0"
+      }
+    ]
+  },
+  {
+    "completed_leg_ids": [
+      "PLAN-SHIP-000930:L1"
+    ],
+    "earliest_recovery_time": "2025-02-05T00:00:00Z",
+    "executed_prefix": [
+      {
+        "actual_arrival_time": "2025-01-31T07:37:55.2Z",
+        "destination_port_id": "NLRTM",
+        "leg_id": "PLAN-SHIP-000930:L1",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 1182.2,
+        "origin_port_id": "NOOSL",
+        "planned_arrival": 30.318,
+        "planned_departure": 28.0,
+        "sequence": 1,
+        "service_id": "SVC-af6371f10e9d2d"
+      }
+    ],
+    "first_disruption_event_ids": [
+      "SC-004-E1"
+    ],
+    "position_confidence": "MODELED_PORT_STATE",
+    "recovery_port_id": "NLRTM",
+    "shipment_id": "SHIP-000930",
+    "state_reason": "BLOCKED_FIXED_DEPARTURE",
+    "unexecuted_original_suffix": [
+      {
+        "destination_port_id": "SGSIN",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 3682.52,
+        "origin_port_id": "NLRTM",
+        "planned_arrival": 55.4048,
+        "planned_departure": 35.0,
+        "sequence": 2,
+        "service_id": "SVC-e3ab1786547e47"
+      },
+      {
+        "destination_port_id": "CNSGH",
+        "min_transfer_hours": 12.0,
+        "modeled_cost_usd": 1708.32,
+        "origin_port_id": "SGSIN",
+        "planned_arrival": 62.1239,
+        "planned_departure": 56.0,
+        "sequence": 3,
+        "service_id": "SVC-c88aa6c1b50312"
+      }
+    ]
+  }
+]

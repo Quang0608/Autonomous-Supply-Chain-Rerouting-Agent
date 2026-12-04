@@ -1,0 +1,50 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-012",
+  "historical_evidence": {
+    "ground_truth_path": "evaluation/ground_truth/SC-012.json",
+    "ground_truth_sha256": "6f442e4dae7ecd194f6616b73f1bf4316f8bd43168e12d958236002b7f5865b6",
+    "comparison_path": "evaluation/comparisons/SC-012.json",
+    "comparison_sha256": "ca19c9f478dcda5e8e1328337c30ced0eec9cc3780215aab1aeb2368d5e26c0b",
+    "historical_affected_shipment_ids": [],
+    "independent_impact_membership_agrees": true,
+    "prior_comparison_summary": {
+      "all_selected_reference_route_signatures_agree": null,
+      "all_eta_and_cost_values_agree": null,
+      "all_observed_routes_independently_feasible": null,
+      "route_sequence_and_quantitative_results": null
+    }
+  },
+  "hidden_structured_events": [
+    {
+      "event_id": "SC-012-E1",
+      "type": "PORT_CLOSURE",
+      "target_port_id": "ARBUE",
+      "start_time": "2025-01-01T00:00:00Z",
+      "end_time": "2025-01-02T00:00:00Z",
+      "affected_operations": [
+        "ARRIVAL",
+        "DEPARTURE",
+        "TRANSSHIPMENT"
+      ],
+      "source_type": "SYNTHETIC_SIMULATED_NOTICE",
+      "description": "Temporary closure of all supported operations at Port of Buenos Aires."
+    }
+  ],
+  "uncertainty": null,
+  "independent_impact": {
+    "affected_shipment_ids": [],
+    "affected_shipments": [],
+    "unaffected_shipment_count": 1500,
+    "cohort_size": 1500,
+    "plans_scanned": 1500,
+    "planned_legs_scanned": 2936,
+    "method": "independent-full-cohort-schedule-reconstruction-v1"
+  },
+  "independent_recovery": {
+    "shipments": [],
+    "routes": [],
+    "search_completeness": "PER_SHIPMENT",
+    "notes": "Independent DFS: four replacement hops, 180 days, first three recurrence departures per expanded service, no cycles, policy expansion/candidate/label caps. Exactness is limited to this declared scope."
+  }
+}

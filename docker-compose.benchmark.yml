@@ -1,0 +1,26 @@
+name: maritime-reroute-benchmark
+
+services:
+  neo4j-benchmark:
+    image: neo4j:5.26-community
+    container_name: maritime-reroute-benchmark-neo4j
+    ports:
+      - "7475:7474"
+      - "7688:7687"
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_BENCHMARK_PASSWORD:?Set NEO4J_BENCHMARK_PASSWORD in the shell}
+      BENCHMARK_NEO4J_PASSWORD: "${NEO4J_BENCHMARK_PASSWORD:?Set NEO4J_BENCHMARK_PASSWORD in the shell}"
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 2G
+    volumes:
+      - benchmark_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${BENCHMARK_NEO4J_PASSWORD}\" 'RETURN 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  benchmark_data:
+    name: maritime-reroute-benchmark-data

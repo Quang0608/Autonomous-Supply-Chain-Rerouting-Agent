@@ -1,0 +1,22 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-014",
+  "historical_evidence": null,
+  "hidden_structured_events": null,
+  "uncertainty": "No structured event is established; clarification required.",
+  "independent_impact": {
+    "affected_shipment_ids": null,
+    "affected_shipments": [],
+    "classification": "CLARIFICATION_REQUIRED",
+    "cohort_size": 1500,
+    "plans_scanned": 0,
+    "planned_legs_scanned": 0,
+    "method": "not evaluated; no complete event"
+  },
+  "independent_recovery": {
+    "shipments": [],
+    "routes": [],
+    "search_completeness": "PER_SHIPMENT",
+    "notes": "Independent DFS: four replacement hops, 180 days, first three recurrence departures per expanded service, no cycles, policy expansion/candidate/label caps. Exactness is limited to this declared scope."
+  }
+}

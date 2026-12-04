@@ -1,0 +1,63 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-015",
+  "scenario_sha256": "8efbc5798f45f43442c5e10b88121128b22ace7e4679bded5dc7dee5be7f7862",
+  "policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "objective": "MIN_LEGS",
+  "requested_top_k": 5,
+  "search_completeness_summary": {
+    "exhaustive_within_declared_scope": 0,
+    "search_limit_reached": 0,
+    "not_searched": 1500
+  },
+  "results": [
+    {
+      "shipment_id": "SHIP-000456",
+      "recovery_status": "OPERATOR_INTERVENTION_REQUIRED",
+      "search_completeness_status": "NOT_SEARCHED",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": false,
+        "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE"
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-EXP-000005",
+      "recovery_status": "OPERATOR_INTERVENTION_REQUIRED",
+      "search_completeness_status": "NOT_SEARCHED",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": false,
+        "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE"
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-EXP-000087",
+      "recovery_status": "OPERATOR_INTERVENTION_REQUIRED",
+      "search_completeness_status": "NOT_SEARCHED",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": false,
+        "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE"
+      },
+      "rejected_candidates": []
+    },
+    {
+      "shipment_id": "SHIP-EXP-000270",
+      "recovery_status": "OPERATOR_INTERVENTION_REQUIRED",
+      "search_completeness_status": "NOT_SEARCHED",
+      "actual_alternatives_returned": 0,
+      "ranked_alternatives": [],
+      "search_diagnostics": {
+        "search_performed": false,
+        "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE"
+      },
+      "rejected_candidates": []
+    }
+  ]
+}

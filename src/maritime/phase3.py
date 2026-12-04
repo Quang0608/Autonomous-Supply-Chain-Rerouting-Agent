@@ -105,17 +105,84 @@ def _overlap(start: datetime, end: datetime, event: dict) -> bool:
     return start < parse_time(event["end_time"]) and parse_time(event["start_time"]) < end
 
 
-def analyze(dataset_dir: Path, scenario_raw: dict) -> tuple[dict, list[dict], list[dict], dict]:
-    ports = load_json(dataset_dir / "ports.json")
-    services = load_json(dataset_dir / "services.json")
-    shipments = load_json(dataset_dir / "shipments.json")
-    plans = load_json(dataset_dir / "route_plans.json")
+def analyze(dataset_dir: Path, scenario_raw: dict, repository=None,
+            investigation: str = "full") -> tuple[dict, list[dict], list[dict], dict]:
+    """Analyze from a repository, retaining JSON defaults and optional graph targeting."""
+    from .repository import JsonMaritimeRepository, MaritimeRepositoryError
+
+    repo = repository or JsonMaritimeRepository(dataset_dir)
+    if investigation not in ("full", "targeted"):
+        raise ValueError(f"unknown Phase 3 investigation mode: {investigation}")
+    ports, services = repo.get_ports(), repo.get_services()
+    shipments = repo.get_shipments()
     scenario = validate_scenario(scenario_raw, ports, services)
+    if investigation != "targeted" or getattr(repo, "backend", "json") != "neo4j":
+        plans = repo.get_route_plans()
+        repo.last_investigation = {"mode": "complete_cohort", "plans_scanned": len(plans)}
+        return _analyze_records(dataset_dir, scenario_raw, scenario, ports, services,
+                                shipments, plans, repo.dataset_manifest_sha256)
+
+    # The event-target query is deliberately broad across time: a delay can move an
+    # arrival into a later closure/transfer window. Full-cohort analysis remains
+    # the regression oracle; a target miss falls back to that full result.
+    candidate_plan_ids = repo.get_candidate_affected_plans(scenario["events"])
+    summaries = {row["route_plan_id"]: row for row in repo.get_plan_summaries()}
+    missing_summaries = candidate_plan_ids - set(summaries)
+    if missing_summaries:
+        raise MaritimeRepositoryError(f"Candidate plan summaries are missing: {sorted(missing_summaries)[:5]}")
+    candidate_plans = repo.get_plans_by_ids(candidate_plan_ids)
+    if {row["route_plan_id"] for row in candidate_plans} != candidate_plan_ids:
+        raise MaritimeRepositoryError("Graph candidate query returned plans that could not be loaded in full")
+
+    full_plans = repo.get_route_plans()
+    full_result = _analyze_records(dataset_dir, scenario_raw, scenario, ports, services,
+                                   shipments, full_plans, repo.dataset_manifest_sha256)
+    target_result = _analyze_records(
+        dataset_dir, scenario_raw, scenario, ports, services, shipments, candidate_plans,
+        repo.dataset_manifest_sha256, candidate_plan_ids=candidate_plan_ids,
+        plan_summaries=summaries, total_plan_count=len(summaries),
+        total_leg_count=full_result[3]["manifest"]["counts"]["legs"],
+    )
+    missed = {row["plan_id"] for row in full_result[1]} - candidate_plan_ids
+    equivalent = (target_result[0] == full_result[0]
+                  and target_result[1] == full_result[1]
+                  and target_result[2] == full_result[2]
+                  and target_result[3] == full_result[3])
+    repo.last_investigation = {
+        "mode": "targeted_graph_with_full_cohort_oracle",
+        "candidate_plan_count": len(candidate_plan_ids),
+        "candidate_shipment_count": sum(s["route_plan_id"] in candidate_plan_ids for s in shipments),
+        "full_plan_count": len(summaries),
+        "full_impacted_plan_count": len({row["plan_id"] for row in full_result[1]}),
+        "missed_impacted_plan_ids": sorted(missed),
+        "targeted_equivalent_to_full": equivalent,
+        "used_full_cohort_fallback": not equivalent,
+    }
+    return target_result if equivalent else full_result
+
+
+def _analyze_records(dataset_dir: Path, scenario_raw: dict, scenario: dict, ports: list[dict],
+                     services: list[dict], shipments: list[dict], plans: list[dict],
+                     dataset_manifest_sha256: str, candidate_plan_ids: set[str] | None = None,
+                     plan_summaries: dict | None = None, total_plan_count: int | None = None,
+                     total_leg_count: int | None = None) -> tuple[dict, list[dict], list[dict], dict]:
     service_by_id = {x["service_id"]: x for x in services}
     plan_by_id = {x["route_plan_id"]: x for x in plans}
     impact_rows, outcome_rows = [], []
     earliest = latest = None
     for shipment in sorted(shipments, key=lambda x: x["shipment_id"]):
+        if candidate_plan_ids is not None and shipment["route_plan_id"] not in candidate_plan_ids:
+            summary = (plan_summaries or {}).get(shipment["route_plan_id"])
+            if summary is None:
+                raise ValueError(f"Missing plan summary for shipment {shipment['shipment_id']}")
+            eta = iso(day_time(summary["estimated_arrival"]))
+            outcome_rows.append({"shipment_id": shipment["shipment_id"],
+                "plan_id": shipment["route_plan_id"], "status": "UNAFFECTED",
+                "original_eta": eta, "baseline_eta": eta,
+                "deadline": iso(day_time(shipment["delivery_deadline"])),
+                "reason_code": "NO_OPERATION_TIME_OVERLAP", "direct_impact": False,
+                "indirect_impact": False})
+            continue
         plan = plan_by_id[shipment["route_plan_id"]]
         legs = plan["ordered_legs"]
         direct, indirect, causes = [], [], []
@@ -257,10 +324,12 @@ def analyze(dataset_dir: Path, scenario_raw: dict) -> tuple[dict, list[dict], li
             "direct_impact": bool(direct), "indirect_impact": bool(indirect)})
     run_manifest = {"schema_version": SCHEMA_VERSION, "scenario_id": scenario["scenario_id"],
         "software_version": "phase3-temporal-1.0.0",
-        "dataset_dir": str(dataset_dir), "dataset_manifest_sha256": hashlib.sha256((dataset_dir/"dataset_manifest.json").read_bytes()).hexdigest(),
+        "dataset_dir": str(dataset_dir), "dataset_manifest_sha256": dataset_manifest_sha256,
         "scenario_sha256": hashlib.sha256(json.dumps(scenario_raw, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
         "schedule_derivation": {"epoch_utc": iso(EPOCH), "numeric_day_unit": "24 hours", "service_suspension_semantics": "departure time in half-open event interval", "delay_semantics": "delay applied to affected departures; propagated against fixed downstream departures"},
-        "counts": {"shipments": len(shipments), "plans": len(plans), "legs": sum(len(p["ordered_legs"]) for p in plans)}}
+        "counts": {"shipments": len(shipments),
+                   "plans": total_plan_count if total_plan_count is not None else len(plans),
+                   "legs": total_leg_count if total_leg_count is not None else sum(len(p["ordered_legs"]) for p in plans)}}
     statuses = {s: sum(x["status"] == s for x in outcome_rows) for s in ("UNAFFECTED", "DELAYED", "DEADLINE_MISSED", "BLOCKED", "UNRESOLVED_CONNECTION", "OUTCOME_UNDETERMINED")}
     summary = {"scenario_id": scenario["scenario_id"], "total_shipments": len(shipments),
         "directly_affected": sum(x["directly_affected"] for x in impact_rows),
@@ -274,8 +343,10 @@ def analyze(dataset_dir: Path, scenario_raw: dict) -> tuple[dict, list[dict], li
     return scenario, impact_rows, outcome_rows, {"manifest":run_manifest,"summary":summary}
 
 
-def write_outputs(dataset_dir: Path, scenario_raw: dict, out_dir: Path, seed: int = 42) -> dict:
-    scenario, impacts, outcomes, reports = analyze(dataset_dir, scenario_raw)
+def write_outputs(dataset_dir: Path, scenario_raw: dict, out_dir: Path, seed: int = 42,
+                  repository=None, investigation: str = "full") -> dict:
+    scenario, impacts, outcomes, reports = analyze(
+        dataset_dir, scenario_raw, repository=repository, investigation=investigation)
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest = dict(reports["manifest"], seed=seed, run_id=scenario["scenario_id"], run_utc=datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"))
     files = {"scenario_manifest.json":manifest, "event_impacts.json":{"scenario_id":scenario["scenario_id"],"impacts":impacts},

@@ -1,0 +1,77 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "SC-009",
+  "category": "Service delay producing different shipment-level outcomes",
+  "coverage_objective": "A shared delay is evaluated per shipment and deadline.",
+  "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+  "dataset_manifest_declared_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+  "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "reference_methodology": "independent-reference-v1",
+  "scenario_selection_evidence": "Canonical same-time group SVC-5c819508b9dd64 at day offset 301 has three final-leg shipments; 192h arithmetic produces both deadline-met and deadline-missed results.",
+  "scenario_selection_check": {
+    "verified": true,
+    "outcome_counts": {
+      "DELAY_ABSORBED": 2,
+      "HARD_DEADLINE_MISSED": 1,
+      "MISSED_CONNECTION": 5
+    },
+    "deadline_traces": [
+      {
+        "shipment_id": "SHIP-000126",
+        "classification": "MISSED_CONNECTION",
+        "final_eta": "2025-11-25T22:35:45.600000Z",
+        "deadline": "2025-11-29T00:00:00.000000Z"
+      },
+      {
+        "shipment_id": "SHIP-000129",
+        "classification": "MISSED_CONNECTION",
+        "final_eta": "2025-11-25T22:35:45.600000Z",
+        "deadline": "2025-12-22T00:00:00.000000Z"
+      },
+      {
+        "shipment_id": "SHIP-000243",
+        "classification": "MISSED_CONNECTION",
+        "final_eta": "2025-11-25T22:35:45.600000Z",
+        "deadline": "2025-12-06T00:00:00.000000Z"
+      },
+      {
+        "shipment_id": "SHIP-000316",
+        "classification": "HARD_DEADLINE_MISSED",
+        "final_eta": "2025-11-25T22:35:45.600000Z",
+        "deadline": "2025-11-25T00:00:00.000000Z"
+      },
+      {
+        "shipment_id": "SHIP-000717",
+        "classification": "DELAY_ABSORBED",
+        "final_eta": "2025-11-25T22:35:45.600000Z",
+        "deadline": "2025-12-18T00:00:00.000000Z"
+      },
+      {
+        "shipment_id": "SHIP-000758",
+        "classification": "MISSED_CONNECTION",
+        "final_eta": "2025-11-25T22:35:45.600000Z",
+        "deadline": "2025-11-29T00:00:00.000000Z"
+      },
+      {
+        "shipment_id": "SHIP-000923",
+        "classification": "MISSED_CONNECTION",
+        "final_eta": "2025-11-25T22:35:45.600000Z",
+        "deadline": "2025-11-29T00:00:00.000000Z"
+      },
+      {
+        "shipment_id": "SHIP-000959",
+        "classification": "DELAY_ABSORBED",
+        "final_eta": "2025-11-25T22:35:45.600000Z",
+        "deadline": "2025-12-02T00:00:00.000000Z"
+      }
+    ]
+  },
+  "historical_fixture": false,
+  "historical_reference_path": null,
+  "verification_status": "PENDING_REVIEW",
+  "reviewer_decision": {
+    "status": "PENDING_REVIEW",
+    "reviewer": null,
+    "justification": null
+  }
+}

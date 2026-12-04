@@ -1,0 +1,22 @@
+{
+  "counts": {
+    "legs": 2936,
+    "plans": 1500,
+    "shipments": 1500
+  },
+  "dataset_dir": "D:\\fyp-research\\maritime-reroute-agent\\data\\builds\\research_1500",
+  "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+  "run_id": "SC-001",
+  "run_utc": "2026-11-20T15:52:43Z",
+  "scenario_id": "SC-001",
+  "scenario_sha256": "5037a96b808f304e440c607c565768b71ce1fe23cc2aa0ae027633a9b37abfff",
+  "schedule_derivation": {
+    "delay_semantics": "delay applied to affected departures; propagated against fixed downstream departures",
+    "epoch_utc": "2025-01-01T00:00:00Z",
+    "numeric_day_unit": "24 hours",
+    "service_suspension_semantics": "departure time in half-open event interval"
+  },
+  "schema_version": "1.0",
+  "seed": 42,
+  "software_version": "phase3-temporal-1.0.0"
+}
