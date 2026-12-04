@@ -2,15 +2,16 @@
   "schema_version": "2.0",
   "scenario_id": "SC-005",
   "category": "Suspension with deadline or modeled feasibility limitations",
-  "coverage_objective": "Determine deadline feasibility separately from finite-scope search limitations.",
+  "coverage_objective": "Distinguish first-three-departure unavailability from deadline infeasibility under expanded recurrence, and retain a delayed recovery within the hard deadline.",
   "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
   "dataset_manifest_declared_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
   "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
   "reference_methodology": "independent-reference-v1",
   "scenario_selection_evidence": "Candidate from the Phase 5.2a inventory; test a long suspension against the declared finite search and shipment deadline.",
   "scenario_selection_check": {
-    "verified": null,
-    "details": "See canonical scenario-selection evidence."
+    "verified": true,
+    "details": "Twelve affected shipments. Frozen-scope departure unavailability and expanded-scope deadline evidence are independently verified.",
+    "diagnostic_report": "diagnostics/sc005/analysis_report.md"
   },
   "historical_fixture": false,
   "historical_reference_path": null,

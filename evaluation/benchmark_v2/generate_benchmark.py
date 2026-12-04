@@ -85,7 +85,12 @@ def main():
         for source in (ROOT/"evaluation/ground_truth"/f"{sid}.json",ROOT/"evaluation/comparisons"/f"{sid}.json",ROOT/"examples/phase5"/sid/"scenario.json",ROOT/"examples/phase5"/sid/"notice.txt"):
             if source.exists(): originals[source.relative_to(ROOT).as_posix()]=readmod.sha256(source)
     dump(OUT/"reference_engine/historical_sha256.json",originals)
+    generated = 0
     for sid in sorted(CATALOG):
+        # SC-005 has a pinned baseline and a separate human review package.
+        if sid == "SC-005" and (OUT / "scenarios" / sid / "reference.json").exists():
+            continue
+        generated += 1
         cfg=configs[sid]; folder=OUT/"scenarios"/sid; folder.mkdir(parents=True,exist_ok=True)
         if cfg.get("source"):
             shutil.copyfile(cfg["source"]/"scenario.json",folder/"scenario.json")
@@ -143,6 +148,6 @@ def main():
         dump(folder/"comparison.json",{"schema_version":"2.0","scenario_id":sid,"status":"NOT_RUN"})
         recsummary="; ".join(f"{r['shipment_id']}: {r['classification']} ({r.get('search',{}).get('search_completeness','not searched')})" for r in recovery) or "N/A"
         (folder/"review.md").write_text(f"# {sid} — {CATALOG[sid][0]}\n\n**Review status:** {disposition}\n\n## Notice\n\n{cfg['notice']}\n\n## Intended condition\n\n{CATALOG[sid][1]}\n\n## Construction evidence\n\n{cfg['selection']}\n\n## Independent impact\n\nAffected shipments: {len(impacts['affected_shipment_ids'] or []) if impacts['affected_shipment_ids'] is not None else 'unresolved'} / {impacts['cohort_size']}\n\nSee `reference.json` for per-leg calculation traces.\n\n## Independent recovery\n\n{recsummary}\n\nRoute leg evidence and objective rankings are in `reference.json`.\n\n## Production comparison\n\nPending uniform Neo4j comparison run.\n\n## Reviewer disposition\n\n- Decision: {disposition}\n- Reviewer: \n- Justification: \n",encoding="utf-8")
-    print(f"Generated {len(CATALOG)} candidate records; dataset={dataset_sha}; policy={policy_sha}")
+    print(f"Generated {generated} candidate records; dataset={dataset_sha}; policy={policy_sha}")
 
 if __name__=="__main__": main()

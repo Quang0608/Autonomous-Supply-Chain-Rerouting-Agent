@@ -1,0 +1,1018 @@
+{
+  "event": {
+    "event_id": "SC-005-E1",
+    "type": "SERVICE_SUSPENSION",
+    "target_service_id": "SVC-f8a52a68d2dcd5",
+    "start_time": "2025-08-27T00:00:00Z",
+    "end_time": "2025-11-25T00:00:00Z",
+    "source_type": "SIMULATED",
+    "semantics": "DEPARTURE_WINDOW"
+  },
+  "affected_shipment_ids": [
+    "SHIP-000224",
+    "SHIP-000450",
+    "SHIP-000475",
+    "SHIP-000487",
+    "SHIP-000556",
+    "SHIP-000557",
+    "SHIP-000589",
+    "SHIP-000590",
+    "SHIP-000656",
+    "SHIP-000739",
+    "SHIP-EXP-000094",
+    "SHIP-EXP-000162"
+  ],
+  "plans_scanned": 1500,
+  "planned_legs_scanned": 2936,
+  "frozen_policy": {
+    "schema_version": "1.0",
+    "policy_id": "modeled-periodic-v1",
+    "departure_anchor_day": 0,
+    "departure_rule": "integer multiples of each canonical service departure_frequency_days from simulation epoch",
+    "max_hops": 4,
+    "horizon_days": 180,
+    "departures_per_service": 3,
+    "max_expansions": 20000,
+    "max_candidates": 2000,
+    "max_labels_per_port": 1000,
+    "objective": "deadline feasible, minimum additional modeled cost, earliest ETA, fewer legs, lexicographic service IDs",
+    "capacity_policy": "individual shipment TEU <= modeled service capacity; no residual booking allocation",
+    "arrival_closure_policy": "unresolved; no vessel diversion or holding modeled"
+  },
+  "matched_original_reference": true,
+  "sha256": {
+    "config/recovery_policy.json": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+    "data/builds/research_1500/dataset_manifest.json": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+    "data/builds/research_1500/ports.json": "d6c5eb8baf1499e322283771acc208ccba2a6a1eefdb7bdc4b85467179f713ed",
+    "data/builds/research_1500/route_plans.json": "d2e2fef7184ab0b957369ff9c3dd442e6e052a0131d5901ad1400234564740cf",
+    "data/builds/research_1500/services.json": "e39e0e5ec162e469a96c379ba8b0b52fcd29ba41960ccbc7dc9518455a727bc0",
+    "data/builds/research_1500/shipments.json": "5b22521748fa2ee68e38bcad5464e58f0e326d42b29e47a8b4f38a3864524e95",
+    "evaluation/benchmark_v2/scenarios/SC-005/comparison.json": "1d7e56ed89f997b2524cda2221c6514cadecdb114a4244f8d59ca440f3ae23e8",
+    "evaluation/benchmark_v2/scenarios/SC-005/notice.txt": "db2bdd585c518918251c2d73c4570ae6df4c70a4dc92e9c23fc5dcffcb9cca7e",
+    "evaluation/benchmark_v2/scenarios/SC-005/reference.json": "5c7f11bd75d6772de53ea58141e99a8546d7f7ef1a83adb1ddfe2c268efc88ee",
+    "evaluation/benchmark_v2/scenarios/SC-005/scenario.json": "6a99e7773a7ea67eb8963f20cdb679b3f461c91a6f7651d0ffe119ef2ed94c1d",
+    "evaluation/comparisons/SC-001.json": "6d9f319fb034f4cdf4a5131f9c8d41fb0d04fac6116a2524140162bb6bf2db7c",
+    "evaluation/comparisons/SC-002.json": "d6d18d05259543439d4111e39b6d115a1ef5cd423cc5963675575b63cf9d570f",
+    "evaluation/comparisons/SC-004.json": "3d84222883c5e89c2643f6b4df7fdd7a51e308399f46fce4ce0d21be2b21badd",
+    "evaluation/comparisons/SC-007.json": "d5b8e7d30d66f4731486e3049e113f047ca489af1499ee270d88e777898fbb37",
+    "evaluation/comparisons/SC-008.json": "b55a2c07329dfbf34ac7c3339fdabde1aebf6284a894aca0f431bc8255dc23f4",
+    "evaluation/comparisons/SC-012.json": "ca19c9f478dcda5e8e1328337c30ced0eec9cc3780215aab1aeb2368d5e26c0b",
+    "evaluation/ground_truth/SC-001.json": "daacf7d5ceb71001eb2add04d869c70abd0e204b59269a7d2d82f0c21d160ca7",
+    "evaluation/ground_truth/SC-002.json": "e8268dbc2cfd92b1f22246c2877a703766fe99e177e47d4a8ddee38560472d61",
+    "evaluation/ground_truth/SC-004.json": "1558838119ae149d6d571e7c6acae45180e71993f6099ba739e76804f8300310",
+    "evaluation/ground_truth/SC-007.json": "c63a90ca7d370adf9b19e994d422f21f930e6cd413c840fd0d50a5a01a704a1a",
+    "evaluation/ground_truth/SC-008.json": "448ea89b129098bb2f21de79636c6f7005d45b35067ac89015e3dcbd829dcf79",
+    "evaluation/ground_truth/SC-012.json": "6f442e4dae7ecd194f6616b73f1bf4316f8bd43168e12d958236002b7f5865b6",
+    "examples/phase5/SC-001/notice.txt": "3bac6de84ea89eb4c3594fba3c7ad0c3963625d9fcd2c65c3db602f31e3e81ab",
+    "examples/phase5/SC-001/scenario.json": "d241a6ffe68f04d081e20c0e3b3a63c18dfe73325ce22dd491f7e86497d1faa9",
+    "examples/phase5/SC-002/notice.txt": "6c08ff2d5eb3f7e15d762ac793fb09e8da424b48f74e4a33ec364fdbd4973a80",
+    "examples/phase5/SC-002/scenario.json": "72676b7a62648e4bdb721f04d0f256944f43e9d6fa8186397023186bfe9310f0",
+    "examples/phase5/SC-004/notice.txt": "d61d3525b1677b939482c04a9dfdb8e40e6860c10cb4716d62b49c66e4279c3b",
+    "examples/phase5/SC-004/scenario.json": "4af112de3e82b2a0aff46f5af26b15f5ef3453d464e5a771c53b161e0e8f8bd7",
+    "examples/phase5/SC-007/notice.txt": "9768ddf2b7cb3a488a6d9b32ca9f6e89e61d185332d83990e55bbfba5f9bd0cf",
+    "examples/phase5/SC-007/scenario.json": "f31cd628ab219ea42c5225e2b1f0e34ab0410792ad89f3bc4752f3f7b3fcf222",
+    "examples/phase5/SC-008/notice.txt": "5d0a61f06bedb91d7845cac2c201f39970222cfd106f12213d045772706b901d",
+    "examples/phase5/SC-008/scenario.json": "600f348491469d086133dc6d86f8c33e06fbb39fec5dd41e9437a49d1bb040c6",
+    "examples/phase5/SC-012/notice.txt": "8d3c6a71864cda47f031094b2027c0c09daf8ca0c07587be0ab69c57ba0a27b9",
+    "examples/phase5/SC-012/scenario.json": "8edefa490ff1bc9c75b47886d3518e945469cdc20204397abba2016ee92e949f",
+    "original_metadata.json": "f91e590d33ca48d2da8539fd761c6efc86b7215c2129c7314bd04a1a380b30ff",
+    "original_review.md": "4674f5bbd8c504d48c28f8d63204df64ce820c3b20a1e22e18d551ccdb9647f6"
+  },
+  "shipments": [
+    {
+      "shipment_id": "SHIP-000224",
+      "original_eta": "2025-11-18T02:58:24.960000Z",
+      "hard_deadline": "2025-12-03T00:00:00.000000Z",
+      "classification": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+      "search": {
+        "mode": "ranked-finite-scope-v1",
+        "expansions": 1,
+        "completed_candidates": 0,
+        "departures_per_service_expansion": 3,
+        "max_hops": 4,
+        "horizon_days": 180,
+        "resource_limits": {
+          "max_expansions": 20000,
+          "max_candidates": 2000,
+          "max_labels_per_port": 1000
+        },
+        "search_limit_reached": false,
+        "rejected_candidate_counts": {
+          "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION": 3
+        },
+        "rejected_candidate_examples": [
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-11-05T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-11-12T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-11-19T00:00:00.000000Z"
+          }
+        ],
+        "rejected_candidate_examples_limit": 20,
+        "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+      },
+      "eligible_timed_itineraries_observed": 0,
+      "earliest_observed_eta": null,
+      "rankings_provisional": false,
+      "routes_by_objective": {
+        "MIN_COST": [],
+        "EARLIEST_ETA": [],
+        "MIN_LEGS": []
+      }
+    },
+    {
+      "shipment_id": "SHIP-000450",
+      "original_eta": "2025-09-10T19:23:05.280000Z",
+      "hard_deadline": "2025-09-25T00:00:00.000000Z",
+      "classification": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+      "search": {
+        "mode": "ranked-finite-scope-v1",
+        "expansions": 1,
+        "completed_candidates": 0,
+        "departures_per_service_expansion": 3,
+        "max_hops": 4,
+        "horizon_days": 180,
+        "resource_limits": {
+          "max_expansions": 20000,
+          "max_candidates": 2000,
+          "max_labels_per_port": 1000
+        },
+        "search_limit_reached": false,
+        "rejected_candidate_counts": {
+          "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION": 3
+        },
+        "rejected_candidate_examples": [
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-03T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-10T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-17T00:00:00.000000Z"
+          }
+        ],
+        "rejected_candidate_examples_limit": 20,
+        "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+      },
+      "eligible_timed_itineraries_observed": 0,
+      "earliest_observed_eta": null,
+      "rankings_provisional": false,
+      "routes_by_objective": {
+        "MIN_COST": [],
+        "EARLIEST_ETA": [],
+        "MIN_LEGS": []
+      }
+    },
+    {
+      "shipment_id": "SHIP-000475",
+      "original_eta": "2025-10-28T20:55:49.440000Z",
+      "hard_deadline": "2025-11-05T00:00:00.000000Z",
+      "classification": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+      "search": {
+        "mode": "ranked-finite-scope-v1",
+        "expansions": 1,
+        "completed_candidates": 0,
+        "departures_per_service_expansion": 3,
+        "max_hops": 4,
+        "horizon_days": 180,
+        "resource_limits": {
+          "max_expansions": 20000,
+          "max_candidates": 2000,
+          "max_labels_per_port": 1000
+        },
+        "search_limit_reached": false,
+        "rejected_candidate_counts": {
+          "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION": 3
+        },
+        "rejected_candidate_examples": [
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-10-15T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-10-22T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-10-29T00:00:00.000000Z"
+          }
+        ],
+        "rejected_candidate_examples_limit": 20,
+        "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+      },
+      "eligible_timed_itineraries_observed": 0,
+      "earliest_observed_eta": null,
+      "rankings_provisional": false,
+      "routes_by_objective": {
+        "MIN_COST": [],
+        "EARLIEST_ETA": [],
+        "MIN_LEGS": []
+      }
+    },
+    {
+      "shipment_id": "SHIP-000487",
+      "original_eta": "2025-09-17T19:23:05.280000Z",
+      "hard_deadline": "2025-09-25T00:00:00.000000Z",
+      "classification": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+      "search": {
+        "mode": "ranked-finite-scope-v1",
+        "expansions": 1,
+        "completed_candidates": 0,
+        "departures_per_service_expansion": 3,
+        "max_hops": 4,
+        "horizon_days": 180,
+        "resource_limits": {
+          "max_expansions": 20000,
+          "max_candidates": 2000,
+          "max_labels_per_port": 1000
+        },
+        "search_limit_reached": false,
+        "rejected_candidate_counts": {
+          "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION": 3
+        },
+        "rejected_candidate_examples": [
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-03T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-10T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-17T00:00:00.000000Z"
+          }
+        ],
+        "rejected_candidate_examples_limit": 20,
+        "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+      },
+      "eligible_timed_itineraries_observed": 0,
+      "earliest_observed_eta": null,
+      "rankings_provisional": false,
+      "routes_by_objective": {
+        "MIN_COST": [],
+        "EARLIEST_ETA": [],
+        "MIN_LEGS": []
+      }
+    },
+    {
+      "shipment_id": "SHIP-000556",
+      "original_eta": "2025-09-26T06:28:56.640000Z",
+      "hard_deadline": "2025-10-11T00:00:00.000000Z",
+      "classification": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+      "search": {
+        "mode": "ranked-finite-scope-v1",
+        "expansions": 1,
+        "completed_candidates": 0,
+        "departures_per_service_expansion": 3,
+        "max_hops": 4,
+        "horizon_days": 180,
+        "resource_limits": {
+          "max_expansions": 20000,
+          "max_candidates": 2000,
+          "max_labels_per_port": 1000
+        },
+        "search_limit_reached": false,
+        "rejected_candidate_counts": {
+          "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION": 3
+        },
+        "rejected_candidate_examples": [
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-03T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-10T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-17T00:00:00.000000Z"
+          }
+        ],
+        "rejected_candidate_examples_limit": 20,
+        "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+      },
+      "eligible_timed_itineraries_observed": 0,
+      "earliest_observed_eta": null,
+      "rankings_provisional": false,
+      "routes_by_objective": {
+        "MIN_COST": [],
+        "EARLIEST_ETA": [],
+        "MIN_LEGS": []
+      }
+    },
+    {
+      "shipment_id": "SHIP-000557",
+      "original_eta": "2025-10-17T11:15:47.520000Z",
+      "hard_deadline": "2025-11-01T00:00:00.000000Z",
+      "classification": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+      "search": {
+        "mode": "ranked-finite-scope-v1",
+        "expansions": 1,
+        "completed_candidates": 0,
+        "departures_per_service_expansion": 3,
+        "max_hops": 4,
+        "horizon_days": 180,
+        "resource_limits": {
+          "max_expansions": 20000,
+          "max_candidates": 2000,
+          "max_labels_per_port": 1000
+        },
+        "search_limit_reached": false,
+        "rejected_candidate_counts": {
+          "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION": 3
+        },
+        "rejected_candidate_examples": [
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-10-08T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-10-15T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-10-22T00:00:00.000000Z"
+          }
+        ],
+        "rejected_candidate_examples_limit": 20,
+        "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+      },
+      "eligible_timed_itineraries_observed": 0,
+      "earliest_observed_eta": null,
+      "rankings_provisional": false,
+      "routes_by_objective": {
+        "MIN_COST": [],
+        "EARLIEST_ETA": [],
+        "MIN_LEGS": []
+      }
+    },
+    {
+      "shipment_id": "SHIP-000589",
+      "original_eta": "2025-11-26T19:23:05.280000Z",
+      "hard_deadline": "2025-12-11T00:00:00.000000Z",
+      "classification": "FEASIBLE_RECOVERY",
+      "search": {
+        "mode": "ranked-finite-scope-v1",
+        "expansions": 518,
+        "completed_candidates": 1,
+        "departures_per_service_expansion": 3,
+        "max_hops": 4,
+        "horizon_days": 180,
+        "resource_limits": {
+          "max_expansions": 20000,
+          "max_candidates": 2000,
+          "max_labels_per_port": 1000
+        },
+        "search_limit_reached": false,
+        "rejected_candidate_counts": {
+          "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION": 2,
+          "NO_CYCLE": 850,
+          "HARD_DEADLINE": 308
+        },
+        "rejected_candidate_examples": [
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-11-12T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-11-19T00:00:00.000000Z"
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-1b368bea71f270",
+            "origin": "MYPKG",
+            "destination": "SGSIN",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-1b368bea71f270",
+            "origin": "MYPKG",
+            "destination": "SGSIN",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-1b368bea71f270",
+            "origin": "MYPKG",
+            "destination": "SGSIN",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-af6371f10e9d2d",
+            "origin": "NOOSL",
+            "destination": "NLRTM",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-af6371f10e9d2d",
+            "origin": "NOOSL",
+            "destination": "NLRTM",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-af6371f10e9d2d",
+            "origin": "NOOSL",
+            "destination": "NLRTM",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-915a4ed7fe86e0",
+            "origin": "SEGOT",
+            "destination": "NLRTM",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-915a4ed7fe86e0",
+            "origin": "SEGOT",
+            "destination": "NLRTM",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-915a4ed7fe86e0",
+            "origin": "SEGOT",
+            "destination": "NLRTM",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-65859194438dba",
+            "origin": "MXCAT",
+            "destination": "NLRTM",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-65859194438dba",
+            "origin": "MXCAT",
+            "destination": "NLRTM",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-65859194438dba",
+            "origin": "MXCAT",
+            "destination": "NLRTM",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-02b3cb88b918f9",
+            "origin": "ITGOA",
+            "destination": "NLRTM",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-02b3cb88b918f9",
+            "origin": "ITGOA",
+            "destination": "NLRTM",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-02b3cb88b918f9",
+            "origin": "ITGOA",
+            "destination": "NLRTM",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-0ac5aa32d8a182",
+            "origin": "DKAAR",
+            "destination": "NLRTM",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-0ac5aa32d8a182",
+            "origin": "DKAAR",
+            "destination": "NLRTM",
+            "departure": null
+          },
+          {
+            "reason": "NO_CYCLE",
+            "service_id": "SVC-0ac5aa32d8a182",
+            "origin": "DKAAR",
+            "destination": "NLRTM",
+            "departure": null
+          }
+        ],
+        "rejected_candidate_examples_limit": 20,
+        "rejected_candidate_examples_truncated": true,
+        "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+      },
+      "eligible_timed_itineraries_observed": 1,
+      "earliest_observed_eta": "2025-12-10T19:23:05.280000Z",
+      "rankings_provisional": false,
+      "routes_by_objective": {
+        "MIN_COST": [
+          {
+            "ports": [
+              "INDMQ",
+              "SGSIN",
+              "JPYOK"
+            ],
+            "completed_prefix": [],
+            "suffix": [
+              {
+                "service_id": "SVC-f8a52a68d2dcd5",
+                "origin_port_id": "INDMQ",
+                "destination_port_id": "SGSIN",
+                "departure_time": "2025-11-26T00:00:00.000000Z",
+                "arrival_time": "2025-11-30T13:41:39.840000Z",
+                "modeled_cost_usd": "1493.60"
+              },
+              {
+                "service_id": "SVC-9487ce0240e2d0",
+                "origin_port_id": "SGSIN",
+                "destination_port_id": "JPYOK",
+                "departure_time": "2025-12-03T00:00:00.000000Z",
+                "arrival_time": "2025-12-10T19:23:05.280000Z",
+                "modeled_cost_usd": "1941.08"
+              }
+            ],
+            "eta": "2025-12-10T19:23:05.280000Z",
+            "additional_cost_usd": "0.00",
+            "total_cost_usd": "3434.68",
+            "validation": "PASS",
+            "validated_constraints": [
+              "directed continuity",
+              "recurrence departure",
+              "transfer readiness",
+              "disruption windows",
+              "cargo class",
+              "individual capacity",
+              "no cycle",
+              "hop bound",
+              "horizon",
+              "hard deadline"
+            ],
+            "rank": 1,
+            "delay_vs_original_hours": "336.000000000000",
+            "deadline_slack_hours": "4.615200000000",
+            "hours_past_deadline": null
+          }
+        ],
+        "EARLIEST_ETA": [
+          {
+            "ports": [
+              "INDMQ",
+              "SGSIN",
+              "JPYOK"
+            ],
+            "completed_prefix": [],
+            "suffix": [
+              {
+                "service_id": "SVC-f8a52a68d2dcd5",
+                "origin_port_id": "INDMQ",
+                "destination_port_id": "SGSIN",
+                "departure_time": "2025-11-26T00:00:00.000000Z",
+                "arrival_time": "2025-11-30T13:41:39.840000Z",
+                "modeled_cost_usd": "1493.60"
+              },
+              {
+                "service_id": "SVC-9487ce0240e2d0",
+                "origin_port_id": "SGSIN",
+                "destination_port_id": "JPYOK",
+                "departure_time": "2025-12-03T00:00:00.000000Z",
+                "arrival_time": "2025-12-10T19:23:05.280000Z",
+                "modeled_cost_usd": "1941.08"
+              }
+            ],
+            "eta": "2025-12-10T19:23:05.280000Z",
+            "additional_cost_usd": "0.00",
+            "total_cost_usd": "3434.68",
+            "validation": "PASS",
+            "validated_constraints": [
+              "directed continuity",
+              "recurrence departure",
+              "transfer readiness",
+              "disruption windows",
+              "cargo class",
+              "individual capacity",
+              "no cycle",
+              "hop bound",
+              "horizon",
+              "hard deadline"
+            ],
+            "rank": 1,
+            "delay_vs_original_hours": "336.000000000000",
+            "deadline_slack_hours": "4.615200000000",
+            "hours_past_deadline": null
+          }
+        ],
+        "MIN_LEGS": [
+          {
+            "ports": [
+              "INDMQ",
+              "SGSIN",
+              "JPYOK"
+            ],
+            "completed_prefix": [],
+            "suffix": [
+              {
+                "service_id": "SVC-f8a52a68d2dcd5",
+                "origin_port_id": "INDMQ",
+                "destination_port_id": "SGSIN",
+                "departure_time": "2025-11-26T00:00:00.000000Z",
+                "arrival_time": "2025-11-30T13:41:39.840000Z",
+                "modeled_cost_usd": "1493.60"
+              },
+              {
+                "service_id": "SVC-9487ce0240e2d0",
+                "origin_port_id": "SGSIN",
+                "destination_port_id": "JPYOK",
+                "departure_time": "2025-12-03T00:00:00.000000Z",
+                "arrival_time": "2025-12-10T19:23:05.280000Z",
+                "modeled_cost_usd": "1941.08"
+              }
+            ],
+            "eta": "2025-12-10T19:23:05.280000Z",
+            "additional_cost_usd": "0.00",
+            "total_cost_usd": "3434.68",
+            "validation": "PASS",
+            "validated_constraints": [
+              "directed continuity",
+              "recurrence departure",
+              "transfer readiness",
+              "disruption windows",
+              "cargo class",
+              "individual capacity",
+              "no cycle",
+              "hop bound",
+              "horizon",
+              "hard deadline"
+            ],
+            "rank": 1,
+            "delay_vs_original_hours": "336.000000000000",
+            "deadline_slack_hours": "4.615200000000",
+            "hours_past_deadline": null
+          }
+        ]
+      }
+    },
+    {
+      "shipment_id": "SHIP-000590",
+      "original_eta": "2025-09-24T19:23:05.280000Z",
+      "hard_deadline": "2025-10-02T00:00:00.000000Z",
+      "classification": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+      "search": {
+        "mode": "ranked-finite-scope-v1",
+        "expansions": 1,
+        "completed_candidates": 0,
+        "departures_per_service_expansion": 3,
+        "max_hops": 4,
+        "horizon_days": 180,
+        "resource_limits": {
+          "max_expansions": 20000,
+          "max_candidates": 2000,
+          "max_labels_per_port": 1000
+        },
+        "search_limit_reached": false,
+        "rejected_candidate_counts": {
+          "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION": 3
+        },
+        "rejected_candidate_examples": [
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-10T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-17T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-24T00:00:00.000000Z"
+          }
+        ],
+        "rejected_candidate_examples_limit": 20,
+        "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+      },
+      "eligible_timed_itineraries_observed": 0,
+      "earliest_observed_eta": null,
+      "rankings_provisional": false,
+      "routes_by_objective": {
+        "MIN_COST": [],
+        "EARLIEST_ETA": [],
+        "MIN_LEGS": []
+      }
+    },
+    {
+      "shipment_id": "SHIP-000656",
+      "original_eta": "2025-10-01T19:23:05.280000Z",
+      "hard_deadline": "2025-10-09T00:00:00.000000Z",
+      "classification": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+      "search": {
+        "mode": "ranked-finite-scope-v1",
+        "expansions": 1,
+        "completed_candidates": 0,
+        "departures_per_service_expansion": 3,
+        "max_hops": 4,
+        "horizon_days": 180,
+        "resource_limits": {
+          "max_expansions": 20000,
+          "max_candidates": 2000,
+          "max_labels_per_port": 1000
+        },
+        "search_limit_reached": false,
+        "rejected_candidate_counts": {
+          "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION": 3
+        },
+        "rejected_candidate_examples": [
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-17T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-24T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-10-01T00:00:00.000000Z"
+          }
+        ],
+        "rejected_candidate_examples_limit": 20,
+        "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+      },
+      "eligible_timed_itineraries_observed": 0,
+      "earliest_observed_eta": null,
+      "rankings_provisional": false,
+      "routes_by_objective": {
+        "MIN_COST": [],
+        "EARLIEST_ETA": [],
+        "MIN_LEGS": []
+      }
+    },
+    {
+      "shipment_id": "SHIP-000739",
+      "original_eta": "2025-11-11T20:55:49.440000Z",
+      "hard_deadline": "2025-11-26T00:00:00.000000Z",
+      "classification": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+      "search": {
+        "mode": "ranked-finite-scope-v1",
+        "expansions": 1,
+        "completed_candidates": 0,
+        "departures_per_service_expansion": 3,
+        "max_hops": 4,
+        "horizon_days": 180,
+        "resource_limits": {
+          "max_expansions": 20000,
+          "max_candidates": 2000,
+          "max_labels_per_port": 1000
+        },
+        "search_limit_reached": false,
+        "rejected_candidate_counts": {
+          "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION": 3
+        },
+        "rejected_candidate_examples": [
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-10-29T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-11-05T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-11-12T00:00:00.000000Z"
+          }
+        ],
+        "rejected_candidate_examples_limit": 20,
+        "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+      },
+      "eligible_timed_itineraries_observed": 0,
+      "earliest_observed_eta": null,
+      "rankings_provisional": false,
+      "routes_by_objective": {
+        "MIN_COST": [],
+        "EARLIEST_ETA": [],
+        "MIN_LEGS": []
+      }
+    },
+    {
+      "shipment_id": "SHIP-EXP-000094",
+      "original_eta": "2025-09-21T22:58:13.440000Z",
+      "hard_deadline": "2025-09-29T00:00:00.000000Z",
+      "classification": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+      "search": {
+        "mode": "ranked-finite-scope-v1",
+        "expansions": 1,
+        "completed_candidates": 0,
+        "departures_per_service_expansion": 3,
+        "max_hops": 4,
+        "horizon_days": 180,
+        "resource_limits": {
+          "max_expansions": 20000,
+          "max_candidates": 2000,
+          "max_labels_per_port": 1000
+        },
+        "search_limit_reached": false,
+        "rejected_candidate_counts": {
+          "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION": 3
+        },
+        "rejected_candidate_examples": [
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-03T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-10T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-09-17T00:00:00.000000Z"
+          }
+        ],
+        "rejected_candidate_examples_limit": 20,
+        "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+      },
+      "eligible_timed_itineraries_observed": 0,
+      "earliest_observed_eta": null,
+      "rankings_provisional": false,
+      "routes_by_objective": {
+        "MIN_COST": [],
+        "EARLIEST_ETA": [],
+        "MIN_LEGS": []
+      }
+    },
+    {
+      "shipment_id": "SHIP-EXP-000162",
+      "original_eta": "2025-11-16T22:58:13.440000Z",
+      "hard_deadline": "2025-12-01T00:00:00.000000Z",
+      "classification": "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE",
+      "search": {
+        "mode": "ranked-finite-scope-v1",
+        "expansions": 1,
+        "completed_candidates": 0,
+        "departures_per_service_expansion": 3,
+        "max_hops": 4,
+        "horizon_days": 180,
+        "resource_limits": {
+          "max_expansions": 20000,
+          "max_candidates": 2000,
+          "max_labels_per_port": 1000
+        },
+        "search_limit_reached": false,
+        "rejected_candidate_counts": {
+          "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION": 3
+        },
+        "rejected_candidate_examples": [
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-10-22T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-10-29T00:00:00.000000Z"
+          },
+          {
+            "reason": "ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",
+            "service_id": "SVC-f8a52a68d2dcd5",
+            "origin": "INDMQ",
+            "destination": "SGSIN",
+            "departure": "2025-11-05T00:00:00.000000Z"
+          }
+        ],
+        "rejected_candidate_examples_limit": 20,
+        "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+      },
+      "eligible_timed_itineraries_observed": 0,
+      "earliest_observed_eta": null,
+      "rankings_provisional": false,
+      "routes_by_objective": {
+        "MIN_COST": [],
+        "EARLIEST_ETA": [],
+        "MIN_LEGS": []
+      }
+    }
+  ]
+}

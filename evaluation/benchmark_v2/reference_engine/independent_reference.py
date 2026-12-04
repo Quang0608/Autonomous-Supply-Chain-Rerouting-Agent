@@ -195,7 +195,7 @@ def _departures(ready, service, policy):
 
 
 def enumerate_timed_routes(shipment, plan, recovery_index, ready, prior_actual_arrival,
-                           services, events, policy):
+                           services, events, policy, *, enforce_deadline=True, expanded_lookahead=None, on_candidate=None):
     """DFS over directed simple paths and the declared recurring-departure scope."""
     outgoing={}
     for service in services: outgoing.setdefault(service["origin_port_id"],[]).append(service)
@@ -205,6 +205,19 @@ def enumerate_timed_routes(shipment, plan, recovery_index, ready, prior_actual_a
            "departures_per_service_expansion":int(policy["departures_per_service"]),
            "max_hops":int(policy["max_hops"]),"horizon_days":int(policy["horizon_days"]),
            "resource_limits":{"max_expansions":int(policy["max_expansions"]),"max_candidates":int(policy["max_candidates"]),"max_labels_per_port":int(policy["max_labels_per_port"])},"search_limit_reached":False}
+    if expanded_lookahead is not None:
+        if expanded_lookahead < int(policy["departures_per_service"]):
+            raise ValueError("expanded lookahead must cover the frozen departure count")
+        stats["mode"] = "sc005-expanded-departure-diagnostic-v1"
+        stats["departures_per_service_expansion"] = expanded_lookahead
+        stats["recurrence_lookahead_truncated"] = False
+        departure_policy = {**policy, "departures_per_service": expanded_lookahead + 1}
+    else:
+        departure_policy = policy
+        if not enforce_deadline:
+            stats["mode"] = "sc005-deadline-relaxed-diagnostic-v1"
+    if expanded_lookahead is not None or not enforce_deadline:
+        stats["hard_deadline_enforced"] = enforce_deadline
     stats["rejected_candidate_counts"]={}
     stats["rejected_candidate_examples"]=[]
     stats["rejected_candidate_examples_limit"]=20
@@ -216,19 +229,54 @@ def enumerate_timed_routes(shipment, plan, recovery_index, ready, prior_actual_a
     results=[]; labels={}; start_port=plan["ordered_legs"][recovery_index]["origin_port_id"]
     shipment_class=shipment["cargo_class"]; teu=Decimal(str(shipment["cargo_teu"]))
     deadline=instant(shipment["delivery_deadline"])
+    constraints = ["directed continuity", "recurrence departure", "transfer readiness",
+                   "disruption windows", "cargo class", "individual capacity", "no cycle",
+                   "hop bound", "horizon"]
+    if enforce_deadline:
+        constraints.append("hard deadline")
+
+    # In expanded mode, skip branches with no remaining compatible directed
+    # walk to the destination. Ignoring visited ports makes this a safe bound.
+    reachable = [{shipment["destination_port_id"]}]
+    if expanded_lookahead is not None:
+        for _ in range(int(policy["max_hops"])):
+            reachable.append(reachable[-1] | {
+                s["origin_port_id"] for s in services
+                if s["destination_port_id"] in reachable[-1]
+                and shipment_class in (s.get("cargo_classes") or [])
+                and s.get("capacity_teu") is not None
+                and teu <= Decimal(str(s["capacity_teu"]))
+            })
+
     def visit(port, time_ready, previous_arrival, path, visited):
         if stats["search_limit_reached"]: return
         if len(path)>=int(policy["max_hops"]): return
         stats["expansions"]+=1
-        if stats["expansions"]>int(policy["max_expansions"]): stats["search_limit_reached"]=True; return
+        if stats["expansions"]>int(policy["max_expansions"]):
+            stats["search_limit_reached"]=True
+            if expanded_lookahead is not None: stats["limit_hit"] = "max_expansions"
+            return
         labels[port]=labels.get(port,0)+1
-        if labels[port]>int(policy["max_labels_per_port"]): stats["search_limit_reached"]=True; return
+        if labels[port]>int(policy["max_labels_per_port"]):
+            stats["search_limit_reached"]=True
+            if expanded_lookahead is not None: stats["limit_hit"] = "max_labels_per_port"
+            return
         for service in outgoing.get(port,[]):
             dest=service["destination_port_id"]
             if dest in visited: reject("NO_CYCLE",service); continue
             if shipment_class not in (service.get("cargo_classes") or []): reject("CARGO_CLASS",service); continue
             if service.get("capacity_teu") is None or teu>Decimal(str(service["capacity_teu"])): reject("INDIVIDUAL_CAPACITY",service); continue
-            for dep in _departures(time_ready,service,policy):
+            if expanded_lookahead is not None and dest not in reachable[int(policy["max_hops"]) - len(path) - 1]:
+                reject("NO_COMPATIBLE_DESTINATION_WALK_IN_REMAINING_HOPS", service)
+                continue
+            for departure_index, dep in enumerate(_departures(time_ready, service, departure_policy)):
+                if expanded_lookahead is not None:
+                    if dep > horizon:
+                        reject("POLICY_HORIZON", service, dep)
+                        break
+                    if departure_index == expanded_lookahead:
+                        stats["recurrence_lookahead_truncated"] = True
+                        break
                 if dep<time_ready: reject("TRANSFER_READINESS",service,dep); continue
                 if dep>horizon: reject("POLICY_HORIZON",service,dep); continue
                 if _event_blocks(dep,port,service["service_id"],previous_arrival,events): reject("ACTIVE_DEPARTURE_OR_TRANSSHIPMENT_DISRUPTION",service,dep); continue
@@ -241,19 +289,26 @@ def enumerate_timed_routes(shipment, plan, recovery_index, ready, prior_actual_a
                      "departure_time":utc(dep),"arrival_time":utc(arr),
                      "modeled_cost_usd":str((Decimal(str(service["cost_per_teu_usd"]))*teu).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP))}
                 next_path=path+[leg]
-                if dest==shipment["destination_port_id"] and arr>deadline:
+                if dest==shipment["destination_port_id"] and enforce_deadline and arr>deadline:
                     reject("HARD_DEADLINE",service,dep)
-                elif dest==shipment["destination_port_id"] and arr<=deadline:
+                elif dest==shipment["destination_port_id"]:
                     stats["completed_candidates"]+=1
-                    if stats["completed_candidates"]>int(policy["max_candidates"]): stats["search_limit_reached"]=True; return
+                    if stats["completed_candidates"]>int(policy["max_candidates"]):
+                        stats["search_limit_reached"]=True
+                        if expanded_lookahead is not None: stats["limit_hit"] = "max_candidates"
+                        return
                     prefix_cost=sum((Decimal(str(x["modeled_cost_usd"])) for x in plan["ordered_legs"][:recovery_index]),Decimal(0))
                     suffix_cost=sum((Decimal(x["modeled_cost_usd"]) for x in next_path),Decimal(0))
                     original=sum((Decimal(str(x["modeled_cost_usd"])) for x in plan["ordered_legs"]),Decimal(0))
                     prefix=[dict(x,leg_id=f'{plan["route_plan_id"]}:L{i+1}') for i,x in enumerate(plan["ordered_legs"][:recovery_index])]
-                    results.append({"ports":[start_port]+[x["destination_port_id"] for x in next_path],"completed_prefix":prefix,"suffix":next_path,
+                    candidate = {"ports":[start_port]+[x["destination_port_id"] for x in next_path],"completed_prefix":prefix,"suffix":next_path,
                                     "eta":utc(arr),"additional_cost_usd":str((prefix_cost+suffix_cost-original).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)),
                                     "total_cost_usd":str((prefix_cost+suffix_cost).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)),
-                                    "validation":"PASS","validated_constraints":["directed continuity","recurrence departure","transfer readiness","disruption windows","cargo class","individual capacity","no cycle","hop bound","horizon","hard deadline"]})
+                                    "validation":"PASS","validated_constraints":constraints}
+                    if on_candidate is None:
+                        results.append(candidate)
+                    else:
+                        on_candidate(candidate)
                 elif dest!=shipment["destination_port_id"]:
                     visit(dest,arr+timedelta(hours=float(service.get("min_transfer_hours",0))),arr,next_path,visited|{dest})
                 if stats["search_limit_reached"]: return
@@ -262,7 +317,18 @@ def enumerate_timed_routes(shipment, plan, recovery_index, ready, prior_actual_a
     unique={tuple((x["service_id"],x["departure_time"]) for x in row["suffix"]):row for row in results}
     results=list(unique.values())
     stats["search_completeness"]="SEARCH_LIMIT_REACHED" if stats["search_limit_reached"] else "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+    if stats.get("recurrence_lookahead_truncated") and not stats["search_limit_reached"]:
+        stats["search_completeness"] = "RECURRENCE_LOOKAHEAD_LIMIT_REACHED"
     return results,stats
+
+
+def blocked_departure_state(shipment, plan, causes):
+    """Return the replacement leg index, readiness and prior arrival."""
+    first=min((c for c in causes if c["operation"]=="DEPARTURE" and c["type"] in ("SERVICE_SUSPENSION","PORT_CLOSURE")),key=lambda c:c["leg_index"])
+    recovery_index=first["leg_index"]
+    arrival=instant(shipment.get("release_time",shipment.get("release_day"))) if recovery_index==0 else instant(plan["ordered_legs"][recovery_index-1]["planned_arrival"])
+    ready=max(arrival+timedelta(hours=float(plan["ordered_legs"][recovery_index].get("min_transfer_hours",0))),instant(first["planned_departure"]))
+    return recovery_index, ready, arrival
 
 
 def evaluate_recovery(world, events, impacts, policy):
@@ -287,10 +353,7 @@ def evaluate_recovery(world, events, impacts, policy):
             ready=arrival+timedelta(hours=float(unresolved["minimum_transfer_hours"]))
             recovery_index=index
         else:
-            first=min((c for c in causes if c["operation"]=="DEPARTURE" and c["type"] in ("SERVICE_SUSPENSION","PORT_CLOSURE")),key=lambda c:c["leg_index"])
-            recovery_index=first["leg_index"]
-            arrival=instant(shipment.get("release_time",shipment.get("release_day"))) if recovery_index==0 else instant(plan["ordered_legs"][recovery_index-1]["planned_arrival"])
-            ready=max(arrival+timedelta(hours=float(plan["ordered_legs"][recovery_index].get("min_transfer_hours",0))),instant(first["planned_departure"]))
+            recovery_index, ready, arrival = blocked_departure_state(shipment, plan, causes)
         routes,stats=enumerate_timed_routes(shipment,plan,recovery_index,ready,arrival if recovery_index else None,world["services"],events,policy)
         ranked={obj:rank_itineraries(routes,obj) for obj in ("MIN_COST","EARLIEST_ETA","MIN_LEGS")}
         for rows in ranked.values():

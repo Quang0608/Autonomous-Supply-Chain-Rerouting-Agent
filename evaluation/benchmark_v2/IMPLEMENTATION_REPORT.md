@@ -69,3 +69,7 @@ The preserved historical DFS route for `SHIP-000005` was feasible, and the old P
 - All 14 executable scenario records remain `PENDING_REVIEW`, except SC-005 which is explicitly `INCONCLUSIVE`. SC-014 is a `PENDING_REVIEW` clarification case.
 - No references were approved. No frozen release was created. No CrewAI work, commit, or push was performed.
 - Existing A2/B/C changes and historical evidence remain present. Frozen canonical JSON, policy and Neo4j records were not modified.
+
+## Phase 5.2h-A follow-up
+
+The [SC-005 diagnosis](diagnostics/sc005/analysis_report.md) resolves the interpretation of the eleven unsuccessful frozen-scope searches. The only outgoing service has its first three departures suspended for each of these shipments. Complete expanded recurrence searches find otherwise-valid routes for all eleven, with every ETA past its shipment deadline. The original event, baseline reference and comparison are preserved, and the existing review disposition awaits human action.

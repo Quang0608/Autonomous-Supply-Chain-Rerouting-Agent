@@ -9,7 +9,7 @@
 
 ## Intended condition and construction
 
-Determine deadline feasibility separately from finite-scope search limitations.
+Distinguish first-three-departure unavailability from deadline infeasibility under expanded recurrence, and retain a delayed recovery within the hard deadline.
 
 Candidate from the Phase 5.2a inventory; test a long suspension against the declared finite search and shipment deadline.
 
@@ -44,3 +44,12 @@ All objective rankings, complete timed legs, checks and search diagnostics are i
 - Decision: INCONCLUSIVE
 - Reviewer: 
 - Justification: 
+
+## Phase 5.2h-A diagnostics
+
+- The frozen reference still finds one feasible recovery and eleven cases of no eligible route in the declared scope. Relaxing only the deadline leaves those eleven outcomes unchanged. Their only outgoing service has all first three departures inside the suspension.
+- With expanded recurrence, all eleven have otherwise-valid timed routes after the deadline, and none have an on-time route. Both expanded variants complete within the four-hop and 180-day model. The earliest late arrivals miss their deadlines by 146.97 to 2014.97 hours.
+- SHIP-000589 departs INDMQ on November 26 at 00:00 UTC, connects at SGSIN, and reaches JPYOK on December 10 at 19:23:05.280 UTC. This is 336.00 hours after its original ETA, with 4.62 hours of slack and $0.00 additional modeled cost.
+- Preserve the event and baseline labels. Use the expanded results to test whether the benchmark interpretation distinguishes recurrence scope from shipment deadlines. Human review remains pending.
+
+[Timing and search evidence](../../diagnostics/sc005/analysis_report.md) ? [Optional separate replacement proposal](../../diagnostics/sc005/replacement_proposal.md)

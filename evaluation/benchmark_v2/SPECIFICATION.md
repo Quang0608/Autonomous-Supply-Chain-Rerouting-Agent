@@ -26,3 +26,13 @@ From the repository root, using the isolated Neo4j container and local `.env.ben
 ```
 
 Generation validates frozen input hashes and is deterministic. No command in this package freezes a release or commits/pushes changes.
+
+## SC-005 diagnostic reproduction
+
+Run the independent diagnostic from the repository root. The runner reads frozen canonical JSON, checks the original impact and recovery references, and writes only the SC-005 diagnostic package. Use `--resume` to continue a matching interrupted run or `--output` to compare a fresh result in a separate directory.
+
+```powershell
+.venv\Scripts\python.exe -m evaluation.benchmark_v2.diagnostics.sc005_diagnostic
+```
+
+The frozen first-three scope and the separate expanded recurrence scope are documented in the [SC-005 analysis](diagnostics/sc005/analysis_report.md). Candidate generation preserves an existing SC-005 package. Report regeneration carries the diagnostics section forward and uses the reviewer decision stored in metadata.

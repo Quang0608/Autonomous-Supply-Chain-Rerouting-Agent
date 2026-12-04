@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parent
 SC=ROOT/"scenarios"
+SC005_DIAGNOSTICS = "\n## Phase 5.2h-A diagnostics\n"
 
 def read(path): return json.loads(path.read_text(encoding="utf-8"))
 
@@ -92,7 +93,11 @@ All objective rankings, complete timed legs, checks and search diagnostics are i
 - Reviewer: {m['reviewer_decision'].get('reviewer') or ''}
 - Justification: {m['reviewer_decision'].get('justification') or ''}
 """
-  (folder/"review.md").write_text(summary,encoding="utf-8")
+  review = folder / "review.md"
+  if sid == "SC-005" and review.exists():
+   _, marker, diagnostics = review.read_text(encoding="utf-8").partition(SC005_DIAGNOSTICS)
+   summary += marker + diagnostics
+  review.write_text(summary,encoding="utf-8")
   generated.append({"scenario_id":sid,"input_constructed":input_ok,"impact_verified":"YES" if imp.get("affected_shipment_ids") is not None else "UNRESOLVED","recovery_verified":recstate,"ranking_completeness":ranking,"human_approval":approval,"production_precision":metrics.get("precision"),"production_recall":metrics.get("recall"),"production_f1":metrics.get("f1")})
  lines=["# Benchmark v2 review index","","Candidate generation only. No reference is automatically approved and no frozen release is created.","","| Scenario | Input | Independent impact | Recovery classification | Ranking scope | Human review |","|---|---|---|---|---|---|"]
  for sid,inp,impact,rec,rank,approval in rows: lines.append(f"| [{sid}](scenarios/{sid}/review.md) | {'Yes' if inp else 'No'} | {impact} | {rec} | {rank} | {approval} |")
