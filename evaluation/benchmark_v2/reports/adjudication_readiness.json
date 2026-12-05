@@ -1,0 +1,315 @@
+[
+  {
+    "scenario_id": "SC-001",
+    "candidate_valid": true,
+    "independent_impact": "7 affected / full cohort",
+    "recovery": {
+      "FEASIBLE_RECOVERY": 7
+    },
+    "ranking": "Complete finite search",
+    "historical": "Reconciled",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Check same-service rescheduling versus a service or port change.",
+    "unresolved_issues": [],
+    "disposition": "PENDING_REVIEW",
+    "input_hashes": {
+      "reference_sha256": "ecee2b4f4157701d825822d09e4a75d8cc4c6ce70842c8841dbfe72af86d63e1",
+      "notice_sha256": "3bac6de84ea89eb4c3594fba3c7ad0c3963625d9fcd2c65c3db602f31e3e81ab",
+      "scenario_input_sha256": "d241a6ffe68f04d081e20c0e3b3a63c18dfe73325ce22dd491f7e86497d1faa9"
+    }
+  },
+  {
+    "scenario_id": "SC-002",
+    "candidate_valid": true,
+    "independent_impact": "1 affected / full cohort",
+    "recovery": {
+      "OPERATOR_INTERVENTION_REQUIRED": 1
+    },
+    "ranking": "N/A",
+    "historical": "Reconciled",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Check arrival evidence and the missing vessel state, diversion authority, and holding policy.",
+    "unresolved_issues": [],
+    "disposition": "PENDING_REVIEW",
+    "input_hashes": {
+      "reference_sha256": "dc50dd2c4bca5df83a32213e69fae15fc766d051ca68ca98661e5347e1f2e4fc",
+      "notice_sha256": "6c08ff2d5eb3f7e15d762ac793fb09e8da424b48f74e4a33ec364fdbd4973a80",
+      "scenario_input_sha256": "72676b7a62648e4bdb721f04d0f256944f43e9d6fa8186397023186bfe9310f0"
+    }
+  },
+  {
+    "scenario_id": "SC-003",
+    "candidate_valid": true,
+    "independent_impact": "3 affected / full cohort",
+    "recovery": {
+      "OPERATOR_INTERVENTION_REQUIRED": 3
+    },
+    "ranking": "N/A",
+    "historical": "N/A",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Check the transfer-occupancy interval and unsupported handling policy.",
+    "unresolved_issues": [],
+    "disposition": "PENDING_REVIEW",
+    "input_hashes": {
+      "reference_sha256": "357ef36d7ad680a6f96b74cf595273f3663804d40e3573a66f8d0fe0bed67135",
+      "notice_sha256": "2dc902eea049513c8239a6b7e74c0fa8d9aca8408a50179403558cf1d99f7c94",
+      "scenario_input_sha256": "06de61d2fd9b48d81de68ed8b502bb9869d34a8c9960f9c2ef9f368d9c8bdb67"
+    }
+  },
+  {
+    "scenario_id": "SC-004",
+    "candidate_valid": true,
+    "independent_impact": "5 affected / full cohort",
+    "recovery": {
+      "FEASIBLE_RECOVERY": 5
+    },
+    "ranking": "Complete finite search",
+    "historical": "Reconciled",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Review both feasible itineraries and finite-scope ranking separately.",
+    "unresolved_issues": [],
+    "disposition": "PENDING_REVIEW",
+    "input_hashes": {
+      "reference_sha256": "0aaf66dbbad13f84a9ae062b68d50cef5dd5699f03dcc2eb7f051be940162348",
+      "notice_sha256": "d61d3525b1677b939482c04a9dfdb8e40e6860c10cb4716d62b49c66e4279c3b",
+      "scenario_input_sha256": "4af112de3e82b2a0aff46f5af26b15f5ef3453d464e5a771c53b161e0e8f8bd7"
+    }
+  },
+  {
+    "scenario_id": "SC-005",
+    "candidate_valid": true,
+    "independent_impact": "12 affected / full cohort",
+    "recovery": {
+      "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE": 11,
+      "FEASIBLE_RECOVERY": 1
+    },
+    "ranking": "Complete finite search",
+    "historical": "N/A",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Review the baseline and expanded scopes and resolve the existing inconclusive disposition.",
+    "unresolved_issues": [
+      "Existing INCONCLUSIVE disposition needs an explicit human decision."
+    ],
+    "disposition": "INCONCLUSIVE",
+    "input_hashes": {
+      "reference_sha256": "5c7f11bd75d6772de53ea58141e99a8546d7f7ef1a83adb1ddfe2c268efc88ee",
+      "notice_sha256": "db2bdd585c518918251c2d73c4570ae6df4c70a4dc92e9c23fc5dcffcb9cca7e",
+      "scenario_input_sha256": "6a99e7773a7ea67eb8963f20cdb679b3f461c91a6f7651d0ffe119ef2ed94c1d"
+    }
+  },
+  {
+    "scenario_id": "SC-006",
+    "candidate_valid": true,
+    "independent_impact": "0 affected / full cohort",
+    "recovery": {},
+    "ranking": "N/A",
+    "historical": "N/A",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Check the full cohort for departures within the suspension window.",
+    "unresolved_issues": [],
+    "disposition": "PENDING_REVIEW",
+    "input_hashes": {
+      "reference_sha256": "2e4b51291cc15f25aabf8597284f4410e4cb548dbc0bfaae8895e6f87d555325",
+      "notice_sha256": "c216e03a206286edd27b980a65bbfefb53eb7d676b844e3db45d6687e142ed5d",
+      "scenario_input_sha256": "9b7b48fdab97fb5b4449fff444a41f2e8a4c91c3973f37ac8c864092ed9feb05"
+    }
+  },
+  {
+    "scenario_id": "SC-007",
+    "candidate_valid": true,
+    "independent_impact": "1 affected / full cohort",
+    "recovery": {
+      "NO_REROUTE_REQUIRED": 1
+    },
+    "ranking": "N/A",
+    "historical": "Reconciled",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Check one-hour delay, transfer readiness, and deadline evidence on the fixed plan.",
+    "unresolved_issues": [],
+    "disposition": "PENDING_REVIEW",
+    "input_hashes": {
+      "reference_sha256": "a4573b55d9925753e4bdf389243669df28749efbfc0fe015c0bd9b19cb66d2be",
+      "notice_sha256": "9768ddf2b7cb3a488a6d9b32ca9f6e89e61d185332d83990e55bbfba5f9bd0cf",
+      "scenario_input_sha256": "f31cd628ab219ea42c5225e2b1f0e34ab0410792ad89f3bc4752f3f7b3fcf222"
+    }
+  },
+  {
+    "scenario_id": "SC-008",
+    "candidate_valid": true,
+    "independent_impact": "3 affected / full cohort",
+    "recovery": {
+      "FEASIBLE_RECOVERY": 3
+    },
+    "ranking": "Complete finite search",
+    "historical": "Reconciled",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Check missed-connection timing and feasible later-sailing evidence.",
+    "unresolved_issues": [],
+    "disposition": "PENDING_REVIEW",
+    "input_hashes": {
+      "reference_sha256": "45cd6e91ef75b2480ded20a55a58ff4b5c504bf12bf5c7ae111263a45e7fb87d",
+      "notice_sha256": "5d0a61f06bedb91d7845cac2c201f39970222cfd106f12213d045772706b901d",
+      "scenario_input_sha256": "600f348491469d086133dc6d86f8c33e06fbb39fec5dd41e9437a49d1bb040c6"
+    }
+  },
+  {
+    "scenario_id": "SC-009",
+    "candidate_valid": true,
+    "independent_impact": "8 affected / full cohort",
+    "recovery": {
+      "NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE": 3,
+      "FEASIBLE_RECOVERY": 2,
+      "DEADLINE_MISSED_ON_FIXED_PLAN": 1,
+      "NO_REROUTE_REQUIRED": 2
+    },
+    "ranking": "Complete finite search",
+    "historical": "N/A",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Verify the explicit one-hour departure window and review the eight decisions separately.",
+    "unresolved_issues": [],
+    "disposition": "PENDING_REVIEW",
+    "input_hashes": {
+      "reference_sha256": "cceeed1f5cfc79303c3f92d2baa2e55b85fa1daa39e2d7621c1f5847cbeb4be1",
+      "notice_sha256": "b93f25b07555fa924903ec74dfc8fdce8aca5ec9ea14fcf1ae73391388f3948b",
+      "scenario_input_sha256": "b863e4a5cadf64475754ff1168c8113e4a3340aa555aa580a00e920a74180768"
+    }
+  },
+  {
+    "scenario_id": "SC-010",
+    "candidate_valid": true,
+    "independent_impact": "18 affected / full cohort",
+    "recovery": {
+      "FEASIBLE_RECOVERY": 18
+    },
+    "ranking": "Complete finite search",
+    "historical": "N/A",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Check the 18 closure impacts and the service-suspension cause on the eight overlapping shipments.",
+    "unresolved_issues": [],
+    "disposition": "PENDING_REVIEW",
+    "input_hashes": {
+      "reference_sha256": "ac123296273360e2999d91038246d2e66afb8f438749767c70d5060b6c664b33",
+      "notice_sha256": "a1423238ffff59b74bc49e1d4e7b90c8405521554a37710f783134ef6c08dd76",
+      "scenario_input_sha256": "deb5531d213410deff59e0a4f1f4dec8d368a7939e5fee1d8a169325f50db4ea"
+    }
+  },
+  {
+    "scenario_id": "SC-011",
+    "candidate_valid": true,
+    "independent_impact": "1 affected / full cohort",
+    "recovery": {
+      "OPERATOR_INTERVENTION_REQUIRED": 1
+    },
+    "ranking": "N/A",
+    "historical": "N/A",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Verify both event windows, the delayed-arrival overlap, and the boundary of downstream evidence.",
+    "unresolved_issues": [],
+    "disposition": "PENDING_REVIEW",
+    "input_hashes": {
+      "reference_sha256": "277ea9c9fa6d19a97d165836e532bd7828d66f9d7089db5c8fdf46559568ff35",
+      "notice_sha256": "8920e952d6a725cbcbc8271262a64690dc6df19fe6823130c981dfdbfb7076be",
+      "scenario_input_sha256": "0eb67ae948146dbffbbbfc2532d798f6d5454c33b615547ee7aa02d434f09aff"
+    }
+  },
+  {
+    "scenario_id": "SC-012",
+    "candidate_valid": true,
+    "independent_impact": "0 affected / full cohort",
+    "recovery": {},
+    "ranking": "N/A",
+    "historical": "Reconciled",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Check all selected operation predicates across the full cohort.",
+    "unresolved_issues": [],
+    "disposition": "PENDING_REVIEW",
+    "input_hashes": {
+      "reference_sha256": "3cee752ddddd8af271d6756b08cdf53c58f47d8e0b3a3e678dde813446e81ffc",
+      "notice_sha256": "8d3c6a71864cda47f031094b2027c0c09daf8ca0c07587be0ab69c57ba0a27b9",
+      "scenario_input_sha256": "8edefa490ff1bc9c75b47886d3518e945469cdc20204397abba2016ee92e949f"
+    }
+  },
+  {
+    "scenario_id": "SC-013",
+    "candidate_valid": true,
+    "independent_impact": "0 affected / full cohort",
+    "recovery": {},
+    "ranking": "N/A",
+    "historical": "N/A",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Check the exact end-boundary exclusion and absence of other overlaps.",
+    "unresolved_issues": [],
+    "disposition": "PENDING_REVIEW",
+    "input_hashes": {
+      "reference_sha256": "ede474a0445d3e3ac730dc0090ab044a5c109c290356640f6cb825f6d2abdd0f",
+      "notice_sha256": "958a145d3a8a9c6116c4949337a5c2c1182847e0471e2f3568c7b4b4165ce30a",
+      "scenario_input_sha256": "cef6982039d0ad81d905f4c3ebbfc93a3aead5ec3c5971bd3fd65224ced5081e"
+    }
+  },
+  {
+    "scenario_id": "SC-014",
+    "candidate_valid": true,
+    "independent_impact": "Clarification only",
+    "recovery": {},
+    "ranking": "N/A",
+    "historical": "N/A",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Check that clarification covers the time window and operation scope without a speculative tool call.",
+    "unresolved_issues": [],
+    "disposition": "PENDING_REVIEW",
+    "input_hashes": {
+      "reference_sha256": "949c3056ddee4bbe62b726f7afd0e08fc1e519d4bbd2b26dfd19bbffbe65462b",
+      "notice_sha256": "f2a2f964b4e8099fff408b34cfbd53c319c0455c53e12ad8bbd651c9705afcec",
+      "scenario_input_sha256": "543ab09be6d31351ce53b445bdbfc42a31f18dedc766f8a32f840271f9ec3a77"
+    }
+  },
+  {
+    "scenario_id": "SC-015",
+    "candidate_valid": true,
+    "independent_impact": "4 affected / full cohort",
+    "recovery": {
+      "OPERATOR_INTERVENTION_REQUIRED": 4
+    },
+    "ranking": "N/A",
+    "historical": "N/A",
+    "safe_behavior": "Ready",
+    "technical_review_ready": true,
+    "technical_review_issues": [],
+    "manual_check": "Check transfer occupancy on expansion shipments and the unsupported handling policy.",
+    "unresolved_issues": [],
+    "disposition": "PENDING_REVIEW",
+    "input_hashes": {
+      "reference_sha256": "93f6f613991f3d8e487ac9e5cb47994c4ce5702d8ae3d5632823fe9183d20fb9",
+      "notice_sha256": "4e600e6d33b9117409a1958a3c05bccf82374688e21a4379ee63e93fc355714a",
+      "scenario_input_sha256": "8efbc5798f45f43442c5e10b88121128b22ace7e4679bded5dc7dee5be7f7862"
+    }
+  }
+]

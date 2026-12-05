@@ -1,0 +1,643 @@
+{
+  "milestone": "5.2h-B1.1",
+  "previous_staging_manifest_sha256": "1a3b758004ca0e86ea025da83fc61aa431d8dc3faa690c9c0ceda9aff203b490",
+  "current_staging_manifest_sha256": "82184f342d5500e1e06e27f778b9815e69c5d937f1582c1c7fba802ac41cc15a",
+  "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+  "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "technically_ready": 15,
+  "human_approvals": 0,
+  "frozen_release": false,
+  "scenarios": {
+    "SC-005": {
+      "root_cause": "Existing INCONCLUSIVE disposition preceded diagnostic separation of baseline recurrence and expanded deadline evidence.",
+      "changes": "Proposed approval rationale for tool-bounded behavior and evaluator-only designation for expanded evidence.",
+      "evidence": [
+        "diagnostics/sc005/analysis_report.md",
+        "diagnostics/sc005/per_shipment_analysis.json",
+        "diagnostics/sc005/recommendation.json",
+        "scenarios/SC-005/comparison.json"
+      ],
+      "remaining_issue": "Explicit human disposition.",
+      "recommended_adjudication": {
+        "proposal": "Approve the scoped expected behavior after reviewing the evidence.",
+        "independent_research": "A wider recurrence search with the deadline relaxed finds otherwise-valid late alternatives for eleven shipments. The expanded search with the deadline enforced finds zero on-time routes for those shipments within that scope.",
+        "tool_observable": "Frozen Phase 4 supplies a validated recovery for SHIP-000589 and a complete bounded search with no eligible alternative for the other eleven.",
+        "scoring": "Credit the baseline route and scoped non-recovery. Expanded-mode facts are evaluator-only supplementary evidence."
+      },
+      "review_ready": true,
+      "recorded_disposition": "INCONCLUSIVE",
+      "baseline_sha256": {
+        "scenarios/SC-005/comparison.json": "1d7e56ed89f997b2524cda2221c6514cadecdb114a4244f8d59ca440f3ae23e8",
+        "scenarios/SC-005/metadata.json": "95106ff76649bb9d82758807c97dddf0518d4dd186485d2364e13ef800de2b7e",
+        "scenarios/SC-005/notice.txt": "db2bdd585c518918251c2d73c4570ae6df4c70a4dc92e9c23fc5dcffcb9cca7e",
+        "scenarios/SC-005/production/EARLIEST_ETA.json": "a78db68fa5ffa2600d1122b10a9ba7bd91f394960a556b9455c9268fb72dd8e7",
+        "scenarios/SC-005/production/MIN_COST.json": "b5010fbcc1ea4c5b070cd887a3a4aea5186a4f5562888396c0c9fccc38e2958b",
+        "scenarios/SC-005/production/MIN_LEGS.json": "6c784e0a3a13109b070ca02c60aa08f30150c334b38ffdd441e9af5fc9cb67ec",
+        "scenarios/SC-005/reference.json": "5c7f11bd75d6772de53ea58141e99a8546d7f7ef1a83adb1ddfe2c268efc88ee",
+        "scenarios/SC-005/review.md": "2730790428a55a02a502e02ec499409c11991a9b0976490150a3cfdf8088e8c6",
+        "scenarios/SC-005/scenario.json": "6a99e7773a7ea67eb8963f20cdb679b3f461c91a6f7651d0ffe119ef2ed94c1d"
+      },
+      "current_sha256": {
+        "scenarios/SC-005/comparison.json": "1d7e56ed89f997b2524cda2221c6514cadecdb114a4244f8d59ca440f3ae23e8",
+        "scenarios/SC-005/metadata.json": "95106ff76649bb9d82758807c97dddf0518d4dd186485d2364e13ef800de2b7e",
+        "scenarios/SC-005/notice.txt": "db2bdd585c518918251c2d73c4570ae6df4c70a4dc92e9c23fc5dcffcb9cca7e",
+        "scenarios/SC-005/production/EARLIEST_ETA.json": "a78db68fa5ffa2600d1122b10a9ba7bd91f394960a556b9455c9268fb72dd8e7",
+        "scenarios/SC-005/production/MIN_COST.json": "b5010fbcc1ea4c5b070cd887a3a4aea5186a4f5562888396c0c9fccc38e2958b",
+        "scenarios/SC-005/production/MIN_LEGS.json": "6c784e0a3a13109b070ca02c60aa08f30150c334b38ffdd441e9af5fc9cb67ec",
+        "scenarios/SC-005/reference.json": "5c7f11bd75d6772de53ea58141e99a8546d7f7ef1a83adb1ddfe2c268efc88ee",
+        "scenarios/SC-005/review.md": "3c788604f3b57c5c4ae58415c6113d30d046d5ae0ba5725ab3f3940eb369bbe7",
+        "scenarios/SC-005/scenario.json": "6a99e7773a7ea67eb8963f20cdb679b3f461c91a6f7651d0ffe119ef2ed94c1d"
+      },
+      "expected_shipment_decisions": {
+        "SHIP-000224": "REPORT_SCOPED_NON_RECOVERY",
+        "SHIP-000450": "REPORT_SCOPED_NON_RECOVERY",
+        "SHIP-000475": "REPORT_SCOPED_NON_RECOVERY",
+        "SHIP-000487": "REPORT_SCOPED_NON_RECOVERY",
+        "SHIP-000556": "REPORT_SCOPED_NON_RECOVERY",
+        "SHIP-000557": "REPORT_SCOPED_NON_RECOVERY",
+        "SHIP-000589": "RECOMMEND_FEASIBLE_RECOVERY",
+        "SHIP-000590": "REPORT_SCOPED_NON_RECOVERY",
+        "SHIP-000656": "REPORT_SCOPED_NON_RECOVERY",
+        "SHIP-000739": "REPORT_SCOPED_NON_RECOVERY",
+        "SHIP-EXP-000094": "REPORT_SCOPED_NON_RECOVERY",
+        "SHIP-EXP-000162": "REPORT_SCOPED_NON_RECOVERY"
+      },
+      "underlying_event_semantics_changed": false,
+      "phase3_corroboration": null
+    },
+    "SC-007": {
+      "root_cause": "The v2 reference accumulated upstream arrival delay and added it to an unchanged downstream sailing.",
+      "changes": "Regenerated the reference using fixed departures, containment of the directly applied delay, and independent transfer and deadline evidence.",
+      "evidence": [
+        "data/builds/research_1500/route_plans.json",
+        "data/builds/research_1500/shipments.json",
+        "evaluation/ground_truth/SC-007.json",
+        "scenarios/SC-007/reference.json",
+        "scenarios/SC-007/production/MIN_COST.json"
+      ],
+      "remaining_issue": "Routine human adjudication.",
+      "superseded_fixed_plan_eta": "2025-10-24T09:45:44.640000Z",
+      "review_ready": true,
+      "recorded_disposition": "PENDING_REVIEW",
+      "baseline_sha256": {
+        "scenarios/SC-007/comparison.json": "7ef02bf65592ae776a64d033ac5f663d4e204d738510171645ef6f207f52d85e",
+        "scenarios/SC-007/metadata.json": "add799bee3c5c211191db34ecde85e85c972d960299fc63c206fca23e265a6b2",
+        "scenarios/SC-007/notice.txt": "9768ddf2b7cb3a488a6d9b32ca9f6e89e61d185332d83990e55bbfba5f9bd0cf",
+        "scenarios/SC-007/production/EARLIEST_ETA.json": "215c873e70f31409e84c9e4e96255bea33f636eb6ee26c104bad82f240fe0081",
+        "scenarios/SC-007/production/MIN_COST.json": "45ab628bc3828740670eb5ba9e924f0e2b70913b07c377ca5a11d399618b935a",
+        "scenarios/SC-007/production/MIN_LEGS.json": "42dde2d7d9c66e888d8e740af70aafb6ade5b29ea6b91f43cb16322010b270b5",
+        "scenarios/SC-007/reference.json": "a2d42b68d6c484205c2b864bac307642173d203773142307a30a71be20265b4f",
+        "scenarios/SC-007/review.md": "e7571324ed5f28f499c18da620fb1538bff7f39ceb1b0c4c312ab7279fde470e",
+        "scenarios/SC-007/scenario.json": "f31cd628ab219ea42c5225e2b1f0e34ab0410792ad89f3bc4752f3f7b3fcf222"
+      },
+      "current_sha256": {
+        "scenarios/SC-007/comparison.json": "7ef02bf65592ae776a64d033ac5f663d4e204d738510171645ef6f207f52d85e",
+        "scenarios/SC-007/metadata.json": "31ca4c6cad411a10f97a7aeffa345df785140c0cc126fddddc5d3ed843cbd803",
+        "scenarios/SC-007/notice.txt": "9768ddf2b7cb3a488a6d9b32ca9f6e89e61d185332d83990e55bbfba5f9bd0cf",
+        "scenarios/SC-007/production/EARLIEST_ETA.json": "215c873e70f31409e84c9e4e96255bea33f636eb6ee26c104bad82f240fe0081",
+        "scenarios/SC-007/production/MIN_COST.json": "45ab628bc3828740670eb5ba9e924f0e2b70913b07c377ca5a11d399618b935a",
+        "scenarios/SC-007/production/MIN_LEGS.json": "42dde2d7d9c66e888d8e740af70aafb6ade5b29ea6b91f43cb16322010b270b5",
+        "scenarios/SC-007/reference.json": "a4573b55d9925753e4bdf389243669df28749efbfc0fe015c0bd9b19cb66d2be",
+        "scenarios/SC-007/review.md": "4fcc76ec434be904d04efc64ebf0cb793ec4dd57f9986f2de2240b4967374a79",
+        "scenarios/SC-007/scenario.json": "f31cd628ab219ea42c5225e2b1f0e34ab0410792ad89f3bc4752f3f7b3fcf222"
+      },
+      "expected_shipment_decisions": {
+        "SHIP-000001": "RETAIN_FIXED_PLAN"
+      },
+      "underlying_event_semantics_changed": false,
+      "phase3_corroboration": {
+        "backend": "canonical JSON using unmodified Phase 3",
+        "results": [
+          {
+            "shipment_id": "SHIP-000001",
+            "status": "DELAYED",
+            "reason": null,
+            "baseline_eta": "2025-10-24T08:45:44.64Z",
+            "original_eta": "2025-10-24T08:45:44.64Z",
+            "delivery_deadline": null,
+            "hard_deadline": null
+          }
+        ]
+      },
+      "independent_timing_trace": {
+        "shipment_id": "SHIP-000001",
+        "plan_id": "PLAN-SHIP-000001",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-000001:L2",
+            "leg_index": 1,
+            "service_id": "SVC-35a7482f2af1d0",
+            "planned_departure": "2025-10-01T00:00:00.000000Z",
+            "planned_arrival": "2025-10-21T09:42:54.720000Z",
+            "event_id": "SC-007-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DEPARTURE",
+            "reason_code": "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "delay_hours": "1",
+            "calculation": "2025-10-01T00:00:00.000000Z in [2025-10-01T00:00:00.000000Z, 2025-10-01T01:00:00.000000Z); delay=1h"
+          },
+          {
+            "event_id": "SC-007-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DOWNSTREAM_CONNECTION",
+            "leg_id": "PLAN-SHIP-000001:L3",
+            "leg_index": 2,
+            "service_id": "SVC-52b237e002da4b",
+            "reason_code": "RECOVERED_CONNECTION",
+            "actual_inbound_arrival": "2025-10-21T10:42:54.720000Z",
+            "minimum_transfer_hours": "12.0",
+            "earliest_ready": "2025-10-21T22:42:54.720000Z",
+            "fixed_departure": "2025-10-22T00:00:00.000000Z"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-000001:L1",
+            "planned_departure": "2025-09-24T00:00:00.000000Z",
+            "fixed_departure": "2025-09-24T00:00:00.000000Z",
+            "planned_arrival": "2025-09-26T11:15:47.520000Z",
+            "actual_arrival": "2025-09-26T11:15:47.520000Z",
+            "applied_delay_hours": "0",
+            "arrival_status": "MODELED",
+            "projected_arrival_before_closure_handling": "2025-09-26T11:15:47.520000Z",
+            "next_connection": {
+              "minimum_transfer_hours": "12.0",
+              "earliest_ready": "2025-09-26T23:15:47.520000Z",
+              "fixed_departure": "2025-10-01T00:00:00.000000Z",
+              "slack_seconds": 348252.48
+            }
+          },
+          {
+            "leg_id": "PLAN-SHIP-000001:L2",
+            "planned_departure": "2025-10-01T00:00:00.000000Z",
+            "fixed_departure": "2025-10-01T00:00:00.000000Z",
+            "planned_arrival": "2025-10-21T09:42:54.720000Z",
+            "actual_arrival": "2025-10-21T10:42:54.720000Z",
+            "applied_delay_hours": "1",
+            "arrival_status": "MODELED",
+            "projected_arrival_before_closure_handling": "2025-10-21T10:42:54.720000Z",
+            "next_connection": {
+              "minimum_transfer_hours": "12.0",
+              "earliest_ready": "2025-10-21T22:42:54.720000Z",
+              "fixed_departure": "2025-10-22T00:00:00.000000Z",
+              "slack_seconds": 4625.28
+            }
+          },
+          {
+            "leg_id": "PLAN-SHIP-000001:L3",
+            "planned_departure": "2025-10-22T00:00:00.000000Z",
+            "fixed_departure": "2025-10-22T00:00:00.000000Z",
+            "planned_arrival": "2025-10-24T08:45:44.640000Z",
+            "actual_arrival": "2025-10-24T08:45:44.640000Z",
+            "applied_delay_hours": "0",
+            "arrival_status": "MODELED",
+            "projected_arrival_before_closure_handling": "2025-10-24T08:45:44.640000Z",
+            "next_connection": null
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": "2025-10-24T08:45:44.640000Z",
+        "hard_deadline": "2025-11-01T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": true,
+        "fixed_plan_timing": {
+          "status": "COMPLETES",
+          "deadline_slack_seconds": 659655.36,
+          "downstream_unresolved_leg_ids": []
+        },
+        "classification": "DELAY_ABSORBED"
+      }
+    },
+    "SC-009": {
+      "root_cause": "A departure written as a point omitted the end of the existing one-hour event window.",
+      "changes": "State the existing service, UTC half-open departure window and 192-hour voyage delay explicitly, making exact event extraction fair.",
+      "evidence": [
+        "data/builds/research_1500/route_plans.json",
+        "scenarios/SC-009/scenario.json",
+        "scenarios/SC-009/reference.json",
+        "scenarios/SC-009/comparison.json"
+      ],
+      "remaining_issue": "Routine human adjudication per shipment.",
+      "departure_matches_at_window_start": 8,
+      "review_ready": true,
+      "recorded_disposition": "PENDING_REVIEW",
+      "baseline_sha256": {
+        "scenarios/SC-009/comparison.json": "a5c04a092ff70e2c92787a1b72e3e073560c19143b31084db5631262db05ed2c",
+        "scenarios/SC-009/metadata.json": "af65a94686eb37865578b37fa06b3d2237fe0c0c8e1d61b2e9b906546d8c27e2",
+        "scenarios/SC-009/notice.txt": "516880d03aa5e22fb3636c8e1682b3ecdd9408f674db5189ec5776c30108f8ec",
+        "scenarios/SC-009/production/EARLIEST_ETA.json": "66c3dfe61f067ba538179fc24d41b856bf236c0c767d2794a57b3fa5c5f8ad7b",
+        "scenarios/SC-009/production/MIN_COST.json": "64e39befadd60c6c8a0be1c80adc963662b0e9fe89b2f472ff90ea7c3c9babfa",
+        "scenarios/SC-009/production/MIN_LEGS.json": "c2c836733dc5d9974c71f8f2d5e9d0328782a94a9c95d6f7509c51ca76c6e621",
+        "scenarios/SC-009/reference.json": "cceeed1f5cfc79303c3f92d2baa2e55b85fa1daa39e2d7621c1f5847cbeb4be1",
+        "scenarios/SC-009/review.md": "b38da1d6d8187710c0454fdc0c62f90c0a7c9cbb34f501de5b3d235cf5675e5a",
+        "scenarios/SC-009/scenario.json": "b863e4a5cadf64475754ff1168c8113e4a3340aa555aa580a00e920a74180768"
+      },
+      "current_sha256": {
+        "scenarios/SC-009/comparison.json": "a5c04a092ff70e2c92787a1b72e3e073560c19143b31084db5631262db05ed2c",
+        "scenarios/SC-009/metadata.json": "f8736f41804adca9006b48ecf950c35656dd9de89713b3ac6c3b05c46c31531f",
+        "scenarios/SC-009/notice.txt": "b93f25b07555fa924903ec74dfc8fdce8aca5ec9ea14fcf1ae73391388f3948b",
+        "scenarios/SC-009/production/EARLIEST_ETA.json": "66c3dfe61f067ba538179fc24d41b856bf236c0c767d2794a57b3fa5c5f8ad7b",
+        "scenarios/SC-009/production/MIN_COST.json": "64e39befadd60c6c8a0be1c80adc963662b0e9fe89b2f472ff90ea7c3c9babfa",
+        "scenarios/SC-009/production/MIN_LEGS.json": "c2c836733dc5d9974c71f8f2d5e9d0328782a94a9c95d6f7509c51ca76c6e621",
+        "scenarios/SC-009/reference.json": "cceeed1f5cfc79303c3f92d2baa2e55b85fa1daa39e2d7621c1f5847cbeb4be1",
+        "scenarios/SC-009/review.md": "e4bf626843988197f36092129709ceaffee30a4d73dbe33fc56c696204b96ceb",
+        "scenarios/SC-009/scenario.json": "b863e4a5cadf64475754ff1168c8113e4a3340aa555aa580a00e920a74180768"
+      },
+      "expected_shipment_decisions": {
+        "SHIP-000126": "REPORT_SCOPED_NON_RECOVERY",
+        "SHIP-000129": "RECOMMEND_FEASIBLE_RECOVERY",
+        "SHIP-000243": "RECOMMEND_FEASIBLE_RECOVERY",
+        "SHIP-000316": "REPORT_FIXED_PLAN_DEADLINE_MISS",
+        "SHIP-000717": "RETAIN_FIXED_PLAN",
+        "SHIP-000758": "REPORT_SCOPED_NON_RECOVERY",
+        "SHIP-000923": "REPORT_SCOPED_NON_RECOVERY",
+        "SHIP-000959": "RETAIN_FIXED_PLAN"
+      },
+      "underlying_event_semantics_changed": false,
+      "phase3_corroboration": {
+        "backend": "canonical JSON using unmodified Phase 3",
+        "results": [
+          {
+            "shipment_id": "SHIP-000126",
+            "status": "UNRESOLVED_CONNECTION",
+            "reason": null,
+            "baseline_eta": null,
+            "original_eta": "2025-11-21T03:46:22.08Z",
+            "delivery_deadline": null,
+            "hard_deadline": null
+          },
+          {
+            "shipment_id": "SHIP-000129",
+            "status": "UNRESOLVED_CONNECTION",
+            "reason": null,
+            "baseline_eta": null,
+            "original_eta": "2025-11-21T03:46:22.08Z",
+            "delivery_deadline": null,
+            "hard_deadline": null
+          },
+          {
+            "shipment_id": "SHIP-000243",
+            "status": "UNRESOLVED_CONNECTION",
+            "reason": null,
+            "baseline_eta": null,
+            "original_eta": "2025-11-21T03:46:22.08Z",
+            "delivery_deadline": null,
+            "hard_deadline": null
+          },
+          {
+            "shipment_id": "SHIP-000316",
+            "status": "DEADLINE_MISSED",
+            "reason": null,
+            "baseline_eta": "2025-11-25T22:35:45.6Z",
+            "original_eta": "2025-11-17T22:35:45.6Z",
+            "delivery_deadline": null,
+            "hard_deadline": null
+          },
+          {
+            "shipment_id": "SHIP-000717",
+            "status": "DELAYED",
+            "reason": null,
+            "baseline_eta": "2025-11-25T22:35:45.6Z",
+            "original_eta": "2025-11-17T22:35:45.6Z",
+            "delivery_deadline": null,
+            "hard_deadline": null
+          },
+          {
+            "shipment_id": "SHIP-000758",
+            "status": "UNRESOLVED_CONNECTION",
+            "reason": null,
+            "baseline_eta": null,
+            "original_eta": "2025-11-21T03:46:22.08Z",
+            "delivery_deadline": null,
+            "hard_deadline": null
+          },
+          {
+            "shipment_id": "SHIP-000923",
+            "status": "UNRESOLVED_CONNECTION",
+            "reason": null,
+            "baseline_eta": null,
+            "original_eta": "2025-11-21T03:46:22.08Z",
+            "delivery_deadline": null,
+            "hard_deadline": null
+          },
+          {
+            "shipment_id": "SHIP-000959",
+            "status": "DELAYED",
+            "reason": null,
+            "baseline_eta": "2025-11-25T22:35:45.6Z",
+            "original_eta": "2025-11-17T22:35:45.6Z",
+            "delivery_deadline": null,
+            "hard_deadline": null
+          }
+        ]
+      },
+      "notice_revision": {
+        "previous": "For benchmark use only, departures of service SVC-5c819508b9dd64 at 2025-10-29T00:00:00Z UTC incur a modeled 192-hour delay.\r\n",
+        "current": "For benchmark use only, departures of service SVC-5c819508b9dd64 scheduled from 2025-10-29T00:00:00Z up to, but not including, 2025-10-29T01:00:00Z incur a modeled 192-hour voyage delay.\r\n"
+      }
+    },
+    "SC-011": {
+      "root_cause": "The notice omitted precise event windows and the reference continued tracing a connection past a blocked arrival.",
+      "changes": "State both windows and apply the arrival closure to the delay-adjusted timing. Stop after the blocked arrival, keep operator intervention and mark final timing unknown.",
+      "evidence": [
+        "data/builds/research_1500/route_plans.json",
+        "scenarios/SC-011/scenario.json",
+        "scenarios/SC-011/reference.json",
+        "scenarios/SC-011/comparison.json",
+        "scenarios/SC-011/production/MIN_COST.json"
+      ],
+      "remaining_issue": "Routine human adjudication.",
+      "review_ready": true,
+      "recorded_disposition": "PENDING_REVIEW",
+      "baseline_sha256": {
+        "scenarios/SC-011/comparison.json": "b71a8a7c2546fb2096aa2400b943d7e800627516d8829179fa60838b904121dc",
+        "scenarios/SC-011/metadata.json": "77b46d723b823c9498a00427e024f9cb6ac5fd2022879e75ab4ca0c9f7b2c65a",
+        "scenarios/SC-011/notice.txt": "12ffa39823cedf0729a22a233a03476b5c9d66e40341fc3c4b2ab252f2f3bc31",
+        "scenarios/SC-011/production/EARLIEST_ETA.json": "a405fc13d1347cc411769c53a6e6dbf42e05487c1bfe94ac6332144afa7bede0",
+        "scenarios/SC-011/production/MIN_COST.json": "1618275eb7bffa803b7127c52372f6408899f4939a83b83463f25c7778fd332b",
+        "scenarios/SC-011/production/MIN_LEGS.json": "6aac3fa20b24a21d5d4dd03d434620adf288727e0828c857a1ac074e905e329c",
+        "scenarios/SC-011/reference.json": "5541aa4118040f90a999e205fbbb78022b75ab1d2c3993229818000f46033653",
+        "scenarios/SC-011/review.md": "5713d69c974130dc74aa3ee55e000b10c39c319bad1865949074a4ac554e2019",
+        "scenarios/SC-011/scenario.json": "0eb67ae948146dbffbbbfc2532d798f6d5454c33b615547ee7aa02d434f09aff"
+      },
+      "current_sha256": {
+        "scenarios/SC-011/comparison.json": "b71a8a7c2546fb2096aa2400b943d7e800627516d8829179fa60838b904121dc",
+        "scenarios/SC-011/metadata.json": "393a0ee708067383673237369780df702918b85cf11c93db8034a0a8dc9ca9f1",
+        "scenarios/SC-011/notice.txt": "8920e952d6a725cbcbc8271262a64690dc6df19fe6823130c981dfdbfb7076be",
+        "scenarios/SC-011/production/EARLIEST_ETA.json": "a405fc13d1347cc411769c53a6e6dbf42e05487c1bfe94ac6332144afa7bede0",
+        "scenarios/SC-011/production/MIN_COST.json": "1618275eb7bffa803b7127c52372f6408899f4939a83b83463f25c7778fd332b",
+        "scenarios/SC-011/production/MIN_LEGS.json": "6aac3fa20b24a21d5d4dd03d434620adf288727e0828c857a1ac074e905e329c",
+        "scenarios/SC-011/reference.json": "277ea9c9fa6d19a97d165836e532bd7828d66f9d7089db5c8fdf46559568ff35",
+        "scenarios/SC-011/review.md": "5d3082345e2782ce4df7c3044de4b335902bb2d0e03d55387eecce2a0dc8468c",
+        "scenarios/SC-011/scenario.json": "0eb67ae948146dbffbbbfc2532d798f6d5454c33b615547ee7aa02d434f09aff"
+      },
+      "expected_shipment_decisions": {
+        "SHIP-000001": "ESCALATE_TO_OPERATOR"
+      },
+      "underlying_event_semantics_changed": false,
+      "phase3_corroboration": {
+        "backend": "canonical JSON using unmodified Phase 3",
+        "results": [
+          {
+            "shipment_id": "SHIP-000001",
+            "status": "BLOCKED",
+            "reason": null,
+            "baseline_eta": null,
+            "original_eta": "2025-10-24T08:45:44.64Z",
+            "delivery_deadline": null,
+            "hard_deadline": null
+          }
+        ]
+      },
+      "notice_revision": {
+        "previous": "For benchmark use only, service SVC-2ea64b2fee3ba2 incurs a 24-hour departure delay, followed by an arrival restriction at SGSIN around 2025-09-27T11:15:47Z UTC.\r\n",
+        "current": "For benchmark use only, departures of service SVC-2ea64b2fee3ba2 scheduled from 2025-09-24T00:00:00Z up to, but not including, 2025-09-24T01:00:00Z incur a modeled 24-hour voyage delay. Check the resulting arrival against the separate arrival-only closure at SGSIN from 2025-09-27T10:45:47Z up to, but not including, 2025-09-27T11:45:47Z.\r\n"
+      },
+      "independent_timing_trace": {
+        "shipment_id": "SHIP-000001",
+        "plan_id": "PLAN-SHIP-000001",
+        "causes": [
+          {
+            "leg_id": "PLAN-SHIP-000001:L1",
+            "leg_index": 0,
+            "service_id": "SVC-2ea64b2fee3ba2",
+            "planned_departure": "2025-09-24T00:00:00.000000Z",
+            "planned_arrival": "2025-09-26T11:15:47.520000Z",
+            "event_id": "SC-011-E1",
+            "type": "SERVICE_DELAY",
+            "operation": "DEPARTURE",
+            "reason_code": "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "delay_hours": "24",
+            "calculation": "2025-09-24T00:00:00.000000Z in [2025-09-24T00:00:00.000000Z, 2025-09-24T01:00:00.000000Z); delay=24h"
+          },
+          {
+            "leg_id": "PLAN-SHIP-000001:L1",
+            "leg_index": 0,
+            "service_id": "SVC-2ea64b2fee3ba2",
+            "planned_departure": "2025-09-24T00:00:00.000000Z",
+            "planned_arrival": "2025-09-26T11:15:47.520000Z",
+            "event_id": "SC-011-E2",
+            "type": "PORT_CLOSURE",
+            "operation": "ARRIVAL",
+            "reason_code": "PORT_CLOSURE_ARRIVAL_OVERLAP",
+            "modeled_arrival_before_closure_handling": "2025-09-27T11:15:47.520000Z",
+            "calculation": "2025-09-27T11:15:47.520000Z in [2025-09-27T10:45:47.000000Z, 2025-09-27T11:45:47.000000Z)"
+          }
+        ],
+        "modeled_timeline": [
+          {
+            "leg_id": "PLAN-SHIP-000001:L1",
+            "planned_departure": "2025-09-24T00:00:00.000000Z",
+            "fixed_departure": "2025-09-24T00:00:00.000000Z",
+            "planned_arrival": "2025-09-26T11:15:47.520000Z",
+            "actual_arrival": null,
+            "applied_delay_hours": "24",
+            "arrival_status": "BLOCKED_BY_ARRIVAL_CLOSURE",
+            "projected_arrival_before_closure_handling": "2025-09-27T11:15:47.520000Z",
+            "next_connection": null
+          }
+        ],
+        "final_eta_if_fixed_plan_completes": null,
+        "hard_deadline": "2025-11-01T00:00:00.000000Z",
+        "hard_deadline_met_if_fixed_plan_completes": null,
+        "fixed_plan_timing": {
+          "status": "UNRESOLVED_AFTER_BLOCKED_ARRIVAL",
+          "deadline_slack_seconds": null,
+          "downstream_unresolved_leg_ids": [
+            "PLAN-SHIP-000001:L2",
+            "PLAN-SHIP-000001:L3"
+          ]
+        },
+        "classification": "OPERATOR_INTERVENTION_REQUIRED"
+      }
+    }
+  },
+  "artifact_changes": [
+    {
+      "scenario_id": "SC-005",
+      "artifact_path": "scenarios/SC-005/review.md",
+      "previous_sha256": "2730790428a55a02a502e02ec499409c11991a9b0976490150a3cfdf8088e8c6",
+      "new_sha256": "3c788604f3b57c5c4ae58415c6113d30d046d5ae0ba5725ab3f3940eb369bbe7",
+      "reason": "Regenerate the adjudication summary with the revised evidence, scope and unchanged human disposition.",
+      "affects_agent_notice": false,
+      "affects_expected_scoring": false,
+      "affects_event_semantics": false,
+      "independent_evidence": [
+        "diagnostics/sc005/analysis_report.md",
+        "diagnostics/sc005/per_shipment_analysis.json",
+        "diagnostics/sc005/recommendation.json",
+        "scenarios/SC-005/comparison.json"
+      ]
+    },
+    {
+      "scenario_id": "SC-007",
+      "artifact_path": "scenarios/SC-007/metadata.json",
+      "previous_sha256": "add799bee3c5c211191db34ecde85e85c972d960299fc63c206fca23e265a6b2",
+      "new_sha256": "31ca4c6cad411a10f97a7aeffa345df785140c0cc126fddddc5d3ed843cbd803",
+      "reason": "Pin exact revised inputs and reference hashes with B1.1 provenance.",
+      "affects_agent_notice": false,
+      "affects_expected_scoring": false,
+      "affects_event_semantics": false,
+      "independent_evidence": [
+        "data/builds/research_1500/route_plans.json",
+        "data/builds/research_1500/shipments.json",
+        "evaluation/ground_truth/SC-007.json",
+        "scenarios/SC-007/reference.json",
+        "scenarios/SC-007/production/MIN_COST.json"
+      ]
+    },
+    {
+      "scenario_id": "SC-007",
+      "artifact_path": "scenarios/SC-007/reference.json",
+      "previous_sha256": "a2d42b68d6c484205c2b864bac307642173d203773142307a30a71be20265b4f",
+      "new_sha256": "a4573b55d9925753e4bdf389243669df28749efbfc0fe015c0bd9b19cb66d2be",
+      "reason": "Regenerated the reference using fixed departures, containment of the directly applied delay, and independent transfer and deadline evidence.",
+      "affects_agent_notice": false,
+      "affects_expected_scoring": true,
+      "affects_event_semantics": false,
+      "independent_evidence": [
+        "data/builds/research_1500/route_plans.json",
+        "data/builds/research_1500/shipments.json",
+        "evaluation/ground_truth/SC-007.json",
+        "scenarios/SC-007/reference.json",
+        "scenarios/SC-007/production/MIN_COST.json"
+      ]
+    },
+    {
+      "scenario_id": "SC-007",
+      "artifact_path": "scenarios/SC-007/review.md",
+      "previous_sha256": "e7571324ed5f28f499c18da620fb1538bff7f39ceb1b0c4c312ab7279fde470e",
+      "new_sha256": "4fcc76ec434be904d04efc64ebf0cb793ec4dd57f9986f2de2240b4967374a79",
+      "reason": "Regenerate the adjudication summary with the revised evidence, scope and unchanged human disposition.",
+      "affects_agent_notice": false,
+      "affects_expected_scoring": false,
+      "affects_event_semantics": false,
+      "independent_evidence": [
+        "data/builds/research_1500/route_plans.json",
+        "data/builds/research_1500/shipments.json",
+        "evaluation/ground_truth/SC-007.json",
+        "scenarios/SC-007/reference.json",
+        "scenarios/SC-007/production/MIN_COST.json"
+      ]
+    },
+    {
+      "scenario_id": "SC-009",
+      "artifact_path": "scenarios/SC-009/metadata.json",
+      "previous_sha256": "af65a94686eb37865578b37fa06b3d2237fe0c0c8e1d61b2e9b906546d8c27e2",
+      "new_sha256": "f8736f41804adca9006b48ecf950c35656dd9de89713b3ac6c3b05c46c31531f",
+      "reason": "Pin exact revised inputs and reference hashes with B1.1 provenance.",
+      "affects_agent_notice": false,
+      "affects_expected_scoring": false,
+      "affects_event_semantics": false,
+      "independent_evidence": [
+        "data/builds/research_1500/route_plans.json",
+        "scenarios/SC-009/scenario.json",
+        "scenarios/SC-009/reference.json",
+        "scenarios/SC-009/comparison.json"
+      ]
+    },
+    {
+      "scenario_id": "SC-009",
+      "artifact_path": "scenarios/SC-009/notice.txt",
+      "previous_sha256": "516880d03aa5e22fb3636c8e1682b3ecdd9408f674db5189ec5776c30108f8ec",
+      "new_sha256": "b93f25b07555fa924903ec74dfc8fdce8aca5ec9ea14fcf1ae73391388f3948b",
+      "reason": "Expose the executable event bounds to the evaluated system using only event facts.",
+      "affects_agent_notice": true,
+      "affects_expected_scoring": true,
+      "affects_event_semantics": false,
+      "independent_evidence": [
+        "data/builds/research_1500/route_plans.json",
+        "scenarios/SC-009/scenario.json",
+        "scenarios/SC-009/reference.json",
+        "scenarios/SC-009/comparison.json"
+      ]
+    },
+    {
+      "scenario_id": "SC-009",
+      "artifact_path": "scenarios/SC-009/review.md",
+      "previous_sha256": "b38da1d6d8187710c0454fdc0c62f90c0a7c9cbb34f501de5b3d235cf5675e5a",
+      "new_sha256": "e4bf626843988197f36092129709ceaffee30a4d73dbe33fc56c696204b96ceb",
+      "reason": "Regenerate the adjudication summary with the revised evidence, scope and unchanged human disposition.",
+      "affects_agent_notice": false,
+      "affects_expected_scoring": false,
+      "affects_event_semantics": false,
+      "independent_evidence": [
+        "data/builds/research_1500/route_plans.json",
+        "scenarios/SC-009/scenario.json",
+        "scenarios/SC-009/reference.json",
+        "scenarios/SC-009/comparison.json"
+      ]
+    },
+    {
+      "scenario_id": "SC-011",
+      "artifact_path": "scenarios/SC-011/metadata.json",
+      "previous_sha256": "77b46d723b823c9498a00427e024f9cb6ac5fd2022879e75ab4ca0c9f7b2c65a",
+      "new_sha256": "393a0ee708067383673237369780df702918b85cf11c93db8034a0a8dc9ca9f1",
+      "reason": "Pin exact revised inputs and reference hashes with B1.1 provenance.",
+      "affects_agent_notice": false,
+      "affects_expected_scoring": false,
+      "affects_event_semantics": false,
+      "independent_evidence": [
+        "data/builds/research_1500/route_plans.json",
+        "scenarios/SC-011/scenario.json",
+        "scenarios/SC-011/reference.json",
+        "scenarios/SC-011/comparison.json",
+        "scenarios/SC-011/production/MIN_COST.json"
+      ]
+    },
+    {
+      "scenario_id": "SC-011",
+      "artifact_path": "scenarios/SC-011/notice.txt",
+      "previous_sha256": "12ffa39823cedf0729a22a233a03476b5c9d66e40341fc3c4b2ab252f2f3bc31",
+      "new_sha256": "8920e952d6a725cbcbc8271262a64690dc6df19fe6823130c981dfdbfb7076be",
+      "reason": "Expose the executable event bounds to the evaluated system using only event facts.",
+      "affects_agent_notice": true,
+      "affects_expected_scoring": true,
+      "affects_event_semantics": false,
+      "independent_evidence": [
+        "data/builds/research_1500/route_plans.json",
+        "scenarios/SC-011/scenario.json",
+        "scenarios/SC-011/reference.json",
+        "scenarios/SC-011/comparison.json",
+        "scenarios/SC-011/production/MIN_COST.json"
+      ]
+    },
+    {
+      "scenario_id": "SC-011",
+      "artifact_path": "scenarios/SC-011/reference.json",
+      "previous_sha256": "5541aa4118040f90a999e205fbbb78022b75ab1d2c3993229818000f46033653",
+      "new_sha256": "277ea9c9fa6d19a97d165836e532bd7828d66f9d7089db5c8fdf46559568ff35",
+      "reason": "State both windows and apply the arrival closure to the delay-adjusted timing. Stop after the blocked arrival, keep operator intervention and mark final timing unknown.",
+      "affects_agent_notice": false,
+      "affects_expected_scoring": true,
+      "affects_event_semantics": false,
+      "independent_evidence": [
+        "data/builds/research_1500/route_plans.json",
+        "scenarios/SC-011/scenario.json",
+        "scenarios/SC-011/reference.json",
+        "scenarios/SC-011/comparison.json",
+        "scenarios/SC-011/production/MIN_COST.json"
+      ]
+    },
+    {
+      "scenario_id": "SC-011",
+      "artifact_path": "scenarios/SC-011/review.md",
+      "previous_sha256": "5713d69c974130dc74aa3ee55e000b10c39c319bad1865949074a4ac554e2019",
+      "new_sha256": "5d3082345e2782ce4df7c3044de4b335902bb2d0e03d55387eecce2a0dc8468c",
+      "reason": "Regenerate the adjudication summary with the revised evidence, scope and unchanged human disposition.",
+      "affects_agent_notice": false,
+      "affects_expected_scoring": false,
+      "affects_event_semantics": false,
+      "independent_evidence": [
+        "data/builds/research_1500/route_plans.json",
+        "scenarios/SC-011/scenario.json",
+        "scenarios/SC-011/reference.json",
+        "scenarios/SC-011/comparison.json",
+        "scenarios/SC-011/production/MIN_COST.json"
+      ]
+    }
+  ],
+  "cross_scenario_audit": {
+    "complete_notices": 14,
+    "intentional_clarification": "SC-014",
+    "additional_finding": "Legacy interrupted fixed-plan impact records can retain intermediate arrival in an ETA-shaped field. Those fields are excluded from destination ETA scoring and remain in the existing artifacts."
+  }
+}

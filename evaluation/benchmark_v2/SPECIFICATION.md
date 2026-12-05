@@ -2,9 +2,11 @@
 
 Schema version: `2.0`. Reference methodology: `independent-reference-v1`.
 
+B1.1 uses the independent fixed-timetable impact derivation for SC-007 and SC-011, with the same search contract and structured event fixtures. The [discrepancy resolution](reports/b1_1_discrepancy_resolution.md) records the targeted reference and notice revisions.
+
 Each scenario directory contains `metadata.json`, agent-facing `notice.txt`, supported structured input `scenario.json` (empty only for clarification case SC-014), `reference.json`, production-only `comparison.json`, and `review.md`. Hidden labels and events are excluded from notice text.
 
-`metadata.json` pins the dataset manifest hash, frozen recovery-policy hash, construction evidence, historical-fixture pointer and reviewer disposition. Candidate disposition starts `PENDING_REVIEW`; construction or search failures may be `NEEDS_CORRECTION` or `INCONCLUSIVE`. A production match never changes it. Use `python evaluation/benchmark_v2/adjudicate.py SC-001 APPROVED --reviewer NAME --justification TEXT` only after human review.
+`metadata.json` pins provenance and the reviewer disposition. After explicit human authorization, `python -m evaluation.benchmark_v2.adjudicate SC-001 APPROVED --reviewer NAME --justification TEXT --authorize-approval --reference-sha256 SHA256` records an approval against the reviewed reference. The command also pins the exact notice, structured input, production evidence and verification policy. Regenerate the review summaries separately. Production agreement leaves the disposition unchanged.
 
 `reference.json` separates hidden event references, independent full-cohort impact calculations and independent recovery enumeration. It never imports Phase 3, Phase 4 or the production route validator. The reference adapter reads only frozen canonical JSON. The implementation records full cohort scans (1,500 plans / 2,936 planned legs) and retains direct, indirect and compound causes. The six historical labels and comparisons remain byte-for-byte unchanged and are linked by path and SHA-256.
 
@@ -12,7 +14,7 @@ The route evaluator uses directed simple paths, preserves the completed prefix, 
 
 The recurrence model does not enumerate real carrier schedules. It makes no claim about booking capacity, vessel position, customs, shared residual capacity, carrier-authorized diversion, or transfer handling policy. Arrival and transshipment closures remain operator-intervention cases. SC-014 has no fabricated structured event.
 
-Production comparison is a separate read-only runner against the isolated Neo4j benchmark. It reports full-set precision/recall/F1, reason evidence, recovery status, ranked route signatures, and per-search completeness. Parser and CrewAI metrics remain `NOT_EVALUATED`.
+Production comparison is a separate read-only Neo4j runner that writes checkpoint artifacts. The [B1 scoring contract](reports/scoring_contract.md) defines the normalized status and metric rules. Empty-set precision, recall and F1 are undefined. Exact affected-set agreement is reported separately. Agent metrics remain unevaluated.
 
 ## Reproduction
 
@@ -25,7 +27,7 @@ From the repository root, using the isolated Neo4j container and local `.env.ben
 .venv\Scripts\python.exe evaluation\benchmark_v2\build_reports.py
 ```
 
-Generation validates frozen input hashes and is deterministic. No command in this package freezes a release or commits/pushes changes.
+Default generation preserves existing candidates and decisions. Use `generate_benchmark.py --output <separate-staging-dir>` for fresh independent generation, then `run_comparisons.py --candidate-root <separate-staging-dir>` for a fresh production comparison against Neo4j. SC-005's diagnostic package is produced separately. The [readiness index](reports/index.md) and [staging manifest](reports/staging_manifest.json) record the B1 review evidence and freeze blockers.
 
 ## SC-005 diagnostic reproduction
 

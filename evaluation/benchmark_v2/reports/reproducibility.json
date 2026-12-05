@@ -3,5 +3,47 @@
   "scenario_file_count": 90,
   "first_run_file_count": 90,
   "mismatches": [],
-  "result": "PASS"
+  "result": "PASS",
+  "production_rerun": {
+    "method": "Fresh read-only Neo4j comparison in separate staging directories; compare full persisted affected Phase 3 records and all affected ranked Phase 4 checkpoint rows.",
+    "executed_scenarios": 14,
+    "clarification_cases_skipped": 1,
+    "objective_checkpoints": 42,
+    "differences": [],
+    "result": "PASS"
+  },
+  "stage_b1": {
+    "method": "Two fresh independent generations in separate staging directories with the baseline line-ending format. Compare exact notice, structured input and independent reference bytes against each other and the audit snapshot.",
+    "artifact_count": 45,
+    "repeat_mismatches": [],
+    "baseline_mismatches": [],
+    "result": "PASS",
+    "report_regeneration": {
+      "method": "Compare review and report SHA-256 values before and after regeneration",
+      "artifact_count": 26,
+      "mismatches": [],
+      "result": "PASS"
+    }
+  },
+  "stage_b1_1": {
+    "method": "Two fresh independent generations compared with each other and the B1.1 candidates. SC-005 review metadata is maintained separately from generation.",
+    "artifact_count": 59,
+    "mismatches": [],
+    "result": "PASS",
+    "report_regeneration": {
+      "artifact_count": 28,
+      "mismatches": [],
+      "result": "PASS"
+    },
+    "phase3_corroboration": {
+      "backend": "canonical JSON using unmodified Phase 3",
+      "scenarios": [
+        "SC-007",
+        "SC-009",
+        "SC-011"
+      ],
+      "matches_persisted_membership_and_causes": true,
+      "result": "PASS"
+    }
+  }
 }

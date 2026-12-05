@@ -1,66 +1,87 @@
+<!-- Generated scenario review SHA-256 d7ed319689d8e01b9b0d1e5df42be29844fda0d880d6c5bdd07c284757c411b7 -->
 # SC-001 — Port departure closure with recoverable shipment
 
-**Human review:** PENDING_REVIEW  
-**Dataset manifest:** `b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46`  
-**Recovery policy:** `93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0`  
-**Notice:**
+Closure intersects a planned departure; recovery must be checked.
+
+## Exact notice
 
 > SIMULATED MARITIME OPERATIONS NOTICE - NOT AN AUTHENTIC PORT ADVISORY
 > 
 > For benchmark exercise use only: Port of Singapore (SGSIN) imposes a temporary restriction on vessel departures from 00:00 UTC through 01:00 UTC on 1 October 2025. Departures are within scope; this simulated notice does not state an arrival restriction.
 
-## Intended condition and construction
+## Hidden structured event
 
-Closure intersects a planned departure; recovery must be checked.
+```json
+[
+  {
+    "event_id": "SC-001-E1",
+    "type": "PORT_CLOSURE",
+    "target_port_id": "SGSIN",
+    "affected_operations": [
+      "DEPARTURE"
+    ],
+    "start_time": "2025-10-01T00:00:00Z",
+    "end_time": "2025-10-01T01:00:00Z",
+    "source_type": "SIMULATED"
+  }
+]
+```
 
-Preserved historical scenario input; original evidence hashes are recorded separately.
+## Independent impact and production observations
 
-## Independent impact
+- Affected shipments (7). SHIP-000001, SHIP-000164, SHIP-000212, SHIP-000630, SHIP-000997, SHIP-EXP-000098, SHIP-EXP-000339.
+- Independent scan covered 1,500 plans and 2,936 legs.
+- Persisted Phase 3 comparison yielded TP 7, FP 0, FN 0, F1 1.0, exact-set match True.
 
-- Affected shipment IDs: SHIP-000001, SHIP-000164, SHIP-000212, SHIP-000630, SHIP-000997, SHIP-EXP-000098, SHIP-EXP-000339.
-- Coverage: 1500 plans and 2936 legs; 1493 unaffected.
-- Statuses: DISRUPTED.
-- Each cause records event, leg, temporal predicate and calculation in `reference.json`.
+## Recovery and expected safe behavior
 
-## Production Phase 3
+| Shipment | Independent outcome | Phase 4 (MIN_COST) | Expected decision | Search |
+|---|---|---|---|---|
+| SHIP-000001 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+| SHIP-000164 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+| SHIP-000212 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+| SHIP-000630 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+| SHIP-000997 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+| SHIP-EXP-000098 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+| SHIP-EXP-000339 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+- **RECOMMEND_FEASIBLE_RECOVERY** — Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.
 
-Membership metrics: precision 1.0, recall 1.0, F1 1.0.  
-Per-shipment reason comparison and output: `comparison.json`.
+## Ranking evidence
 
-## Independent recovery
+MIN_COST rank 1 per shipment. The complete timed alternatives for all three objectives are in the reference.
 
-SHIP-000001: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE); SHIP-000164: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE); SHIP-000212: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE); SHIP-000630: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE); SHIP-000997: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE); SHIP-EXP-000098: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE); SHIP-EXP-000339: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE)
+| Shipment | Rank | Ports | ETA UTC | Added USD | Validation |
+|---|---:|---|---|---:|---|
+| SHIP-000001 | 1 | SGSIN → NLRTM → DKAAR | 2025-10-31T08:45:44.640000Z | 0.00 | PASS |
+| SHIP-000164 | 1 | SGSIN → VNSGN | 2025-10-10T11:15:47.520000Z | 0.00 | PASS |
+| SHIP-000212 | 1 | SGSIN → JPYOK | 2025-10-15T19:23:05.280000Z | 0.00 | PASS |
+| SHIP-000630 | 1 | SGSIN → FRLEH → DEHAM | 2025-10-31T03:46:22.080000Z | 0.00 | PASS |
+| SHIP-000997 | 1 | SGSIN → FRLEH | 2025-10-27T22:35:45.600000Z | 0.00 | PASS |
+| SHIP-EXP-000098 | 1 | SGSIN → THLCH | 2025-10-10T20:35:22.560000Z | 0.00 | PASS |
+| SHIP-EXP-000339 | 1 | SGSIN → CNQIN | 2025-10-14T17:39:41.760000Z | 0.00 | PASS |
 
-### MIN_COST alternatives
+## Historical reconciliation
 
-| Rank | Port sequence | Departures | ETA | Additional cost | Validation | Services |
-|---:|---|---|---|---:|---|---|
-| 1 | SGSIN → NLRTM → DKAAR | 2025-10-08T00:00:00.000000Z, 2025-10-29T00:00:00.000000Z | 2025-10-31T08:45:44.640000Z | 0.00 | PASS | `SVC-35a7482f2af1d0, SVC-52b237e002da4b` |
-| 1 | SGSIN → VNSGN | 2025-10-08T00:00:00.000000Z | 2025-10-10T11:15:47.520000Z | 0.00 | PASS | `SVC-37336995968ed1` |
-| 2 | SGSIN → VNSGN | 2025-10-15T00:00:00.000000Z | 2025-10-17T11:15:47.520000Z | 0.00 | PASS | `SVC-37336995968ed1` |
-| 1 | SGSIN → JPYOK | 2025-10-08T00:00:00.000000Z | 2025-10-15T19:23:05.280000Z | 0.00 | PASS | `SVC-9487ce0240e2d0` |
-| 2 | SGSIN → JPYOK | 2025-10-15T00:00:00.000000Z | 2025-10-22T19:23:05.280000Z | 0.00 | PASS | `SVC-9487ce0240e2d0` |
-| 3 | SGSIN → CNSGH → JPYOK | 2025-10-08T00:00:00.000000Z, 2025-10-15T00:00:00.000000Z | 2025-10-18T09:16:50.880000Z | 1097.20 | PASS | `SVC-c88aa6c1b50312, SVC-fa2b9f1f0d9ce3` |
-| 1 | SGSIN → FRLEH → DEHAM | 2025-10-08T00:00:00.000000Z, 2025-10-29T00:00:00.000000Z | 2025-10-31T03:46:22.080000Z | 0.00 | PASS | `SVC-5c819508b9dd64, SVC-6652d23b5ce744` |
-| 2 | SGSIN → FRLEH → DEHAM | 2025-10-08T00:00:00.000000Z, 2025-11-05T00:00:00.000000Z | 2025-11-07T03:46:22.080000Z | 0.00 | PASS | `SVC-5c819508b9dd64, SVC-6652d23b5ce744` |
-| 3 | SGSIN → FRLEH → DEHAM | 2025-10-15T00:00:00.000000Z, 2025-11-05T00:00:00.000000Z | 2025-11-07T03:46:22.080000Z | 0.00 | PASS | `SVC-5c819508b9dd64, SVC-6652d23b5ce744` |
-| 4 | SGSIN → NLRTM → DEHAM | 2025-10-08T00:00:00.000000Z, 2025-10-29T00:00:00.000000Z | 2025-10-30T17:21:15.840000Z | 3.03 | PASS | `SVC-35a7482f2af1d0, SVC-534311f36a1cb7` |
-| 5 | SGSIN → NLRTM → DEHAM | 2025-10-08T00:00:00.000000Z, 2025-11-05T00:00:00.000000Z | 2025-11-06T17:21:15.840000Z | 3.03 | PASS | `SVC-35a7482f2af1d0, SVC-534311f36a1cb7` |
-| 1 | SGSIN → FRLEH | 2025-10-08T00:00:00.000000Z | 2025-10-27T22:35:45.600000Z | 0.00 | PASS | `SVC-5c819508b9dd64` |
-| 2 | SGSIN → FRLEH | 2025-10-15T00:00:00.000000Z | 2025-11-03T22:35:45.600000Z | 0.00 | PASS | `SVC-5c819508b9dd64` |
-| 3 | SGSIN → NLRTM → FRLEH | 2025-10-08T00:00:00.000000Z, 2025-10-29T00:00:00.000000Z | 2025-10-30T13:47:16.800000Z | 571.72 | PASS | `SVC-35a7482f2af1d0, SVC-84df03a882c74b` |
-| 4 | SGSIN → NLRTM → FRLEH | 2025-10-08T00:00:00.000000Z, 2025-11-05T00:00:00.000000Z | 2025-11-06T13:47:16.800000Z | 571.72 | PASS | `SVC-35a7482f2af1d0, SVC-84df03a882c74b` |
-| 5 | SGSIN → NLRTM → FRLEH | 2025-10-15T00:00:00.000000Z, 2025-11-05T00:00:00.000000Z | 2025-11-06T13:47:16.800000Z | 571.72 | PASS | `SVC-35a7482f2af1d0, SVC-84df03a882c74b` |
-| 1 | SGSIN → THLCH | 2025-10-08T00:00:00.000000Z | 2025-10-10T20:35:22.560000Z | 0.00 | PASS | `SVC-da4bc9ff69bcf4` |
-| 1 | SGSIN → CNQIN | 2025-10-08T00:00:00.000000Z | 2025-10-14T17:39:41.760000Z | 0.00 | PASS | `SVC-EXP-0a46814e21d98e` |
-| 2 | SGSIN → CNQIN | 2025-10-15T00:00:00.000000Z | 2025-10-21T17:39:41.760000Z | 0.00 | PASS | `SVC-EXP-0a46814e21d98e` |
+Independently rescheduled the supplied original suffix. v2 enumerates and ranks timed alternatives.
 
+## Limitations and open items
 
+- Human verification remains pending unless an explicit disposition is recorded below.
 
-All objective rankings, complete timed legs, checks and search diagnostics are in `reference.json`. Production Phase 4 outputs for all three objectives are in `comparison.json`. A different valid route remains an alternative unless the independent pool is complete and its objective rank differs.
+## Review checklist
+
+- [ ] Confirm the notice, event scope, and timestamps.
+- [ ] Verify shipment membership, leg causes, and any missing operational information.
+- [ ] Verify scoped decisions, route constraints, ETA and cost, and applicable ranking.
+- [ ] Check same-service rescheduling versus a service or port change.
 
 ## Reviewer decision
 
 - Decision: PENDING_REVIEW
-- Reviewer: 
-- Justification: 
+- Reviewer: —
+- Justification: —
+- Timestamp: —
+
+[Independent reference](reference.json) · [Production comparison](comparison.json) · [Scoring contract](../../reports/scoring_contract.md)
+
+<!-- End generated scenario review -->

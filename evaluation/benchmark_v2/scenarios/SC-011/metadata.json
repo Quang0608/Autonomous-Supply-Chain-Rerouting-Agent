@@ -34,21 +34,8 @@
         "type": "PORT_CLOSURE",
         "operation": "ARRIVAL",
         "reason_code": "PORT_CLOSURE_ARRIVAL_OVERLAP",
-        "actual_arrival": "2025-09-27T11:15:47.520000Z",
+        "modeled_arrival_before_closure_handling": "2025-09-27T11:15:47.520000Z",
         "calculation": "2025-09-27T11:15:47.520000Z in [2025-09-27T10:45:47.000000Z, 2025-09-27T11:45:47.000000Z)"
-      },
-      {
-        "event_id": "SC-011-E1",
-        "type": "SERVICE_DELAY",
-        "operation": "DOWNSTREAM_CONNECTION",
-        "leg_id": "PLAN-SHIP-000001:L2",
-        "leg_index": 1,
-        "service_id": "SVC-35a7482f2af1d0",
-        "reason_code": "RECOVERED_CONNECTION",
-        "actual_inbound_arrival": "2025-09-27T11:15:47.520000Z",
-        "minimum_transfer_hours": "12.0",
-        "earliest_ready": "2025-09-27T23:15:47.520000Z",
-        "fixed_departure": "2025-10-01T00:00:00.000000Z"
       }
     ]
   },
@@ -59,5 +46,9 @@
     "status": "PENDING_REVIEW",
     "reviewer": null,
     "justification": null
-  }
+  },
+  "candidate_revision": "5.2h-B1.1",
+  "notice_sha256": "8920e952d6a725cbcbc8271262a64690dc6df19fe6823130c981dfdbfb7076be",
+  "scenario_input_sha256": "0eb67ae948146dbffbbbfc2532d798f6d5454c33b615547ee7aa02d434f09aff",
+  "reference_sha256": "277ea9c9fa6d19a97d165836e532bd7828d66f9d7089db5c8fdf46559568ff35"
 }

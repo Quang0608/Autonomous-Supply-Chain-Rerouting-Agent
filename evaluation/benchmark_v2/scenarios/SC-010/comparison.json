@@ -26,12 +26,14 @@
       "SHIP-EXP-000373"
     ],
     "membership_metrics": {
+      "tp": 18,
+      "fp": 0,
+      "fn": 0,
+      "exact_set_match": true,
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
-      "tp": 18,
-      "fp": 0,
-      "fn": 0
+      "undefined_reasons": {}
     },
     "reason_agreement": {
       "SHIP-000019": true,
@@ -1290,12 +1292,14 @@
     "event_parser_accuracy": "NOT_EVALUATED",
     "crewai_metrics": "NOT_EVALUATED",
     "affected_shipment": {
+      "tp": 18,
+      "fp": 0,
+      "fn": 0,
+      "exact_set_match": true,
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
-      "tp": 18,
-      "fp": 0,
-      "fn": 0
+      "undefined_reasons": {}
     },
     "impact_reason_correct_count": 18,
     "impact_reason_count": 18,

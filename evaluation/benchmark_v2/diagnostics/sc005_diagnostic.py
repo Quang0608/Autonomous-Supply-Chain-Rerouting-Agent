@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 from ..reference_engine import independent_reference as ref
+from ..artifacts import BENCHMARK, guard_mutation, read as read_artifact
 
 BENCHMARK = Path(__file__).resolve().parents[1]
 ROOT = BENCHMARK.parents[1]
@@ -298,6 +299,10 @@ def verify_inputs():
 
 
 def run(output, lookahead, resume):
+    if output.resolve().is_relative_to(BENCHMARK):
+        guard_mutation(BENCHMARK)
+        if read_artifact(SCENARIO / "metadata.json")["reviewer_decision"]["status"] == "APPROVED":
+            raise ValueError("Preserve approved SC-005 diagnostic evidence in place")
     hashes = verify_inputs()
     scenario = read(SCENARIO / "scenario.json")
     events = scenario["events"]

@@ -35,6 +35,8 @@ This is a candidate review package for all 15 catalog cases. It does not approve
 
 ## Production comparison summary
 
+The original Phase 5.2g output below used an empty-set F1 convention that B1 supersedes. The [B1 index](reports/index.md) and [scoring contract](reports/scoring_contract.md) give the current conventions and readiness.
+
 - Affected shipment membership: TP `63`, FP `0`, FN `0` across the full cohort; precision, recall, and F1 are 1.0 for all executable cases, including empty-set no-impact cases.
 - Direct impact-cause agreement: `63/63` after comparing direct causes and excluding explanatory downstream-connection traces; transshipment nomenclature is normalized by event and operation.
 - Recovery classification agreement: `63/63` shipment records. SC-005 remains independently `INCONCLUSIVE` overall.

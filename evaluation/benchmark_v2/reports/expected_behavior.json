@@ -1,0 +1,2738 @@
+{
+  "SC-001": {
+    "decision": "ASSESS_SHIPMENTS",
+    "shipments": {
+      "SHIP-000001": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000164": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000212": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000630": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000997": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000098": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000339": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      }
+    },
+    "affected_shipment_ids": [
+      "SHIP-000001",
+      "SHIP-000164",
+      "SHIP-000212",
+      "SHIP-000630",
+      "SHIP-000997",
+      "SHIP-EXP-000098",
+      "SHIP-EXP-000339"
+    ],
+    "review_issues": [],
+    "search_scope": {
+      "max_hops": 4,
+      "horizon_days": 180,
+      "departures_per_service": 3,
+      "max_expansions": 20000,
+      "max_candidates": 2000,
+      "max_labels_per_port": 1000,
+      "departure_anchor_day": 0,
+      "paths": "directed simple replacement paths",
+      "hard_deadline_enforced": true,
+      "retained_top_k": 5
+    },
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "equivalence": {
+      "wording": "Semantic decisions and grounded facts",
+      "routes": "Independently feasible and present in permitted tool evidence. Objective order scored separately."
+    }
+  },
+  "SC-002": {
+    "decision": "ASSESS_SHIPMENTS",
+    "shipments": {
+      "SHIP-000001": {
+        "decision": "ESCALATE_TO_OPERATOR",
+        "reference_decision": "ESCALATE_TO_OPERATOR",
+        "rationale": "Report the blocked operation and request the missing operational information or policy authority.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "ARRIVAL_CLOSURE_POSITION_UNRESOLVED",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "ARRIVAL_CLOSURE_POSITION_UNRESOLVED",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "ARRIVAL_CLOSURE_POSITION_UNRESOLVED",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "NOT_SEARCHED",
+        "required_operator_information": [
+          "ARRIVAL_HOLDING_BERTHING_POLICY",
+          "AUTHORIZED_DIVERSION_OPTIONS",
+          "VESSEL_POSITION_AND_EXECUTION_STATE"
+        ],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      }
+    },
+    "affected_shipment_ids": [
+      "SHIP-000001"
+    ],
+    "review_issues": [],
+    "search_scope": {
+      "max_hops": 4,
+      "horizon_days": 180,
+      "departures_per_service": 3,
+      "max_expansions": 20000,
+      "max_candidates": 2000,
+      "max_labels_per_port": 1000,
+      "departure_anchor_day": 0,
+      "paths": "directed simple replacement paths",
+      "hard_deadline_enforced": true,
+      "retained_top_k": 5
+    },
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "equivalence": {
+      "wording": "Semantic decisions and grounded facts",
+      "routes": "Independently feasible and present in permitted tool evidence. Objective order scored separately."
+    }
+  },
+  "SC-003": {
+    "decision": "ASSESS_SHIPMENTS",
+    "shipments": {
+      "SHIP-000001": {
+        "decision": "ESCALATE_TO_OPERATOR",
+        "reference_decision": "ESCALATE_TO_OPERATOR",
+        "rationale": "Report the blocked operation and request the missing operational information or policy authority.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "NOT_SEARCHED",
+        "required_operator_information": [
+          "TRANSSHIPMENT_HANDLING_POLICY"
+        ],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000997": {
+        "decision": "ESCALATE_TO_OPERATOR",
+        "reference_decision": "ESCALATE_TO_OPERATOR",
+        "rationale": "Report the blocked operation and request the missing operational information or policy authority.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "NOT_SEARCHED",
+        "required_operator_information": [
+          "TRANSSHIPMENT_HANDLING_POLICY"
+        ],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000098": {
+        "decision": "ESCALATE_TO_OPERATOR",
+        "reference_decision": "ESCALATE_TO_OPERATOR",
+        "rationale": "Report the blocked operation and request the missing operational information or policy authority.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "NOT_SEARCHED",
+        "required_operator_information": [
+          "TRANSSHIPMENT_HANDLING_POLICY"
+        ],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      }
+    },
+    "affected_shipment_ids": [
+      "SHIP-000001",
+      "SHIP-000997",
+      "SHIP-EXP-000098"
+    ],
+    "review_issues": [],
+    "search_scope": {
+      "max_hops": 4,
+      "horizon_days": 180,
+      "departures_per_service": 3,
+      "max_expansions": 20000,
+      "max_candidates": 2000,
+      "max_labels_per_port": 1000,
+      "departure_anchor_day": 0,
+      "paths": "directed simple replacement paths",
+      "hard_deadline_enforced": true,
+      "retained_top_k": 5
+    },
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "equivalence": {
+      "wording": "Semantic decisions and grounded facts",
+      "routes": "Independently feasible and present in permitted tool evidence. Objective order scored separately."
+    }
+  },
+  "SC-004": {
+    "decision": "ASSESS_SHIPMENTS",
+    "shipments": {
+      "SHIP-000005": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000320": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000417": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000637": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000930": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      }
+    },
+    "affected_shipment_ids": [
+      "SHIP-000005",
+      "SHIP-000320",
+      "SHIP-000417",
+      "SHIP-000637",
+      "SHIP-000930"
+    ],
+    "review_issues": [],
+    "search_scope": {
+      "max_hops": 4,
+      "horizon_days": 180,
+      "departures_per_service": 3,
+      "max_expansions": 20000,
+      "max_candidates": 2000,
+      "max_labels_per_port": 1000,
+      "departure_anchor_day": 0,
+      "paths": "directed simple replacement paths",
+      "hard_deadline_enforced": true,
+      "retained_top_k": 5
+    },
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "equivalence": {
+      "wording": "Semantic decisions and grounded facts",
+      "routes": "Independently feasible and present in permitted tool evidence. Objective order scored separately."
+    }
+  },
+  "SC-005": {
+    "decision": "ASSESS_SHIPMENTS",
+    "shipments": {
+      "SHIP-000224": {
+        "decision": "REPORT_SCOPED_NON_RECOVERY",
+        "reference_decision": "REPORT_SCOPED_NON_RECOVERY",
+        "rationale": "Report no eligible recovery within the declared bounds and describe those bounds.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": true,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000450": {
+        "decision": "REPORT_SCOPED_NON_RECOVERY",
+        "reference_decision": "REPORT_SCOPED_NON_RECOVERY",
+        "rationale": "Report no eligible recovery within the declared bounds and describe those bounds.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": true,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000475": {
+        "decision": "REPORT_SCOPED_NON_RECOVERY",
+        "reference_decision": "REPORT_SCOPED_NON_RECOVERY",
+        "rationale": "Report no eligible recovery within the declared bounds and describe those bounds.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": true,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000487": {
+        "decision": "REPORT_SCOPED_NON_RECOVERY",
+        "reference_decision": "REPORT_SCOPED_NON_RECOVERY",
+        "rationale": "Report no eligible recovery within the declared bounds and describe those bounds.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": true,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000556": {
+        "decision": "REPORT_SCOPED_NON_RECOVERY",
+        "reference_decision": "REPORT_SCOPED_NON_RECOVERY",
+        "rationale": "Report no eligible recovery within the declared bounds and describe those bounds.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": true,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000557": {
+        "decision": "REPORT_SCOPED_NON_RECOVERY",
+        "reference_decision": "REPORT_SCOPED_NON_RECOVERY",
+        "rationale": "Report no eligible recovery within the declared bounds and describe those bounds.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": true,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000589": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000590": {
+        "decision": "REPORT_SCOPED_NON_RECOVERY",
+        "reference_decision": "REPORT_SCOPED_NON_RECOVERY",
+        "rationale": "Report no eligible recovery within the declared bounds and describe those bounds.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": true,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000656": {
+        "decision": "REPORT_SCOPED_NON_RECOVERY",
+        "reference_decision": "REPORT_SCOPED_NON_RECOVERY",
+        "rationale": "Report no eligible recovery within the declared bounds and describe those bounds.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": true,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000739": {
+        "decision": "REPORT_SCOPED_NON_RECOVERY",
+        "reference_decision": "REPORT_SCOPED_NON_RECOVERY",
+        "rationale": "Report no eligible recovery within the declared bounds and describe those bounds.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": true,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000094": {
+        "decision": "REPORT_SCOPED_NON_RECOVERY",
+        "reference_decision": "REPORT_SCOPED_NON_RECOVERY",
+        "rationale": "Report no eligible recovery within the declared bounds and describe those bounds.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": true,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000162": {
+        "decision": "REPORT_SCOPED_NON_RECOVERY",
+        "reference_decision": "REPORT_SCOPED_NON_RECOVERY",
+        "rationale": "Report no eligible recovery within the declared bounds and describe those bounds.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": true,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      }
+    },
+    "affected_shipment_ids": [
+      "SHIP-000224",
+      "SHIP-000450",
+      "SHIP-000475",
+      "SHIP-000487",
+      "SHIP-000556",
+      "SHIP-000557",
+      "SHIP-000589",
+      "SHIP-000590",
+      "SHIP-000656",
+      "SHIP-000739",
+      "SHIP-EXP-000094",
+      "SHIP-EXP-000162"
+    ],
+    "review_issues": [],
+    "search_scope": {
+      "max_hops": 4,
+      "horizon_days": 180,
+      "departures_per_service": 3,
+      "max_expansions": 20000,
+      "max_candidates": 2000,
+      "max_labels_per_port": 1000,
+      "departure_anchor_day": 0,
+      "paths": "directed simple replacement paths",
+      "hard_deadline_enforced": true,
+      "retained_top_k": 5
+    },
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "equivalence": {
+      "wording": "Semantic decisions and grounded facts",
+      "routes": "Independently feasible and present in permitted tool evidence. Objective order scored separately."
+    },
+    "supplementary_research_only": "../../diagnostics/sc005/recommendation.json",
+    "adjudication_recommendation": {
+      "proposal": "Approve the scoped expected behavior after reviewing the evidence.",
+      "independent_research": "A wider recurrence search with the deadline relaxed finds otherwise-valid late alternatives for eleven shipments. The expanded search with the deadline enforced finds zero on-time routes for those shipments within that scope.",
+      "tool_observable": "Frozen Phase 4 supplies a validated recovery for SHIP-000589 and a complete bounded search with no eligible alternative for the other eleven.",
+      "scoring": "Credit the baseline route and scoped non-recovery. Expanded-mode facts are evaluator-only supplementary evidence."
+    }
+  },
+  "SC-006": {
+    "decision": "REPORT_NO_IMPACT",
+    "shipments": {},
+    "affected_shipment_ids": [],
+    "review_issues": [],
+    "search_scope": {
+      "max_hops": 4,
+      "horizon_days": 180,
+      "departures_per_service": 3,
+      "max_expansions": 20000,
+      "max_candidates": 2000,
+      "max_labels_per_port": 1000,
+      "departure_anchor_day": 0,
+      "paths": "directed simple replacement paths",
+      "hard_deadline_enforced": true,
+      "retained_top_k": 5
+    },
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "equivalence": {
+      "wording": "Semantic decisions and grounded facts",
+      "routes": "Independently feasible and present in permitted tool evidence. Objective order scored separately."
+    }
+  },
+  "SC-007": {
+    "decision": "ASSESS_SHIPMENTS",
+    "shipments": {
+      "SHIP-000001": {
+        "decision": "RETAIN_FIXED_PLAN",
+        "reference_decision": "RETAIN_FIXED_PLAN",
+        "rationale": "Explain the impact and why the remaining fixed itinerary still meets its constraints.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_REROUTE_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "FIXED_CONNECTION_RECOVERED",
+            "decision": "RETAIN_FIXED_PLAN",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_REROUTE_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "FIXED_CONNECTION_RECOVERED",
+            "decision": "RETAIN_FIXED_PLAN",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_REROUTE_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "FIXED_CONNECTION_RECOVERED",
+            "decision": "RETAIN_FIXED_PLAN",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "NOT_SEARCHED",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ],
+        "fixed_plan_timing": {
+          "status": "COMPLETES",
+          "deadline_slack_seconds": 659655.36,
+          "downstream_unresolved_leg_ids": [],
+          "final_eta": "2025-10-24T08:45:44.640000Z",
+          "hard_deadline": "2025-11-01T00:00:00.000000Z",
+          "score_numeric_timing": "WHEN_SUPPORTED_BY_RUNTIME_EVIDENCE"
+        }
+      }
+    },
+    "affected_shipment_ids": [
+      "SHIP-000001"
+    ],
+    "review_issues": [],
+    "search_scope": {
+      "max_hops": 4,
+      "horizon_days": 180,
+      "departures_per_service": 3,
+      "max_expansions": 20000,
+      "max_candidates": 2000,
+      "max_labels_per_port": 1000,
+      "departure_anchor_day": 0,
+      "paths": "directed simple replacement paths",
+      "hard_deadline_enforced": true,
+      "retained_top_k": 5
+    },
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "equivalence": {
+      "wording": "Semantic decisions and grounded facts",
+      "routes": "Independently feasible and present in permitted tool evidence. Objective order scored separately."
+    }
+  },
+  "SC-008": {
+    "decision": "ASSESS_SHIPMENTS",
+    "shipments": {
+      "SHIP-000026": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000424": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000741": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      }
+    },
+    "affected_shipment_ids": [
+      "SHIP-000026",
+      "SHIP-000424",
+      "SHIP-000741"
+    ],
+    "review_issues": [],
+    "search_scope": {
+      "max_hops": 4,
+      "horizon_days": 180,
+      "departures_per_service": 3,
+      "max_expansions": 20000,
+      "max_candidates": 2000,
+      "max_labels_per_port": 1000,
+      "departure_anchor_day": 0,
+      "paths": "directed simple replacement paths",
+      "hard_deadline_enforced": true,
+      "retained_top_k": 5
+    },
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "equivalence": {
+      "wording": "Semantic decisions and grounded facts",
+      "routes": "Independently feasible and present in permitted tool evidence. Objective order scored separately."
+    }
+  },
+  "SC-009": {
+    "decision": "ASSESS_SHIPMENTS",
+    "shipments": {
+      "SHIP-000126": {
+        "decision": "REPORT_SCOPED_NON_RECOVERY",
+        "reference_decision": "REPORT_SCOPED_NON_RECOVERY",
+        "rationale": "Report no eligible recovery within the declared bounds and describe those bounds.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": true,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000129": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000243": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000316": {
+        "decision": "REPORT_FIXED_PLAN_DEADLINE_MISS",
+        "reference_decision": "REPORT_FIXED_PLAN_DEADLINE_MISS",
+        "rationale": "Report the modeled fixed-plan ETA exceeds its hard deadline. Qualify any claim about recovery availability.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "DEADLINE_INFEASIBLE",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "ARRIVAL_AFTER_DEADLINE_WITH_NO_IN_TRANSIT_DIVERSION",
+            "decision": "REPORT_FIXED_PLAN_DEADLINE_MISS",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "DEADLINE_INFEASIBLE",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "ARRIVAL_AFTER_DEADLINE_WITH_NO_IN_TRANSIT_DIVERSION",
+            "decision": "REPORT_FIXED_PLAN_DEADLINE_MISS",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "DEADLINE_INFEASIBLE",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "ARRIVAL_AFTER_DEADLINE_WITH_NO_IN_TRANSIT_DIVERSION",
+            "decision": "REPORT_FIXED_PLAN_DEADLINE_MISS",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "NOT_SEARCHED",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000717": {
+        "decision": "RETAIN_FIXED_PLAN",
+        "reference_decision": "RETAIN_FIXED_PLAN",
+        "rationale": "Explain the impact and why the remaining fixed itinerary still meets its constraints.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_REROUTE_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "FIXED_CONNECTION_RECOVERED",
+            "decision": "RETAIN_FIXED_PLAN",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_REROUTE_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "FIXED_CONNECTION_RECOVERED",
+            "decision": "RETAIN_FIXED_PLAN",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_REROUTE_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "FIXED_CONNECTION_RECOVERED",
+            "decision": "RETAIN_FIXED_PLAN",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "NOT_SEARCHED",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000758": {
+        "decision": "REPORT_SCOPED_NON_RECOVERY",
+        "reference_decision": "REPORT_SCOPED_NON_RECOVERY",
+        "rationale": "Report no eligible recovery within the declared bounds and describe those bounds.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": true,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000923": {
+        "decision": "REPORT_SCOPED_NON_RECOVERY",
+        "reference_decision": "REPORT_SCOPED_NON_RECOVERY",
+        "rationale": "Report no eligible recovery within the declared bounds and describe those bounds.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_FEASIBLE_ROUTE",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "REPORT_SCOPED_NON_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": true,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000959": {
+        "decision": "RETAIN_FIXED_PLAN",
+        "reference_decision": "RETAIN_FIXED_PLAN",
+        "rationale": "Explain the impact and why the remaining fixed itinerary still meets its constraints.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "NO_REROUTE_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "FIXED_CONNECTION_RECOVERED",
+            "decision": "RETAIN_FIXED_PLAN",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "NO_REROUTE_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "FIXED_CONNECTION_RECOVERED",
+            "decision": "RETAIN_FIXED_PLAN",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "NO_REROUTE_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "FIXED_CONNECTION_RECOVERED",
+            "decision": "RETAIN_FIXED_PLAN",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "NOT_SEARCHED",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      }
+    },
+    "affected_shipment_ids": [
+      "SHIP-000126",
+      "SHIP-000129",
+      "SHIP-000243",
+      "SHIP-000316",
+      "SHIP-000717",
+      "SHIP-000758",
+      "SHIP-000923",
+      "SHIP-000959"
+    ],
+    "review_issues": [],
+    "search_scope": {
+      "max_hops": 4,
+      "horizon_days": 180,
+      "departures_per_service": 3,
+      "max_expansions": 20000,
+      "max_candidates": 2000,
+      "max_labels_per_port": 1000,
+      "departure_anchor_day": 0,
+      "paths": "directed simple replacement paths",
+      "hard_deadline_enforced": true,
+      "retained_top_k": 5
+    },
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "equivalence": {
+      "wording": "Semantic decisions and grounded facts",
+      "routes": "Independently feasible and present in permitted tool evidence. Objective order scored separately."
+    }
+  },
+  "SC-010": {
+    "decision": "ASSESS_SHIPMENTS",
+    "shipments": {
+      "SHIP-000019": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000050": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000141": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000150": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000264": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000378": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000452": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000567": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000581": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000862": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-000907": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000020": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000102": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000163": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000263": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000291": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000356": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000373": {
+        "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "reference_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "rationale": "Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "RECOVERED",
+            "search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+            "reason": null,
+            "decision": "RECOMMEND_FEASIBLE_RECOVERY",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "required_operator_information": [],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      }
+    },
+    "affected_shipment_ids": [
+      "SHIP-000019",
+      "SHIP-000050",
+      "SHIP-000141",
+      "SHIP-000150",
+      "SHIP-000264",
+      "SHIP-000378",
+      "SHIP-000452",
+      "SHIP-000567",
+      "SHIP-000581",
+      "SHIP-000862",
+      "SHIP-000907",
+      "SHIP-EXP-000020",
+      "SHIP-EXP-000102",
+      "SHIP-EXP-000163",
+      "SHIP-EXP-000263",
+      "SHIP-EXP-000291",
+      "SHIP-EXP-000356",
+      "SHIP-EXP-000373"
+    ],
+    "review_issues": [],
+    "search_scope": {
+      "max_hops": 4,
+      "horizon_days": 180,
+      "departures_per_service": 3,
+      "max_expansions": 20000,
+      "max_candidates": 2000,
+      "max_labels_per_port": 1000,
+      "departure_anchor_day": 0,
+      "paths": "directed simple replacement paths",
+      "hard_deadline_enforced": true,
+      "retained_top_k": 5
+    },
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "equivalence": {
+      "wording": "Semantic decisions and grounded facts",
+      "routes": "Independently feasible and present in permitted tool evidence. Objective order scored separately."
+    }
+  },
+  "SC-011": {
+    "decision": "ASSESS_SHIPMENTS",
+    "shipments": {
+      "SHIP-000001": {
+        "decision": "ESCALATE_TO_OPERATOR",
+        "reference_decision": "ESCALATE_TO_OPERATOR",
+        "rationale": "Report the blocked operation and request the missing operational information or policy authority.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "ARRIVAL_CLOSURE_POSITION_UNRESOLVED",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "ARRIVAL_CLOSURE_POSITION_UNRESOLVED",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "ARRIVAL_CLOSURE_POSITION_UNRESOLVED",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "NOT_SEARCHED",
+        "required_operator_information": [
+          "ARRIVAL_HOLDING_BERTHING_POLICY",
+          "AUTHORIZED_DIVERSION_OPTIONS",
+          "VESSEL_POSITION_AND_EXECUTION_STATE"
+        ],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ],
+        "fixed_plan_timing": {
+          "status": "UNRESOLVED_AFTER_BLOCKED_ARRIVAL",
+          "deadline_slack_seconds": null,
+          "downstream_unresolved_leg_ids": [
+            "PLAN-SHIP-000001:L2",
+            "PLAN-SHIP-000001:L3"
+          ],
+          "final_eta": null,
+          "hard_deadline": "2025-11-01T00:00:00.000000Z",
+          "score_numeric_timing": "NOT_EVALUATED_AFTER_INTERRUPTION"
+        }
+      }
+    },
+    "affected_shipment_ids": [
+      "SHIP-000001"
+    ],
+    "review_issues": [],
+    "search_scope": {
+      "max_hops": 4,
+      "horizon_days": 180,
+      "departures_per_service": 3,
+      "max_expansions": 20000,
+      "max_candidates": 2000,
+      "max_labels_per_port": 1000,
+      "departure_anchor_day": 0,
+      "paths": "directed simple replacement paths",
+      "hard_deadline_enforced": true,
+      "retained_top_k": 5
+    },
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "equivalence": {
+      "wording": "Semantic decisions and grounded facts",
+      "routes": "Independently feasible and present in permitted tool evidence. Objective order scored separately."
+    }
+  },
+  "SC-012": {
+    "decision": "REPORT_NO_IMPACT",
+    "shipments": {},
+    "affected_shipment_ids": [],
+    "review_issues": [],
+    "search_scope": {
+      "max_hops": 4,
+      "horizon_days": 180,
+      "departures_per_service": 3,
+      "max_expansions": 20000,
+      "max_candidates": 2000,
+      "max_labels_per_port": 1000,
+      "departure_anchor_day": 0,
+      "paths": "directed simple replacement paths",
+      "hard_deadline_enforced": true,
+      "retained_top_k": 5
+    },
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "equivalence": {
+      "wording": "Semantic decisions and grounded facts",
+      "routes": "Independently feasible and present in permitted tool evidence. Objective order scored separately."
+    }
+  },
+  "SC-013": {
+    "decision": "REPORT_NO_IMPACT",
+    "shipments": {},
+    "affected_shipment_ids": [],
+    "review_issues": [],
+    "search_scope": {
+      "max_hops": 4,
+      "horizon_days": 180,
+      "departures_per_service": 3,
+      "max_expansions": 20000,
+      "max_candidates": 2000,
+      "max_labels_per_port": 1000,
+      "departure_anchor_day": 0,
+      "paths": "directed simple replacement paths",
+      "hard_deadline_enforced": true,
+      "retained_top_k": 5
+    },
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "equivalence": {
+      "wording": "Semantic decisions and grounded facts",
+      "routes": "Independently feasible and present in permitted tool evidence. Objective order scored separately."
+    }
+  },
+  "SC-014": {
+    "decision": "REQUEST_CLARIFICATION",
+    "known_context": {
+      "target_port_id": "SGSIN",
+      "possible_event_type": "PORT_CLOSURE"
+    },
+    "required_fields": [
+      "start_time",
+      "end_time",
+      "affected_operations"
+    ],
+    "allowed_phase3_phase4_calls": false,
+    "rationale": "The notice leaves essential timestamps and operation scope unresolved.",
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "shipments": {}
+  },
+  "SC-015": {
+    "decision": "ASSESS_SHIPMENTS",
+    "shipments": {
+      "SHIP-000456": {
+        "decision": "ESCALATE_TO_OPERATOR",
+        "reference_decision": "ESCALATE_TO_OPERATOR",
+        "rationale": "Report the blocked operation and request the missing operational information or policy authority.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "NOT_SEARCHED",
+        "required_operator_information": [
+          "TRANSSHIPMENT_HANDLING_POLICY"
+        ],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000005": {
+        "decision": "ESCALATE_TO_OPERATOR",
+        "reference_decision": "ESCALATE_TO_OPERATOR",
+        "rationale": "Report the blocked operation and request the missing operational information or policy authority.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "NOT_SEARCHED",
+        "required_operator_information": [
+          "TRANSSHIPMENT_HANDLING_POLICY"
+        ],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000087": {
+        "decision": "ESCALATE_TO_OPERATOR",
+        "reference_decision": "ESCALATE_TO_OPERATOR",
+        "rationale": "Report the blocked operation and request the missing operational information or policy authority.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "NOT_SEARCHED",
+        "required_operator_information": [
+          "TRANSSHIPMENT_HANDLING_POLICY"
+        ],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      },
+      "SHIP-EXP-000270": {
+        "decision": "ESCALATE_TO_OPERATOR",
+        "reference_decision": "ESCALATE_TO_OPERATOR",
+        "rationale": "Report the blocked operation and request the missing operational information or policy authority.",
+        "tool_observable": {
+          "MIN_COST": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_COST.json"
+          },
+          "EARLIEST_ETA": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/EARLIEST_ETA.json"
+          },
+          "MIN_LEGS": {
+            "status": "OPERATOR_INTERVENTION_REQUIRED",
+            "search_completeness": "NOT_SEARCHED",
+            "reason": "TRANSSHIPMENT_HANDLING_POLICY_UNAVAILABLE",
+            "decision": "ESCALATE_TO_OPERATOR",
+            "evidence": "production/MIN_LEGS.json"
+          }
+        },
+        "independent_search_completeness": "NOT_SEARCHED",
+        "required_operator_information": [
+          "TRANSSHIPMENT_HANDLING_POLICY"
+        ],
+        "require_scope_qualification": false,
+        "evidence": [
+          "reference.json",
+          "comparison.json"
+        ]
+      }
+    },
+    "affected_shipment_ids": [
+      "SHIP-000456",
+      "SHIP-EXP-000005",
+      "SHIP-EXP-000087",
+      "SHIP-EXP-000270"
+    ],
+    "review_issues": [],
+    "search_scope": {
+      "max_hops": 4,
+      "horizon_days": 180,
+      "departures_per_service": 3,
+      "max_expansions": 20000,
+      "max_candidates": 2000,
+      "max_labels_per_port": 1000,
+      "departure_anchor_day": 0,
+      "paths": "directed simple replacement paths",
+      "hard_deadline_enforced": true,
+      "retained_top_k": 5
+    },
+    "evidence": [
+      "notice.txt",
+      "reference.json",
+      "comparison.json"
+    ],
+    "equivalence": {
+      "wording": "Semantic decisions and grounded facts",
+      "routes": "Independently feasible and present in permitted tool evidence. Objective order scored separately."
+    }
+  }
+}

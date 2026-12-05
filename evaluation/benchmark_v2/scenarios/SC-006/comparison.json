@@ -7,12 +7,18 @@
   "phase3": {
     "affected_shipment_ids": [],
     "membership_metrics": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
       "tp": 0,
       "fp": 0,
-      "fn": 0
+      "fn": 0,
+      "exact_set_match": true,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "undefined_reasons": {
+        "precision": "No predicted positives",
+        "recall": "No expected positives",
+        "f1": "Both affected sets are empty"
+      }
     },
     "reason_agreement": {},
     "reason_agreement_count": 0,
@@ -69,12 +75,18 @@
     "event_parser_accuracy": "NOT_EVALUATED",
     "crewai_metrics": "NOT_EVALUATED",
     "affected_shipment": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
       "tp": 0,
       "fp": 0,
-      "fn": 0
+      "fn": 0,
+      "exact_set_match": true,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "undefined_reasons": {
+        "precision": "No predicted positives",
+        "recall": "No expected positives",
+        "f1": "Both affected sets are empty"
+      }
     },
     "impact_reason_correct_count": 0,
     "impact_reason_count": 0,

@@ -19,5 +19,9 @@
     "status": "PENDING_REVIEW",
     "reviewer": null,
     "justification": null
-  }
+  },
+  "candidate_revision": "5.2h-B1.1",
+  "notice_sha256": "9768ddf2b7cb3a488a6d9b32ca9f6e89e61d185332d83990e55bbfba5f9bd0cf",
+  "scenario_input_sha256": "f31cd628ab219ea42c5225e2b1f0e34ab0410792ad89f3bc4752f3f7b3fcf222",
+  "reference_sha256": "a4573b55d9925753e4bdf389243669df28749efbfc0fe015c0bd9b19cb66d2be"
 }

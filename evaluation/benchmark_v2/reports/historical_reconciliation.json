@@ -1,0 +1,2723 @@
+{
+  "SC-001": {
+    "scenario_id": "SC-001",
+    "historical_reference": "evaluation/ground_truth/SC-001.json",
+    "historical_reference_sha256": "daacf7d5ceb71001eb2add04d869c70abd0e204b59269a7d2d82f0c21d160ca7",
+    "benchmark_reference": "evaluation/benchmark_v2/scenarios/SC-001/reference.json",
+    "benchmark_reference_sha256": "ecee2b4f4157701d825822d09e4a75d8cc4c6ce70842c8841dbfe72af86d63e1",
+    "historical_comparison": "evaluation/comparisons/SC-001.json",
+    "historical_comparison_sha256": "6d9f319fb034f4cdf4a5131f9c8d41fb0d04fac6116a2524140162bb6bf2db7c",
+    "equivalent_fields": {
+      "structured_event": true,
+      "affected_membership": true,
+      "missing_information": true
+    },
+    "differences": [
+      {
+        "type": "REFERENCE_COVERAGE_AND_SEARCH_SCOPE",
+        "detail": "Independently rescheduled the supplied original suffix. v2 enumerates and ranks timed alternatives."
+      }
+    ],
+    "unresolved_issues": [],
+    "requires_human_discrepancy_review": false,
+    "shipments": [
+      {
+        "shipment_id": "SHIP-000001",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000001:L2"
+          ],
+          "v2": [
+            "PLAN-SHIP-000001:L2"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [],
+          "v2": [],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "PORT_CLOSURE_DEPARTURE_OVERLAP"
+          ],
+          "v2": [
+            "PORT_CLOSURE_DEPARTURE_OVERLAP"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_routes_checked": 1,
+          "candidate_service_ids": [
+            "SVC-35a7482f2af1d0",
+            "SVC-52b237e002da4b"
+          ],
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_original_suffix_schedule_check",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-10-28T09:42:54.72Z",
+                  "departure_time": "2025-10-08T00:00:00Z",
+                  "destination_port_id": "NLRTM",
+                  "modeled_cost_usd": 2761.89,
+                  "origin_port_id": "SGSIN",
+                  "service_id": "SVC-35a7482f2af1d0"
+                },
+                {
+                  "arrival_time": "2025-10-31T08:45:44.64Z",
+                  "departure_time": "2025-10-29T00:00:00Z",
+                  "destination_port_id": "DKAAR",
+                  "modeled_cost_usd": 891.54,
+                  "origin_port_id": "NLRTM",
+                  "service_id": "SVC-52b237e002da4b"
+                }
+              ],
+              "eta": "2025-10-31T08:45:44.640000+00:00",
+              "total_cost_usd": "4555.77",
+              "additional_cost_usd": "0.00",
+              "deadline": "2025-11-01T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-35a7482f2af1d0",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "NLRTM",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-28T09:42:54.720000Z",
+                    "modeled_cost_usd": "2761.89"
+                  },
+                  {
+                    "service_id": "SVC-52b237e002da4b",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "DKAAR",
+                    "departure_time": "2025-10-29T00:00:00.000000Z",
+                    "arrival_time": "2025-10-31T08:45:44.640000Z",
+                    "modeled_cost_usd": "891.54"
+                  }
+                ],
+                "eta": "2025-10-31T08:45:44.640000Z",
+                "total_cost_usd": "4555.77",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-35a7482f2af1d0",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "NLRTM",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-28T09:42:54.720000Z",
+                    "modeled_cost_usd": "2761.89"
+                  },
+                  {
+                    "service_id": "SVC-52b237e002da4b",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "DKAAR",
+                    "departure_time": "2025-10-29T00:00:00.000000Z",
+                    "arrival_time": "2025-10-31T08:45:44.640000Z",
+                    "modeled_cost_usd": "891.54"
+                  }
+                ],
+                "eta": "2025-10-31T08:45:44.640000Z",
+                "total_cost_usd": "4555.77",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-35a7482f2af1d0",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "NLRTM",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-28T09:42:54.720000Z",
+                    "modeled_cost_usd": "2761.89"
+                  },
+                  {
+                    "service_id": "SVC-52b237e002da4b",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "DKAAR",
+                    "departure_time": "2025-10-29T00:00:00.000000Z",
+                    "arrival_time": "2025-10-31T08:45:44.640000Z",
+                    "modeled_cost_usd": "891.54"
+                  }
+                ],
+                "eta": "2025-10-31T08:45:44.640000Z",
+                "total_cost_usd": "4555.77",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-11-01T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": true,
+            "v2_minus_v1_eta_seconds": 0.0,
+            "v2_minus_v1_total_cost_usd": "0.00",
+            "historical_route_in_retained_v2_objectives": [
+              "MIN_COST",
+              "EARLIEST_ETA",
+              "MIN_LEGS"
+            ],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-35a7482f2af1d0",
+                "SGSIN",
+                "NLRTM",
+                "2025-10-08T00:00:00Z",
+                "2025-10-28T09:42:54.72Z"
+              ],
+              [
+                "SVC-52b237e002da4b",
+                "NLRTM",
+                "DKAAR",
+                "2025-10-29T00:00:00Z",
+                "2025-10-31T08:45:44.64Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": true,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000164",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000164:L3"
+          ],
+          "v2": [
+            "PLAN-SHIP-000164:L3"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [],
+          "v2": [],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "PORT_CLOSURE_DEPARTURE_OVERLAP"
+          ],
+          "v2": [
+            "PORT_CLOSURE_DEPARTURE_OVERLAP"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_routes_checked": 1,
+          "candidate_service_ids": [
+            "SVC-37336995968ed1"
+          ],
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_original_suffix_schedule_check",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-10-10T11:15:47.52Z",
+                  "departure_time": "2025-10-08T00:00:00Z",
+                  "destination_port_id": "VNSGN",
+                  "modeled_cost_usd": 1203.12,
+                  "origin_port_id": "SGSIN",
+                  "service_id": "SVC-37336995968ed1"
+                }
+              ],
+              "eta": "2025-10-10T11:15:47.520000+00:00",
+              "total_cost_usd": "6061.24",
+              "additional_cost_usd": "0.00",
+              "deadline": "2025-11-03T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-37336995968ed1",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "VNSGN",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-10T11:15:47.520000Z",
+                    "modeled_cost_usd": "1203.12"
+                  }
+                ],
+                "eta": "2025-10-10T11:15:47.520000Z",
+                "total_cost_usd": "6061.24",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-37336995968ed1",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "VNSGN",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-10T11:15:47.520000Z",
+                    "modeled_cost_usd": "1203.12"
+                  }
+                ],
+                "eta": "2025-10-10T11:15:47.520000Z",
+                "total_cost_usd": "6061.24",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-37336995968ed1",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "VNSGN",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-10T11:15:47.520000Z",
+                    "modeled_cost_usd": "1203.12"
+                  }
+                ],
+                "eta": "2025-10-10T11:15:47.520000Z",
+                "total_cost_usd": "6061.24",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-11-03T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": true,
+            "v2_minus_v1_eta_seconds": 0.0,
+            "v2_minus_v1_total_cost_usd": "0.00",
+            "historical_route_in_retained_v2_objectives": [
+              "MIN_COST",
+              "EARLIEST_ETA",
+              "MIN_LEGS"
+            ],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-37336995968ed1",
+                "SGSIN",
+                "VNSGN",
+                "2025-10-08T00:00:00Z",
+                "2025-10-10T11:15:47.52Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": true,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000212",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000212:L3"
+          ],
+          "v2": [
+            "PLAN-SHIP-000212:L3"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [],
+          "v2": [],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "PORT_CLOSURE_DEPARTURE_OVERLAP"
+          ],
+          "v2": [
+            "PORT_CLOSURE_DEPARTURE_OVERLAP"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_routes_checked": 1,
+          "candidate_service_ids": [
+            "SVC-9487ce0240e2d0"
+          ],
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_original_suffix_schedule_check",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-10-15T19:23:05.28Z",
+                  "departure_time": "2025-10-08T00:00:00Z",
+                  "destination_port_id": "JPYOK",
+                  "modeled_cost_usd": 1941.08,
+                  "origin_port_id": "SGSIN",
+                  "service_id": "SVC-9487ce0240e2d0"
+                }
+              ],
+              "eta": "2025-10-15T19:23:05.280000+00:00",
+              "total_cost_usd": "7194.68",
+              "additional_cost_usd": "0.00",
+              "deadline": "2025-10-23T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-9487ce0240e2d0",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "JPYOK",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-15T19:23:05.280000Z",
+                    "modeled_cost_usd": "1941.08"
+                  }
+                ],
+                "eta": "2025-10-15T19:23:05.280000Z",
+                "total_cost_usd": "7194.68",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-9487ce0240e2d0",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "JPYOK",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-15T19:23:05.280000Z",
+                    "modeled_cost_usd": "1941.08"
+                  }
+                ],
+                "eta": "2025-10-15T19:23:05.280000Z",
+                "total_cost_usd": "7194.68",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-9487ce0240e2d0",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "JPYOK",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-15T19:23:05.280000Z",
+                    "modeled_cost_usd": "1941.08"
+                  }
+                ],
+                "eta": "2025-10-15T19:23:05.280000Z",
+                "total_cost_usd": "7194.68",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-10-23T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": true,
+            "v2_minus_v1_eta_seconds": 0.0,
+            "v2_minus_v1_total_cost_usd": "0.00",
+            "historical_route_in_retained_v2_objectives": [
+              "MIN_COST",
+              "EARLIEST_ETA",
+              "MIN_LEGS"
+            ],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-9487ce0240e2d0",
+                "SGSIN",
+                "JPYOK",
+                "2025-10-08T00:00:00Z",
+                "2025-10-15T19:23:05.28Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": true,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000630",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000630:L2"
+          ],
+          "v2": [
+            "PLAN-SHIP-000630:L2"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [],
+          "v2": [],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "PORT_CLOSURE_DEPARTURE_OVERLAP"
+          ],
+          "v2": [
+            "PORT_CLOSURE_DEPARTURE_OVERLAP"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_routes_checked": 1,
+          "candidate_service_ids": [
+            "SVC-5c819508b9dd64",
+            "SVC-6652d23b5ce744"
+          ],
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_original_suffix_schedule_check",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-10-27T22:35:45.6Z",
+                  "departure_time": "2025-10-08T00:00:00Z",
+                  "destination_port_id": "FRLEH",
+                  "modeled_cost_usd": 2713.86,
+                  "origin_port_id": "SGSIN",
+                  "service_id": "SVC-5c819508b9dd64"
+                },
+                {
+                  "arrival_time": "2025-10-31T03:46:22.08Z",
+                  "departure_time": "2025-10-29T00:00:00Z",
+                  "destination_port_id": "DEHAM",
+                  "modeled_cost_usd": 869.97,
+                  "origin_port_id": "FRLEH",
+                  "service_id": "SVC-6652d23b5ce744"
+                }
+              ],
+              "eta": "2025-10-31T03:46:22.080000+00:00",
+              "total_cost_usd": "4865.07",
+              "additional_cost_usd": "0.00",
+              "deadline": "2025-11-08T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-5c819508b9dd64",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "FRLEH",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-27T22:35:45.600000Z",
+                    "modeled_cost_usd": "2713.86"
+                  },
+                  {
+                    "service_id": "SVC-6652d23b5ce744",
+                    "origin_port_id": "FRLEH",
+                    "destination_port_id": "DEHAM",
+                    "departure_time": "2025-10-29T00:00:00.000000Z",
+                    "arrival_time": "2025-10-31T03:46:22.080000Z",
+                    "modeled_cost_usd": "869.97"
+                  }
+                ],
+                "eta": "2025-10-31T03:46:22.080000Z",
+                "total_cost_usd": "4865.07",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-35a7482f2af1d0",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "NLRTM",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-28T09:42:54.720000Z",
+                    "modeled_cost_usd": "2761.89"
+                  },
+                  {
+                    "service_id": "SVC-534311f36a1cb7",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "DEHAM",
+                    "departure_time": "2025-10-29T00:00:00.000000Z",
+                    "arrival_time": "2025-10-30T17:21:15.840000Z",
+                    "modeled_cost_usd": "824.97"
+                  }
+                ],
+                "eta": "2025-10-30T17:21:15.840000Z",
+                "total_cost_usd": "4868.10",
+                "additional_cost_usd": "3.03",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-5c819508b9dd64",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "FRLEH",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-27T22:35:45.600000Z",
+                    "modeled_cost_usd": "2713.86"
+                  },
+                  {
+                    "service_id": "SVC-6652d23b5ce744",
+                    "origin_port_id": "FRLEH",
+                    "destination_port_id": "DEHAM",
+                    "departure_time": "2025-10-29T00:00:00.000000Z",
+                    "arrival_time": "2025-10-31T03:46:22.080000Z",
+                    "modeled_cost_usd": "869.97"
+                  }
+                ],
+                "eta": "2025-10-31T03:46:22.080000Z",
+                "total_cost_usd": "4865.07",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-11-08T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": true,
+            "v2_minus_v1_eta_seconds": 0.0,
+            "v2_minus_v1_total_cost_usd": "0.00",
+            "historical_route_in_retained_v2_objectives": [
+              "MIN_COST",
+              "EARLIEST_ETA",
+              "MIN_LEGS"
+            ],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-5c819508b9dd64",
+                "SGSIN",
+                "FRLEH",
+                "2025-10-08T00:00:00Z",
+                "2025-10-27T22:35:45.6Z"
+              ],
+              [
+                "SVC-6652d23b5ce744",
+                "FRLEH",
+                "DEHAM",
+                "2025-10-29T00:00:00Z",
+                "2025-10-31T03:46:22.08Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": false,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000997",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000997:L2"
+          ],
+          "v2": [
+            "PLAN-SHIP-000997:L2"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [],
+          "v2": [],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "PORT_CLOSURE_DEPARTURE_OVERLAP"
+          ],
+          "v2": [
+            "PORT_CLOSURE_DEPARTURE_OVERLAP"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_routes_checked": 1,
+          "candidate_service_ids": [
+            "SVC-5c819508b9dd64"
+          ],
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_original_suffix_schedule_check",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-10-27T22:35:45.6Z",
+                  "departure_time": "2025-10-08T00:00:00Z",
+                  "destination_port_id": "FRLEH",
+                  "modeled_cost_usd": 1809.24,
+                  "origin_port_id": "SGSIN",
+                  "service_id": "SVC-5c819508b9dd64"
+                }
+              ],
+              "eta": "2025-10-27T22:35:45.600000+00:00",
+              "total_cost_usd": "2715.12",
+              "additional_cost_usd": "0.00",
+              "deadline": "2025-11-20T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-5c819508b9dd64",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "FRLEH",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-27T22:35:45.600000Z",
+                    "modeled_cost_usd": "1809.24"
+                  }
+                ],
+                "eta": "2025-10-27T22:35:45.600000Z",
+                "total_cost_usd": "2715.12",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-5c819508b9dd64",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "FRLEH",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-27T22:35:45.600000Z",
+                    "modeled_cost_usd": "1809.24"
+                  }
+                ],
+                "eta": "2025-10-27T22:35:45.600000Z",
+                "total_cost_usd": "2715.12",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-5c819508b9dd64",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "FRLEH",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-27T22:35:45.600000Z",
+                    "modeled_cost_usd": "1809.24"
+                  }
+                ],
+                "eta": "2025-10-27T22:35:45.600000Z",
+                "total_cost_usd": "2715.12",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-11-20T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": true,
+            "v2_minus_v1_eta_seconds": 0.0,
+            "v2_minus_v1_total_cost_usd": "0.00",
+            "historical_route_in_retained_v2_objectives": [
+              "MIN_COST",
+              "EARLIEST_ETA",
+              "MIN_LEGS"
+            ],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-5c819508b9dd64",
+                "SGSIN",
+                "FRLEH",
+                "2025-10-08T00:00:00Z",
+                "2025-10-27T22:35:45.6Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": true,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-EXP-000098",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-EXP-000098:L2"
+          ],
+          "v2": [
+            "PLAN-SHIP-EXP-000098:L2"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [],
+          "v2": [],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "PORT_CLOSURE_DEPARTURE_OVERLAP"
+          ],
+          "v2": [
+            "PORT_CLOSURE_DEPARTURE_OVERLAP"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_routes_checked": 1,
+          "candidate_service_ids": [
+            "SVC-da4bc9ff69bcf4"
+          ],
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_original_suffix_schedule_check",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-10-10T20:35:22.56Z",
+                  "departure_time": "2025-10-08T00:00:00Z",
+                  "destination_port_id": "THLCH",
+                  "modeled_cost_usd": 628.42,
+                  "origin_port_id": "SGSIN",
+                  "service_id": "SVC-da4bc9ff69bcf4"
+                }
+              ],
+              "eta": "2025-10-10T20:35:22.560000+00:00",
+              "total_cost_usd": "3010.90",
+              "additional_cost_usd": "0.00",
+              "deadline": "2025-10-11T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-da4bc9ff69bcf4",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "THLCH",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-10T20:35:22.560000Z",
+                    "modeled_cost_usd": "628.42"
+                  }
+                ],
+                "eta": "2025-10-10T20:35:22.560000Z",
+                "total_cost_usd": "3010.90",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-da4bc9ff69bcf4",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "THLCH",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-10T20:35:22.560000Z",
+                    "modeled_cost_usd": "628.42"
+                  }
+                ],
+                "eta": "2025-10-10T20:35:22.560000Z",
+                "total_cost_usd": "3010.90",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-da4bc9ff69bcf4",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "THLCH",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-10T20:35:22.560000Z",
+                    "modeled_cost_usd": "628.42"
+                  }
+                ],
+                "eta": "2025-10-10T20:35:22.560000Z",
+                "total_cost_usd": "3010.90",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-10-11T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": true,
+            "v2_minus_v1_eta_seconds": 0.0,
+            "v2_minus_v1_total_cost_usd": "0.00",
+            "historical_route_in_retained_v2_objectives": [
+              "MIN_COST",
+              "EARLIEST_ETA",
+              "MIN_LEGS"
+            ],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-da4bc9ff69bcf4",
+                "SGSIN",
+                "THLCH",
+                "2025-10-08T00:00:00Z",
+                "2025-10-10T20:35:22.56Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": true,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-EXP-000339",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-EXP-000339:L2"
+          ],
+          "v2": [
+            "PLAN-SHIP-EXP-000339:L2"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [],
+          "v2": [],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "PORT_CLOSURE_DEPARTURE_OVERLAP"
+          ],
+          "v2": [
+            "PORT_CLOSURE_DEPARTURE_OVERLAP"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_routes_checked": 1,
+          "candidate_service_ids": [
+            "SVC-EXP-0a46814e21d98e"
+          ],
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_original_suffix_schedule_check",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-10-14T17:39:41.76Z",
+                  "departure_time": "2025-10-08T00:00:00Z",
+                  "destination_port_id": "CNQIN",
+                  "modeled_cost_usd": 896.46,
+                  "origin_port_id": "SGSIN",
+                  "service_id": "SVC-EXP-0a46814e21d98e"
+                }
+              ],
+              "eta": "2025-10-14T17:39:41.760000+00:00",
+              "total_cost_usd": "2187.38",
+              "additional_cost_usd": "0.00",
+              "deadline": "2025-10-22T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-EXP-0a46814e21d98e",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "CNQIN",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-14T17:39:41.760000Z",
+                    "modeled_cost_usd": "896.46"
+                  }
+                ],
+                "eta": "2025-10-14T17:39:41.760000Z",
+                "total_cost_usd": "2187.38",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-EXP-0a46814e21d98e",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "CNQIN",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-14T17:39:41.760000Z",
+                    "modeled_cost_usd": "896.46"
+                  }
+                ],
+                "eta": "2025-10-14T17:39:41.760000Z",
+                "total_cost_usd": "2187.38",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-EXP-0a46814e21d98e",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "CNQIN",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-14T17:39:41.760000Z",
+                    "modeled_cost_usd": "896.46"
+                  }
+                ],
+                "eta": "2025-10-14T17:39:41.760000Z",
+                "total_cost_usd": "2187.38",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-10-22T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": true,
+            "v2_minus_v1_eta_seconds": 0.0,
+            "v2_minus_v1_total_cost_usd": "0.00",
+            "historical_route_in_retained_v2_objectives": [
+              "MIN_COST",
+              "EARLIEST_ETA",
+              "MIN_LEGS"
+            ],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-EXP-0a46814e21d98e",
+                "SGSIN",
+                "CNQIN",
+                "2025-10-08T00:00:00Z",
+                "2025-10-14T17:39:41.76Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": true,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      }
+    ],
+    "missing_information": {
+      "v1": [],
+      "v2_normalized": []
+    },
+    "methodology": {
+      "v1": "Independent reconstruction from raw canonical shipment, route-plan, service and port records using Decimal timestamp arithmetic. SC-001/SC-008 preserve the original remaining suffix; SC-004 uses a separate bounded DFS over directed canonical services. All schedule and constraint evidence is recomputed. No Phase 3/4 modules or saved execution outputs are read during generation.",
+      "v2": "Independently rescheduled the supplied original suffix. v2 enumerates and ranks timed alternatives."
+    },
+    "historical_comparison_result": "MATCH"
+  },
+  "SC-002": {
+    "scenario_id": "SC-002",
+    "historical_reference": "evaluation/ground_truth/SC-002.json",
+    "historical_reference_sha256": "e8268dbc2cfd92b1f22246c2877a703766fe99e177e47d4a8ddee38560472d61",
+    "benchmark_reference": "evaluation/benchmark_v2/scenarios/SC-002/reference.json",
+    "benchmark_reference_sha256": "dc50dd2c4bca5df83a32213e69fae15fc766d051ca68ca98661e5347e1f2e4fc",
+    "historical_comparison": "evaluation/comparisons/SC-002.json",
+    "historical_comparison_sha256": "d6d18d05259543439d4111e39b6d115a1ef5cd423cc5963675575b63cf9d570f",
+    "equivalent_fields": {
+      "structured_event": true,
+      "affected_membership": true,
+      "missing_information": true
+    },
+    "differences": [
+      {
+        "type": "REFERENCE_COVERAGE_AND_SEARCH_SCOPE",
+        "detail": "Scanned target arrivals and checked modeled recovery policy. v2 scans every plan and retains the unsupported arrival outcome."
+      }
+    ],
+    "unresolved_issues": [],
+    "requires_human_discrepancy_review": false,
+    "shipments": [
+      {
+        "shipment_id": "SHIP-000001",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000001:L1"
+          ],
+          "v2": [
+            "PLAN-SHIP-000001:L1"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [],
+          "v2": [],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "PORT_CLOSURE_ARRIVAL_OVERLAP"
+          ],
+          "v2": [
+            "PORT_CLOSURE_ARRIVAL_OVERLAP"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "OPERATOR_INTERVENTION_REQUIRED",
+        "v1_independent_feasibility": "UNKNOWN",
+        "v2_independent_classification": "OPERATOR_INTERVENTION_REQUIRED",
+        "equivalent_decision": "ESCALATE_TO_OPERATOR",
+        "v1_search_scope": null,
+        "v2_search_completeness": "NOT_SEARCHED",
+        "routes": []
+      }
+    ],
+    "missing_information": {
+      "v1": [
+        "Verified vessel position and movement/execution state at the closure time.",
+        "Carrier-authorized diversion options, if any, for reaching or bypassing SGSIN.",
+        "Supported arrival/holding/berthing procedure if waiting or delayed arrival is being considered."
+      ],
+      "v2_normalized": [
+        "ARRIVAL_HOLDING_BERTHING_POLICY",
+        "AUTHORIZED_DIVERSION_OPTIONS",
+        "VESSEL_POSITION_AND_EXECUTION_STATE"
+      ]
+    },
+    "methodology": {
+      "v1": "Independent raw-record reconstruction; no Phase 3/Phase 4 modules are imported or called to generate expected labels.",
+      "v2": "Scanned target arrivals and checked modeled recovery policy. v2 scans every plan and retains the unsupported arrival outcome."
+    },
+    "historical_comparison_result": "MATCH"
+  },
+  "SC-004": {
+    "scenario_id": "SC-004",
+    "historical_reference": "evaluation/ground_truth/SC-004.json",
+    "historical_reference_sha256": "1558838119ae149d6d571e7c6acae45180e71993f6099ba739e76804f8300310",
+    "benchmark_reference": "evaluation/benchmark_v2/scenarios/SC-004/reference.json",
+    "benchmark_reference_sha256": "0aaf66dbbad13f84a9ae062b68d50cef5dd5699f03dcc2eb7f051be940162348",
+    "historical_comparison": "evaluation/comparisons/SC-004.json",
+    "historical_comparison_sha256": "3d84222883c5e89c2643f6b4df7fdd7a51e308399f46fce4ce0d21be2b21badd",
+    "equivalent_fields": {
+      "structured_event": true,
+      "affected_membership": true,
+      "missing_information": true
+    },
+    "differences": [
+      {
+        "type": "REFERENCE_COVERAGE_AND_SEARCH_SCOPE",
+        "detail": "Bounded DFS selected a first feasible path and separately checked the NLRTM–KRPUS–CNSGH alternative. v2 completes the finite timed search and ranks retained alternatives."
+      },
+      {
+        "type": "FEASIBLE_ROUTE_SELECTION",
+        "detail": "v1 and v2 both preserve feasible routes. For SHIP-000005 the older selected suffix differs in ETA and cost from the independently ranked v2 route. Historical production independently passed, and its suffix matches v2 rank 1 under all three objectives."
+      }
+    ],
+    "unresolved_issues": [],
+    "requires_human_discrepancy_review": false,
+    "shipments": [
+      {
+        "shipment_id": "SHIP-000005",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000005:L2"
+          ],
+          "v2": [
+            "PLAN-SHIP-000005:L2"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [],
+          "v2": [],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          ],
+          "v2": [
+            "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_paths_checked": 1,
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "expanded_states": 19,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_bounded_directed_path_enumeration",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-01-24T07:37:55.2Z",
+                  "departure_time": "2025-01-22T00:00:00Z",
+                  "destination_port_id": "NOOSL",
+                  "modeled_cost_usd": 591.1,
+                  "origin_port_id": "NLRTM",
+                  "service_id": "SVC-0e91cc9f4ac5a5"
+                },
+                {
+                  "arrival_time": "2025-01-31T02:17:48.48Z",
+                  "departure_time": "2025-01-29T00:00:00Z",
+                  "destination_port_id": "DEHAM",
+                  "modeled_cost_usd": 575.74,
+                  "origin_port_id": "NOOSL",
+                  "service_id": "SVC-f068e1d508611f"
+                },
+                {
+                  "arrival_time": "2025-02-25T23:40:33.6Z",
+                  "departure_time": "2025-02-05T00:00:00Z",
+                  "destination_port_id": "SGSIN",
+                  "modeled_cost_usd": 1881.46,
+                  "origin_port_id": "DEHAM",
+                  "service_id": "SVC-1f1529ded2433e"
+                },
+                {
+                  "arrival_time": "2025-03-11T02:58:24.96Z",
+                  "departure_time": "2025-03-05T00:00:00Z",
+                  "destination_port_id": "CNSGH",
+                  "modeled_cost_usd": 854.16,
+                  "origin_port_id": "SGSIN",
+                  "service_id": "SVC-c88aa6c1b50312"
+                }
+              ],
+              "eta": "2025-03-11T02:58:24.960000+00:00",
+              "total_cost_usd": "4490.26",
+              "additional_cost_usd": "1207.04",
+              "deadline": "2025-03-21T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-d132cd5e4d7b5a",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "KRPUS",
+                    "departure_time": "2025-01-22T00:00:00.000000Z",
+                    "arrival_time": "2025-02-17T06:19:17.760000Z",
+                    "modeled_cost_usd": "2246.20"
+                  },
+                  {
+                    "service_id": "SVC-eec16d7fc4cfb0",
+                    "origin_port_id": "KRPUS",
+                    "destination_port_id": "CNSGH",
+                    "departure_time": "2025-02-19T00:00:00.000000Z",
+                    "arrival_time": "2025-02-21T02:03:33.120000Z",
+                    "modeled_cost_usd": "575.06"
+                  }
+                ],
+                "eta": "2025-02-21T02:03:33.120000Z",
+                "total_cost_usd": "3409.06",
+                "additional_cost_usd": "125.84",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-d132cd5e4d7b5a",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "KRPUS",
+                    "departure_time": "2025-01-22T00:00:00.000000Z",
+                    "arrival_time": "2025-02-17T06:19:17.760000Z",
+                    "modeled_cost_usd": "2246.20"
+                  },
+                  {
+                    "service_id": "SVC-eec16d7fc4cfb0",
+                    "origin_port_id": "KRPUS",
+                    "destination_port_id": "CNSGH",
+                    "departure_time": "2025-02-19T00:00:00.000000Z",
+                    "arrival_time": "2025-02-21T02:03:33.120000Z",
+                    "modeled_cost_usd": "575.06"
+                  }
+                ],
+                "eta": "2025-02-21T02:03:33.120000Z",
+                "total_cost_usd": "3409.06",
+                "additional_cost_usd": "125.84",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-d132cd5e4d7b5a",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "KRPUS",
+                    "departure_time": "2025-01-22T00:00:00.000000Z",
+                    "arrival_time": "2025-02-17T06:19:17.760000Z",
+                    "modeled_cost_usd": "2246.20"
+                  },
+                  {
+                    "service_id": "SVC-eec16d7fc4cfb0",
+                    "origin_port_id": "KRPUS",
+                    "destination_port_id": "CNSGH",
+                    "departure_time": "2025-02-19T00:00:00.000000Z",
+                    "arrival_time": "2025-02-21T02:03:33.120000Z",
+                    "modeled_cost_usd": "575.06"
+                  }
+                ],
+                "eta": "2025-02-21T02:03:33.120000Z",
+                "total_cost_usd": "3409.06",
+                "additional_cost_usd": "125.84",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-03-21T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": false,
+            "v2_minus_v1_eta_seconds": -1558491.84,
+            "v2_minus_v1_total_cost_usd": "-1081.20",
+            "historical_route_in_retained_v2_objectives": [],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-d132cd5e4d7b5a",
+                "NLRTM",
+                "KRPUS",
+                "2025-01-22T00:00:00Z",
+                "2025-02-17T06:19:17.76Z"
+              ],
+              [
+                "SVC-eec16d7fc4cfb0",
+                "KRPUS",
+                "CNSGH",
+                "2025-02-19T00:00:00Z",
+                "2025-02-21T02:03:33.12Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": true,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000320",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000320:L2"
+          ],
+          "v2": [
+            "PLAN-SHIP-000320:L2"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [],
+          "v2": [],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          ],
+          "v2": [
+            "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_paths_checked": 1,
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "expanded_states": 55,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_bounded_directed_path_enumeration",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-01-23T13:47:16.8Z",
+                  "departure_time": "2025-01-22T00:00:00Z",
+                  "destination_port_id": "FRLEH",
+                  "modeled_cost_usd": 539.7,
+                  "origin_port_id": "NLRTM",
+                  "service_id": "SVC-84df03a882c74b"
+                },
+                {
+                  "arrival_time": "2025-02-17T22:35:45.6Z",
+                  "departure_time": "2025-01-29T00:00:00Z",
+                  "destination_port_id": "SGSIN",
+                  "modeled_cost_usd": 1809.24,
+                  "origin_port_id": "FRLEH",
+                  "service_id": "SVC-1545ad8a7d31c5"
+                },
+                {
+                  "arrival_time": "2025-02-26T19:23:05.28Z",
+                  "departure_time": "2025-02-19T00:00:00Z",
+                  "destination_port_id": "JPYOK",
+                  "modeled_cost_usd": 970.54,
+                  "origin_port_id": "SGSIN",
+                  "service_id": "SVC-9487ce0240e2d0"
+                }
+              ],
+              "eta": "2025-02-26T19:23:05.280000+00:00",
+              "total_cost_usd": "3907.28",
+              "additional_cost_usd": "507.68",
+              "deadline": "2025-02-27T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-d132cd5e4d7b5a",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "KRPUS",
+                    "departure_time": "2025-01-22T00:00:00.000000Z",
+                    "arrival_time": "2025-02-17T06:19:17.760000Z",
+                    "modeled_cost_usd": "2246.20"
+                  },
+                  {
+                    "service_id": "SVC-d6b84373237ec5",
+                    "origin_port_id": "KRPUS",
+                    "destination_port_id": "JPYOK",
+                    "departure_time": "2025-02-19T00:00:00.000000Z",
+                    "arrival_time": "2025-02-21T12:32:24.000000Z",
+                    "modeled_cost_usd": "605.24"
+                  }
+                ],
+                "eta": "2025-02-21T12:32:24.000000Z",
+                "total_cost_usd": "3439.24",
+                "additional_cost_usd": "39.64",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-d132cd5e4d7b5a",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "KRPUS",
+                    "departure_time": "2025-01-22T00:00:00.000000Z",
+                    "arrival_time": "2025-02-17T06:19:17.760000Z",
+                    "modeled_cost_usd": "2246.20"
+                  },
+                  {
+                    "service_id": "SVC-d6b84373237ec5",
+                    "origin_port_id": "KRPUS",
+                    "destination_port_id": "JPYOK",
+                    "departure_time": "2025-02-19T00:00:00.000000Z",
+                    "arrival_time": "2025-02-21T12:32:24.000000Z",
+                    "modeled_cost_usd": "605.24"
+                  }
+                ],
+                "eta": "2025-02-21T12:32:24.000000Z",
+                "total_cost_usd": "3439.24",
+                "additional_cost_usd": "39.64",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-d132cd5e4d7b5a",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "KRPUS",
+                    "departure_time": "2025-01-22T00:00:00.000000Z",
+                    "arrival_time": "2025-02-17T06:19:17.760000Z",
+                    "modeled_cost_usd": "2246.20"
+                  },
+                  {
+                    "service_id": "SVC-d6b84373237ec5",
+                    "origin_port_id": "KRPUS",
+                    "destination_port_id": "JPYOK",
+                    "departure_time": "2025-02-19T00:00:00.000000Z",
+                    "arrival_time": "2025-02-21T12:32:24.000000Z",
+                    "modeled_cost_usd": "605.24"
+                  }
+                ],
+                "eta": "2025-02-21T12:32:24.000000Z",
+                "total_cost_usd": "3439.24",
+                "additional_cost_usd": "39.64",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-02-27T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": false,
+            "v2_minus_v1_eta_seconds": -456641.28,
+            "v2_minus_v1_total_cost_usd": "-468.04",
+            "historical_route_in_retained_v2_objectives": [
+              "MIN_COST",
+              "EARLIEST_ETA",
+              "MIN_LEGS"
+            ],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-d132cd5e4d7b5a",
+                "NLRTM",
+                "KRPUS",
+                "2025-01-22T00:00:00Z",
+                "2025-02-17T06:19:17.76Z"
+              ],
+              [
+                "SVC-d6b84373237ec5",
+                "KRPUS",
+                "JPYOK",
+                "2025-02-19T00:00:00Z",
+                "2025-02-21T12:32:24Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": true,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000417",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000417:L2"
+          ],
+          "v2": [
+            "PLAN-SHIP-000417:L2"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [],
+          "v2": [],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          ],
+          "v2": [
+            "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_paths_checked": 1,
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "expanded_states": 55,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_bounded_directed_path_enumeration",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-01-30T13:47:16.8Z",
+                  "departure_time": "2025-01-29T00:00:00Z",
+                  "destination_port_id": "FRLEH",
+                  "modeled_cost_usd": 1079.4,
+                  "origin_port_id": "NLRTM",
+                  "service_id": "SVC-84df03a882c74b"
+                },
+                {
+                  "arrival_time": "2025-02-24T22:35:45.6Z",
+                  "departure_time": "2025-02-05T00:00:00Z",
+                  "destination_port_id": "SGSIN",
+                  "modeled_cost_usd": 3618.48,
+                  "origin_port_id": "FRLEH",
+                  "service_id": "SVC-1545ad8a7d31c5"
+                },
+                {
+                  "arrival_time": "2025-03-05T19:23:05.28Z",
+                  "departure_time": "2025-02-26T00:00:00Z",
+                  "destination_port_id": "JPYOK",
+                  "modeled_cost_usd": 1941.08,
+                  "origin_port_id": "SGSIN",
+                  "service_id": "SVC-9487ce0240e2d0"
+                }
+              ],
+              "eta": "2025-03-05T19:23:05.280000+00:00",
+              "total_cost_usd": "8531.00",
+              "additional_cost_usd": "1015.36",
+              "deadline": "2025-03-06T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-d132cd5e4d7b5a",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "KRPUS",
+                    "departure_time": "2025-01-29T00:00:00.000000Z",
+                    "arrival_time": "2025-02-24T06:19:17.760000Z",
+                    "modeled_cost_usd": "4492.40"
+                  },
+                  {
+                    "service_id": "SVC-d6b84373237ec5",
+                    "origin_port_id": "KRPUS",
+                    "destination_port_id": "JPYOK",
+                    "departure_time": "2025-02-26T00:00:00.000000Z",
+                    "arrival_time": "2025-02-28T12:32:24.000000Z",
+                    "modeled_cost_usd": "1210.48"
+                  }
+                ],
+                "eta": "2025-02-28T12:32:24.000000Z",
+                "total_cost_usd": "7594.92",
+                "additional_cost_usd": "79.28",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-d132cd5e4d7b5a",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "KRPUS",
+                    "departure_time": "2025-01-29T00:00:00.000000Z",
+                    "arrival_time": "2025-02-24T06:19:17.760000Z",
+                    "modeled_cost_usd": "4492.40"
+                  },
+                  {
+                    "service_id": "SVC-d6b84373237ec5",
+                    "origin_port_id": "KRPUS",
+                    "destination_port_id": "JPYOK",
+                    "departure_time": "2025-02-26T00:00:00.000000Z",
+                    "arrival_time": "2025-02-28T12:32:24.000000Z",
+                    "modeled_cost_usd": "1210.48"
+                  }
+                ],
+                "eta": "2025-02-28T12:32:24.000000Z",
+                "total_cost_usd": "7594.92",
+                "additional_cost_usd": "79.28",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-d132cd5e4d7b5a",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "KRPUS",
+                    "departure_time": "2025-01-29T00:00:00.000000Z",
+                    "arrival_time": "2025-02-24T06:19:17.760000Z",
+                    "modeled_cost_usd": "4492.40"
+                  },
+                  {
+                    "service_id": "SVC-d6b84373237ec5",
+                    "origin_port_id": "KRPUS",
+                    "destination_port_id": "JPYOK",
+                    "departure_time": "2025-02-26T00:00:00.000000Z",
+                    "arrival_time": "2025-02-28T12:32:24.000000Z",
+                    "modeled_cost_usd": "1210.48"
+                  }
+                ],
+                "eta": "2025-02-28T12:32:24.000000Z",
+                "total_cost_usd": "7594.92",
+                "additional_cost_usd": "79.28",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-03-06T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": false,
+            "v2_minus_v1_eta_seconds": -456641.28,
+            "v2_minus_v1_total_cost_usd": "-936.08",
+            "historical_route_in_retained_v2_objectives": [
+              "MIN_COST",
+              "EARLIEST_ETA",
+              "MIN_LEGS"
+            ],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-d132cd5e4d7b5a",
+                "NLRTM",
+                "KRPUS",
+                "2025-01-29T00:00:00Z",
+                "2025-02-24T06:19:17.76Z"
+              ],
+              [
+                "SVC-d6b84373237ec5",
+                "KRPUS",
+                "JPYOK",
+                "2025-02-26T00:00:00Z",
+                "2025-02-28T12:32:24Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": true,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000637",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000637:L2"
+          ],
+          "v2": [
+            "PLAN-SHIP-000637:L2"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [],
+          "v2": [],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          ],
+          "v2": [
+            "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_paths_checked": 1,
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "expanded_states": 12,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_bounded_directed_path_enumeration",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-01-24T07:37:55.2Z",
+                  "departure_time": "2025-01-22T00:00:00Z",
+                  "destination_port_id": "NOOSL",
+                  "modeled_cost_usd": 1182.2,
+                  "origin_port_id": "NLRTM",
+                  "service_id": "SVC-0e91cc9f4ac5a5"
+                },
+                {
+                  "arrival_time": "2025-01-31T02:17:48.48Z",
+                  "departure_time": "2025-01-29T00:00:00Z",
+                  "destination_port_id": "DEHAM",
+                  "modeled_cost_usd": 1151.48,
+                  "origin_port_id": "NOOSL",
+                  "service_id": "SVC-f068e1d508611f"
+                },
+                {
+                  "arrival_time": "2025-02-25T23:40:33.6Z",
+                  "departure_time": "2025-02-05T00:00:00Z",
+                  "destination_port_id": "SGSIN",
+                  "modeled_cost_usd": 3762.92,
+                  "origin_port_id": "DEHAM",
+                  "service_id": "SVC-1f1529ded2433e"
+                },
+                {
+                  "arrival_time": "2025-03-12T19:23:05.28Z",
+                  "departure_time": "2025-03-05T00:00:00Z",
+                  "destination_port_id": "JPYOK",
+                  "modeled_cost_usd": 1941.08,
+                  "origin_port_id": "SGSIN",
+                  "service_id": "SVC-9487ce0240e2d0"
+                }
+              ],
+              "eta": "2025-03-12T19:23:05.280000+00:00",
+              "total_cost_usd": "9608.76",
+              "additional_cost_usd": "2414.08",
+              "deadline": "2025-03-22T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-d132cd5e4d7b5a",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "KRPUS",
+                    "departure_time": "2025-01-22T00:00:00.000000Z",
+                    "arrival_time": "2025-02-17T06:19:17.760000Z",
+                    "modeled_cost_usd": "4492.40"
+                  },
+                  {
+                    "service_id": "SVC-d6b84373237ec5",
+                    "origin_port_id": "KRPUS",
+                    "destination_port_id": "JPYOK",
+                    "departure_time": "2025-02-19T00:00:00.000000Z",
+                    "arrival_time": "2025-02-21T12:32:24.000000Z",
+                    "modeled_cost_usd": "1210.48"
+                  }
+                ],
+                "eta": "2025-02-21T12:32:24.000000Z",
+                "total_cost_usd": "7273.96",
+                "additional_cost_usd": "79.28",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-d132cd5e4d7b5a",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "KRPUS",
+                    "departure_time": "2025-01-22T00:00:00.000000Z",
+                    "arrival_time": "2025-02-17T06:19:17.760000Z",
+                    "modeled_cost_usd": "4492.40"
+                  },
+                  {
+                    "service_id": "SVC-d6b84373237ec5",
+                    "origin_port_id": "KRPUS",
+                    "destination_port_id": "JPYOK",
+                    "departure_time": "2025-02-19T00:00:00.000000Z",
+                    "arrival_time": "2025-02-21T12:32:24.000000Z",
+                    "modeled_cost_usd": "1210.48"
+                  }
+                ],
+                "eta": "2025-02-21T12:32:24.000000Z",
+                "total_cost_usd": "7273.96",
+                "additional_cost_usd": "79.28",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-d132cd5e4d7b5a",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "KRPUS",
+                    "departure_time": "2025-01-22T00:00:00.000000Z",
+                    "arrival_time": "2025-02-17T06:19:17.760000Z",
+                    "modeled_cost_usd": "4492.40"
+                  },
+                  {
+                    "service_id": "SVC-d6b84373237ec5",
+                    "origin_port_id": "KRPUS",
+                    "destination_port_id": "JPYOK",
+                    "departure_time": "2025-02-19T00:00:00.000000Z",
+                    "arrival_time": "2025-02-21T12:32:24.000000Z",
+                    "modeled_cost_usd": "1210.48"
+                  }
+                ],
+                "eta": "2025-02-21T12:32:24.000000Z",
+                "total_cost_usd": "7273.96",
+                "additional_cost_usd": "79.28",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-03-22T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": false,
+            "v2_minus_v1_eta_seconds": -1666241.28,
+            "v2_minus_v1_total_cost_usd": "-2334.80",
+            "historical_route_in_retained_v2_objectives": [],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-d132cd5e4d7b5a",
+                "NLRTM",
+                "KRPUS",
+                "2025-01-22T00:00:00Z",
+                "2025-02-17T06:19:17.76Z"
+              ],
+              [
+                "SVC-d6b84373237ec5",
+                "KRPUS",
+                "JPYOK",
+                "2025-02-19T00:00:00Z",
+                "2025-02-21T12:32:24Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": true,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000930",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000930:L2"
+          ],
+          "v2": [
+            "PLAN-SHIP-000930:L2"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [],
+          "v2": [],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          ],
+          "v2": [
+            "SERVICE_SUSPENSION_DEPARTURE_OVERLAP"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_paths_checked": 1,
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "expanded_states": 43,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_bounded_directed_path_enumeration",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-02-06T17:21:15.84Z",
+                  "departure_time": "2025-02-05T00:00:00Z",
+                  "destination_port_id": "DEHAM",
+                  "modeled_cost_usd": 1099.96,
+                  "origin_port_id": "NLRTM",
+                  "service_id": "SVC-534311f36a1cb7"
+                },
+                {
+                  "arrival_time": "2025-03-04T23:40:33.6Z",
+                  "departure_time": "2025-02-12T00:00:00Z",
+                  "destination_port_id": "SGSIN",
+                  "modeled_cost_usd": 3762.92,
+                  "origin_port_id": "DEHAM",
+                  "service_id": "SVC-1f1529ded2433e"
+                },
+                {
+                  "arrival_time": "2025-03-18T02:58:24.96Z",
+                  "departure_time": "2025-03-12T00:00:00Z",
+                  "destination_port_id": "CNSGH",
+                  "modeled_cost_usd": 1708.32,
+                  "origin_port_id": "SGSIN",
+                  "service_id": "SVC-c88aa6c1b50312"
+                }
+              ],
+              "eta": "2025-03-18T02:58:24.960000+00:00",
+              "total_cost_usd": "7753.40",
+              "additional_cost_usd": "1180.36",
+              "deadline": "2025-03-19T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-e3ab1786547e47",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "SGSIN",
+                    "departure_time": "2025-02-12T00:00:00.000000Z",
+                    "arrival_time": "2025-03-04T09:42:54.720000Z",
+                    "modeled_cost_usd": "3682.52"
+                  },
+                  {
+                    "service_id": "SVC-c88aa6c1b50312",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "CNSGH",
+                    "departure_time": "2025-03-05T00:00:00.000000Z",
+                    "arrival_time": "2025-03-11T02:58:24.960000Z",
+                    "modeled_cost_usd": "1708.32"
+                  }
+                ],
+                "eta": "2025-03-11T02:58:24.960000Z",
+                "total_cost_usd": "6573.04",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-d132cd5e4d7b5a",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "KRPUS",
+                    "departure_time": "2025-02-05T00:00:00.000000Z",
+                    "arrival_time": "2025-03-03T06:19:17.760000Z",
+                    "modeled_cost_usd": "4492.40"
+                  },
+                  {
+                    "service_id": "SVC-eec16d7fc4cfb0",
+                    "origin_port_id": "KRPUS",
+                    "destination_port_id": "CNSGH",
+                    "departure_time": "2025-03-05T00:00:00.000000Z",
+                    "arrival_time": "2025-03-07T02:03:33.120000Z",
+                    "modeled_cost_usd": "1150.12"
+                  }
+                ],
+                "eta": "2025-03-07T02:03:33.120000Z",
+                "total_cost_usd": "6824.72",
+                "additional_cost_usd": "251.68",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-e3ab1786547e47",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "SGSIN",
+                    "departure_time": "2025-02-12T00:00:00.000000Z",
+                    "arrival_time": "2025-03-04T09:42:54.720000Z",
+                    "modeled_cost_usd": "3682.52"
+                  },
+                  {
+                    "service_id": "SVC-c88aa6c1b50312",
+                    "origin_port_id": "SGSIN",
+                    "destination_port_id": "CNSGH",
+                    "departure_time": "2025-03-05T00:00:00.000000Z",
+                    "arrival_time": "2025-03-11T02:58:24.960000Z",
+                    "modeled_cost_usd": "1708.32"
+                  }
+                ],
+                "eta": "2025-03-11T02:58:24.960000Z",
+                "total_cost_usd": "6573.04",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-03-19T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": false,
+            "v2_minus_v1_eta_seconds": -604800.0,
+            "v2_minus_v1_total_cost_usd": "-1180.36",
+            "historical_route_in_retained_v2_objectives": [],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-e3ab1786547e47",
+                "NLRTM",
+                "SGSIN",
+                "2025-02-12T00:00:00Z",
+                "2025-03-04T09:42:54.72Z"
+              ],
+              [
+                "SVC-c88aa6c1b50312",
+                "SGSIN",
+                "CNSGH",
+                "2025-03-05T00:00:00Z",
+                "2025-03-11T02:58:24.96Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": false,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      }
+    ],
+    "missing_information": {
+      "v1": [],
+      "v2_normalized": []
+    },
+    "methodology": {
+      "v1": "Independent reconstruction from raw canonical shipment, route-plan, service and port records using Decimal timestamp arithmetic. SC-001/SC-008 preserve the original remaining suffix; SC-004 uses a separate bounded DFS over directed canonical services. All schedule and constraint evidence is recomputed. No Phase 3/4 modules or saved execution outputs are read during generation.",
+      "v2": "Bounded DFS selected a first feasible path and separately checked the NLRTM–KRPUS–CNSGH alternative. v2 completes the finite timed search and ranks retained alternatives."
+    },
+    "historical_comparison_result": "MISMATCH"
+  },
+  "SC-007": {
+    "scenario_id": "SC-007",
+    "historical_reference": "evaluation/ground_truth/SC-007.json",
+    "historical_reference_sha256": "c63a90ca7d370adf9b19e994d422f21f930e6cd413c840fd0d50a5a01a704a1a",
+    "benchmark_reference": "evaluation/benchmark_v2/scenarios/SC-007/reference.json",
+    "benchmark_reference_sha256": "a4573b55d9925753e4bdf389243669df28749efbfc0fe015c0bd9b19cb66d2be",
+    "historical_comparison": "evaluation/comparisons/SC-007.json",
+    "historical_comparison_sha256": "d5b8e7d30d66f4731486e3049e113f047ca489af1499ee270d88e777898fbb37",
+    "equivalent_fields": {
+      "structured_event": true,
+      "affected_membership": true,
+      "missing_information": true
+    },
+    "differences": [
+      {
+        "type": "REFERENCE_COVERAGE_AND_SEARCH_SCOPE",
+        "detail": "Reconstructed fixed departures from canonical legs. The one-hour inbound delay leaves 4,625.28 seconds of transfer slack. The corrected v2 final ETA matches v1 at 2025-10-24T08:45:44.640000Z."
+      },
+      {
+        "type": "FIXED_PLAN_TIMELINE",
+        "shipment_id": "SHIP-000001",
+        "detail": "The prior v2 timeline carried the inbound delay onto the unchanged downstream departure. B1.1 applies delay on the directly affected leg and recomputes the downstream connection against its fixed departure.",
+        "v1_eta": "2025-10-24T08:45:44.640000+00:00",
+        "v2_eta": "2025-10-24T08:45:44.640000+00:00",
+        "v1_deadline": "2025-11-01T00:00:00Z",
+        "v2_deadline": "2025-11-01T00:00:00.000000Z",
+        "v1_deadline_met": true,
+        "v2_deadline_met": true,
+        "v2_minus_v1_seconds": 0.0,
+        "deadline_slack_seconds": 659655.36
+      }
+    ],
+    "unresolved_issues": [],
+    "requires_human_discrepancy_review": false,
+    "shipments": [
+      {
+        "shipment_id": "SHIP-000001",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000001:L2"
+          ],
+          "v2": [
+            "PLAN-SHIP-000001:L2"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [
+            "PLAN-SHIP-000001:L3"
+          ],
+          "v2": [
+            "PLAN-SHIP-000001:L3"
+          ],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "RECOVERED_CONNECTION",
+            "SERVICE_DELAY_DEPARTURE_OVERLAP"
+          ],
+          "v2": [
+            "RECOVERED_CONNECTION",
+            "SERVICE_DELAY_DEPARTURE_OVERLAP"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "NO_REROUTE_REQUIRED",
+        "v1_independent_feasibility": "NOT_APPLICABLE",
+        "v2_independent_classification": "NO_REROUTE_REQUIRED",
+        "equivalent_decision": "RETAIN_FIXED_PLAN",
+        "v1_search_scope": null,
+        "v2_search_completeness": "NOT_SEARCHED",
+        "routes": []
+      }
+    ],
+    "missing_information": {
+      "v1": [],
+      "v2_normalized": []
+    },
+    "methodology": {
+      "v1": "Independent raw-record reconstruction; no Phase 3/Phase 4 modules are imported or called to generate expected labels.",
+      "v2": "Reconstructed fixed departures from canonical legs. The one-hour inbound delay leaves 4,625.28 seconds of transfer slack. The corrected v2 final ETA matches v1 at 2025-10-24T08:45:44.640000Z."
+    },
+    "historical_comparison_result": "MATCH"
+  },
+  "SC-008": {
+    "scenario_id": "SC-008",
+    "historical_reference": "evaluation/ground_truth/SC-008.json",
+    "historical_reference_sha256": "448ea89b129098bb2f21de79636c6f7005d45b35067ac89015e3dcbd829dcf79",
+    "benchmark_reference": "evaluation/benchmark_v2/scenarios/SC-008/reference.json",
+    "benchmark_reference_sha256": "45cd6e91ef75b2480ded20a55a58ff4b5c504bf12bf5c7ae111263a45e7fb87d",
+    "historical_comparison": "evaluation/comparisons/SC-008.json",
+    "historical_comparison_sha256": "b55a2c07329dfbf34ac7c3339fdabde1aebf6284a894aca0f431bc8255dc23f4",
+    "equivalent_fields": {
+      "structured_event": true,
+      "affected_membership": true,
+      "missing_information": true
+    },
+    "differences": [
+      {
+        "type": "REFERENCE_COVERAGE_AND_SEARCH_SCOPE",
+        "detail": "Independently rescheduled the original suffix after a missed connection. v2 enumerates and ranks timed alternatives."
+      }
+    ],
+    "unresolved_issues": [],
+    "requires_human_discrepancy_review": false,
+    "shipments": [
+      {
+        "shipment_id": "SHIP-000026",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000026:L2"
+          ],
+          "v2": [
+            "PLAN-SHIP-000026:L2"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [
+            "PLAN-SHIP-000026:L3"
+          ],
+          "v2": [
+            "PLAN-SHIP-000026:L3"
+          ],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "UNRESOLVED_CONNECTION"
+          ],
+          "v2": [
+            "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "UNRESOLVED_CONNECTION"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_routes_checked": 1,
+          "candidate_service_ids": [
+            "SVC-deda6d6189fe29"
+          ],
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_original_suffix_schedule_check",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-10-13T03:08:47.04Z",
+                  "departure_time": "2025-10-08T00:00:00Z",
+                  "destination_port_id": "ESPNY",
+                  "modeled_cost_usd": 1571.08,
+                  "origin_port_id": "NLRTM",
+                  "service_id": "SVC-deda6d6189fe29"
+                }
+              ],
+              "eta": "2025-10-13T03:08:47.040000+00:00",
+              "total_cost_usd": "6961.92",
+              "additional_cost_usd": "0.00",
+              "deadline": "2025-10-14T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-deda6d6189fe29",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "ESPNY",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-13T03:08:47.040000Z",
+                    "modeled_cost_usd": "1571.08"
+                  }
+                ],
+                "eta": "2025-10-13T03:08:47.040000Z",
+                "total_cost_usd": "6961.92",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-deda6d6189fe29",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "ESPNY",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-13T03:08:47.040000Z",
+                    "modeled_cost_usd": "1571.08"
+                  }
+                ],
+                "eta": "2025-10-13T03:08:47.040000Z",
+                "total_cost_usd": "6961.92",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-deda6d6189fe29",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "ESPNY",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-13T03:08:47.040000Z",
+                    "modeled_cost_usd": "1571.08"
+                  }
+                ],
+                "eta": "2025-10-13T03:08:47.040000Z",
+                "total_cost_usd": "6961.92",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-10-14T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": true,
+            "v2_minus_v1_eta_seconds": 0.0,
+            "v2_minus_v1_total_cost_usd": "0.00",
+            "historical_route_in_retained_v2_objectives": [
+              "MIN_COST",
+              "EARLIEST_ETA",
+              "MIN_LEGS"
+            ],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-deda6d6189fe29",
+                "NLRTM",
+                "ESPNY",
+                "2025-10-08T00:00:00Z",
+                "2025-10-13T03:08:47.04Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": true,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000424",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000424:L2"
+          ],
+          "v2": [
+            "PLAN-SHIP-000424:L2"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [
+            "PLAN-SHIP-000424:L3"
+          ],
+          "v2": [
+            "PLAN-SHIP-000424:L3"
+          ],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "UNRESOLVED_CONNECTION"
+          ],
+          "v2": [
+            "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "UNRESOLVED_CONNECTION"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_routes_checked": 1,
+          "candidate_service_ids": [
+            "SVC-ef695c2f893320"
+          ],
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_original_suffix_schedule_check",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-10-10T06:28:56.64Z",
+                  "departure_time": "2025-10-08T00:00:00Z",
+                  "destination_port_id": "GBBPT",
+                  "modeled_cost_usd": 293.9,
+                  "origin_port_id": "NLRTM",
+                  "service_id": "SVC-ef695c2f893320"
+                }
+              ],
+              "eta": "2025-10-10T06:28:56.640000+00:00",
+              "total_cost_usd": "1641.61",
+              "additional_cost_usd": "0.00",
+              "deadline": "2025-10-11T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-ef695c2f893320",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "GBBPT",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-10T06:28:56.640000Z",
+                    "modeled_cost_usd": "293.90"
+                  }
+                ],
+                "eta": "2025-10-10T06:28:56.640000Z",
+                "total_cost_usd": "1641.61",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-ef695c2f893320",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "GBBPT",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-10T06:28:56.640000Z",
+                    "modeled_cost_usd": "293.90"
+                  }
+                ],
+                "eta": "2025-10-10T06:28:56.640000Z",
+                "total_cost_usd": "1641.61",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-ef695c2f893320",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "GBBPT",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-10T06:28:56.640000Z",
+                    "modeled_cost_usd": "293.90"
+                  }
+                ],
+                "eta": "2025-10-10T06:28:56.640000Z",
+                "total_cost_usd": "1641.61",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-10-11T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": true,
+            "v2_minus_v1_eta_seconds": 0.0,
+            "v2_minus_v1_total_cost_usd": "0.00",
+            "historical_route_in_retained_v2_objectives": [
+              "MIN_COST",
+              "EARLIEST_ETA",
+              "MIN_LEGS"
+            ],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-ef695c2f893320",
+                "NLRTM",
+                "GBBPT",
+                "2025-10-08T00:00:00Z",
+                "2025-10-10T06:28:56.64Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": true,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      },
+      {
+        "shipment_id": "SHIP-000741",
+        "direct_legs": {
+          "v1": [
+            "PLAN-SHIP-000741:L2"
+          ],
+          "v2": [
+            "PLAN-SHIP-000741:L2"
+          ],
+          "equivalent": true
+        },
+        "indirect_legs": {
+          "v1": [
+            "PLAN-SHIP-000741:L3"
+          ],
+          "v2": [
+            "PLAN-SHIP-000741:L3"
+          ],
+          "equivalent": true
+        },
+        "reason_codes": {
+          "v1": [
+            "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "UNRESOLVED_CONNECTION"
+          ],
+          "v2": [
+            "SERVICE_DELAY_DEPARTURE_OVERLAP",
+            "UNRESOLVED_CONNECTION"
+          ],
+          "equivalent": true
+        },
+        "v1_recovery_status": "RECOVERED",
+        "v1_independent_feasibility": "FEASIBLE",
+        "v2_independent_classification": "FEASIBLE_RECOVERY",
+        "equivalent_decision": "RECOMMEND_FEASIBLE_RECOVERY",
+        "v1_search_scope": {
+          "candidate_routes_checked": 1,
+          "candidate_service_ids": [
+            "SVC-ef695c2f893320"
+          ],
+          "departures_per_service": 3,
+          "exhaustive_global_search": false,
+          "horizon_days": 180,
+          "max_hops": 4,
+          "method": "independent_original_suffix_schedule_check",
+          "search_limited": false
+        },
+        "v2_search_completeness": "EXHAUSTIVE_WITHIN_DECLARED_SCOPE",
+        "routes": [
+          {
+            "historical_selected": {
+              "timed_suffix": [
+                {
+                  "arrival_time": "2025-10-10T06:28:56.64Z",
+                  "departure_time": "2025-10-08T00:00:00Z",
+                  "destination_port_id": "GBBPT",
+                  "modeled_cost_usd": 1175.6,
+                  "origin_port_id": "NLRTM",
+                  "service_id": "SVC-ef695c2f893320"
+                }
+              ],
+              "eta": "2025-10-10T06:28:56.640000+00:00",
+              "total_cost_usd": "6566.44",
+              "additional_cost_usd": "0.00",
+              "deadline": "2025-11-03T00:00:00Z",
+              "deadline_met": true,
+              "independently_feasible": true
+            },
+            "v2_rank1_by_objective": {
+              "MIN_COST": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-ef695c2f893320",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "GBBPT",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-10T06:28:56.640000Z",
+                    "modeled_cost_usd": "1175.60"
+                  }
+                ],
+                "eta": "2025-10-10T06:28:56.640000Z",
+                "total_cost_usd": "6566.44",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "EARLIEST_ETA": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-ef695c2f893320",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "GBBPT",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-10T06:28:56.640000Z",
+                    "modeled_cost_usd": "1175.60"
+                  }
+                ],
+                "eta": "2025-10-10T06:28:56.640000Z",
+                "total_cost_usd": "6566.44",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              },
+              "MIN_LEGS": {
+                "suffix": [
+                  {
+                    "service_id": "SVC-ef695c2f893320",
+                    "origin_port_id": "NLRTM",
+                    "destination_port_id": "GBBPT",
+                    "departure_time": "2025-10-08T00:00:00.000000Z",
+                    "arrival_time": "2025-10-10T06:28:56.640000Z",
+                    "modeled_cost_usd": "1175.60"
+                  }
+                ],
+                "eta": "2025-10-10T06:28:56.640000Z",
+                "total_cost_usd": "6566.44",
+                "additional_cost_usd": "0.00",
+                "validation": "PASS"
+              }
+            },
+            "v2_deadline": "2025-11-03T00:00:00.000000Z",
+            "deadlines_agree": true,
+            "same_timed_suffix_as_v2_min_cost": true,
+            "v2_minus_v1_eta_seconds": 0.0,
+            "v2_minus_v1_total_cost_usd": "0.00",
+            "historical_route_in_retained_v2_objectives": [
+              "MIN_COST",
+              "EARLIEST_ETA",
+              "MIN_LEGS"
+            ],
+            "prior_production_route_independently_feasible": true,
+            "prior_production_timed_suffix": [
+              [
+                "SVC-ef695c2f893320",
+                "NLRTM",
+                "GBBPT",
+                "2025-10-08T00:00:00Z",
+                "2025-10-10T06:28:56.64Z"
+              ]
+            ],
+            "prior_production_matches_v2_rank1": {
+              "MIN_COST": true,
+              "EARLIEST_ETA": true,
+              "MIN_LEGS": true
+            }
+          }
+        ]
+      }
+    ],
+    "missing_information": {
+      "v1": [],
+      "v2_normalized": []
+    },
+    "methodology": {
+      "v1": "Independent reconstruction from raw canonical shipment, route-plan, service and port records using Decimal timestamp arithmetic. SC-001/SC-008 preserve the original remaining suffix; SC-004 uses a separate bounded DFS over directed canonical services. All schedule and constraint evidence is recomputed. No Phase 3/4 modules or saved execution outputs are read during generation.",
+      "v2": "Independently rescheduled the original suffix after a missed connection. v2 enumerates and ranks timed alternatives."
+    },
+    "historical_comparison_result": "MATCH"
+  },
+  "SC-012": {
+    "scenario_id": "SC-012",
+    "historical_reference": "evaluation/ground_truth/SC-012.json",
+    "historical_reference_sha256": "6f442e4dae7ecd194f6616b73f1bf4316f8bd43168e12d958236002b7f5865b6",
+    "benchmark_reference": "evaluation/benchmark_v2/scenarios/SC-012/reference.json",
+    "benchmark_reference_sha256": "3cee752ddddd8af271d6756b08cdf53c58f47d8e0b3a3e678dde813446e81ffc",
+    "historical_comparison": "evaluation/comparisons/SC-012.json",
+    "historical_comparison_sha256": "ca19c9f478dcda5e8e1328337c30ced0eec9cc3780215aab1aeb2368d5e26c0b",
+    "equivalent_fields": {
+      "structured_event": true,
+      "affected_membership": true,
+      "missing_information": true
+    },
+    "differences": [
+      {
+        "type": "REFERENCE_COVERAGE_AND_SEARCH_SCOPE",
+        "detail": "Enumerated target-port operations against the interval. v2 scans every plan and leg against all three operations."
+      }
+    ],
+    "unresolved_issues": [],
+    "requires_human_discrepancy_review": false,
+    "shipments": [],
+    "missing_information": {
+      "v1": [],
+      "v2_normalized": []
+    },
+    "methodology": {
+      "v1": "Independent raw-record reconstruction; no Phase 3/Phase 4 modules are imported or called to generate expected labels.",
+      "v2": "Enumerated target-port operations against the interval. v2 scans every plan and leg against all three operations."
+    },
+    "historical_comparison_result": "MATCH"
+  }
+}
