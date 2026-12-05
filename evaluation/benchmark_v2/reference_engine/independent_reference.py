@@ -45,7 +45,7 @@ def load_world(dataset: Path):
     return records
 
 
-def event_causes(shipment, plan, events, service_by_id):
+def event_causes(shipment, plan, events, service_by_id, *, fixed_timetable=False):
     """Reconstruct planned and propagated effects from explicit interval rules."""
     legs = plan["ordered_legs"]
     causes = []
@@ -59,6 +59,7 @@ def event_causes(shipment, plan, events, service_by_id):
         applied_delay = timedelta(seconds=float(delta * Decimal(3600)))
         actual_arrival = planned_arr + propagated_delay + applied_delay
         blocking = False
+        arrival_blocked = False
         for event in events:
             start, end = instant(event["start_time"]), instant(event["end_time"])
             typ = event["type"]
@@ -73,9 +74,11 @@ def event_causes(shipment, plan, events, service_by_id):
                                    "operation": "DEPARTURE", "reason_code": "PORT_CLOSURE_DEPARTURE_OVERLAP",
                                    "calculation": f"{utc(dep)} in [{utc(start)}, {utc(end)})"})
                 if not blocking and "ARRIVAL" in ops and leg["destination_port_id"] == event["target_port_id"] and inside(actual_arrival, start, end):
+                    arrival_blocked = True
+                    arrival_field = "modeled_arrival_before_closure_handling" if fixed_timetable else "actual_arrival"
                     causes.append({**common, "event_id": event["event_id"], "type": typ,
                                    "operation": "ARRIVAL", "reason_code": "PORT_CLOSURE_ARRIVAL_OVERLAP",
-                                   "actual_arrival": utc(actual_arrival), "calculation": f"{utc(actual_arrival)} in [{utc(start)}, {utc(end)})"})
+                                   arrival_field: utc(actual_arrival), "calculation": f"{utc(actual_arrival)} in [{utc(start)}, {utc(end)})"})
                 if i and "TRANSSHIPMENT" in ops and leg["origin_port_id"] == event["target_port_id"]:
                     inbound = actual_arrival if actual_arrival is not None else instant(legs[i-1]["planned_arrival"])
                     inbound = instant(legs[i-1]["planned_arrival"]) + propagated_delay
@@ -95,7 +98,7 @@ def event_causes(shipment, plan, events, service_by_id):
                                    "operation": "DEPARTURE", "reason_code": "SERVICE_DELAY_DEPARTURE_OVERLAP",
                                    "delay_hours": str(event["delay_hours"]),
                                    "calculation": f"{utc(dep)} in [{utc(start)}, {utc(end)}); delay={event['delay_hours']}h"})
-        if blocking:
+        if blocking or (fixed_timetable and arrival_blocked):
             break
         if i + 1 < len(legs):
             nxt = legs[i+1]
@@ -116,20 +119,79 @@ def event_causes(shipment, plan, events, service_by_id):
                                "service_id": nxt["service_id"], "reason_code": "RECOVERED_CONNECTION",
                                "actual_inbound_arrival": utc(actual_arrival), "minimum_transfer_hours": nxt.get("min_transfer_hours", 0),
                                "earliest_ready": utc(ready), "fixed_departure": utc(next_dep)})
-            if ready <= next_dep:
+            if ready <= next_dep and not fixed_timetable:
                 propagated_delay += applied_delay
     return causes
 
 
-def evaluate_impacts(world, events):
+def fixed_timetable_trace(shipment, plan, causes):
+    """Trace a delay on fixed departures until a missed connection or blocked arrival."""
+    legs = plan["ordered_legs"]
+    timeline = []
+    status = "COMPLETES"
+    deadline = instant(shipment["delivery_deadline"])
+    for index, leg in enumerate(legs):
+        departure = instant(leg["planned_departure"])
+        planned_arrival = instant(leg["planned_arrival"])
+        leg_causes = [cause for cause in causes if cause["leg_index"] == index]
+        delay = sum((Decimal(cause["delay_hours"]) for cause in leg_causes if "delay_hours" in cause), Decimal(0))
+        projected_arrival = planned_arrival + timedelta(seconds=float(delay * 3600))
+        blocked = any(cause["operation"] == "ARRIVAL" for cause in leg_causes)
+        row = {"leg_id": f'{plan["route_plan_id"]}:L{index + 1}', "planned_departure": utc(departure),
+               "fixed_departure": utc(departure), "planned_arrival": utc(planned_arrival),
+               "actual_arrival": None if blocked else utc(projected_arrival), "applied_delay_hours": str(delay),
+               "arrival_status": "BLOCKED_BY_ARRIVAL_CLOSURE" if blocked else "MODELED",
+               "projected_arrival_before_closure_handling": utc(projected_arrival), "next_connection": None}
+        timeline.append(row)
+        if blocked:
+            status = "UNRESOLVED_AFTER_BLOCKED_ARRIVAL"
+            break
+        if index + 1 < len(legs):
+            following = legs[index + 1]
+            transfer = Decimal(str(following.get("min_transfer_hours", 0)))
+            ready = projected_arrival + timedelta(seconds=float(transfer * 3600))
+            next_departure = instant(following["planned_departure"])
+            row["next_connection"] = {"minimum_transfer_hours": str(transfer), "earliest_ready": utc(ready),
+                                      "fixed_departure": utc(next_departure),
+                                      "slack_seconds": (next_departure - ready).total_seconds()}
+            if ready > next_departure:
+                status = "MISSED_CONNECTION"
+                break
+    final_eta = projected_arrival if status == "COMPLETES" else None
+    return {"modeled_timeline": timeline, "final_eta_if_fixed_plan_completes": utc(final_eta) if final_eta else None,
+            "hard_deadline": utc(deadline),
+            "hard_deadline_met_if_fixed_plan_completes": final_eta <= deadline if final_eta else None,
+            "fixed_plan_timing": {"status": status,
+                                  "deadline_slack_seconds": (deadline - final_eta).total_seconds() if final_eta else None,
+                                  "downstream_unresolved_leg_ids": [f'{plan["route_plan_id"]}:L{i + 1}'
+                                                                     for i in range(len(timeline), len(legs))]}}
+
+
+def evaluate_impacts(world, events, *, fixed_timetable=False):
+    # Keep the prior derivation available to reproduce untouched B1 artifacts.
+    if fixed_timetable and any(event["type"] != "SERVICE_DELAY" and
+                               (event["type"] != "PORT_CLOSURE" or event["affected_operations"] != ["ARRIVAL"])
+                               for event in events):
+        raise ValueError("The fixed timetable revision covers service delays and arrival-only closures")
     shipment_by_plan = {s["route_plan_id"]: s for s in world["shipments"]}
     service_by_id = {s["service_id"]: s for s in world["services"]}
     results, scanned_legs = [], 0
     for plan in world["route_plans"]:
         shipment = shipment_by_plan[plan["route_plan_id"]]
         scanned_legs += len(plan["ordered_legs"])
-        causes = event_causes(shipment, plan, events, service_by_id)
+        causes = event_causes(shipment, plan, events, service_by_id, fixed_timetable=fixed_timetable)
         if causes:
+            if fixed_timetable:
+                trace = fixed_timetable_trace(shipment, plan, causes)
+                status = {
+                    "UNRESOLVED_AFTER_BLOCKED_ARRIVAL": "OPERATOR_INTERVENTION_REQUIRED",
+                    "MISSED_CONNECTION": "MISSED_CONNECTION",
+                    "COMPLETES": ("HARD_DEADLINE_MISSED" if trace["hard_deadline_met_if_fixed_plan_completes"] is False
+                                  else "DELAY_ABSORBED"),
+                }[trace["fixed_plan_timing"]["status"]]
+                results.append({"shipment_id": shipment["shipment_id"], "plan_id": plan["route_plan_id"],
+                                "causes": causes, **trace, "classification": status})
+                continue
             carry=timedelta(0); final_eta=None; timeline=[]; missed=False
             for idx,leg in enumerate(plan["ordered_legs"]):
                 dep=instant(leg["planned_departure"]); base_arr=instant(leg["planned_arrival"])
@@ -158,7 +220,9 @@ def evaluate_impacts(world, events):
             "affected_shipments": results,
             "unaffected_shipment_count": len(world["shipments"])-len(results),
             "cohort_size": len(world["shipments"]), "plans_scanned": len(world["route_plans"]),
-            "planned_legs_scanned": scanned_legs, "method": "independent-full-cohort-schedule-reconstruction-v1"}
+            "planned_legs_scanned": scanned_legs,
+            "method": ("independent-fixed-timetable-v2" if fixed_timetable
+                       else "independent-full-cohort-schedule-reconstruction-v1")}
 
 
 def rank_itineraries(candidates, objective):

@@ -1,1 +1,1 @@
-For benchmark use only, service SVC-2ea64b2fee3ba2 incurs a 24-hour departure delay, followed by an arrival restriction at SGSIN around 2025-09-27T11:15:47Z UTC.
+For benchmark use only, departures of service SVC-2ea64b2fee3ba2 scheduled from 2025-09-24T00:00:00Z up to, but not including, 2025-09-24T01:00:00Z incur a modeled 24-hour voyage delay. Check the resulting arrival against the separate arrival-only closure at SGSIN from 2025-09-27T10:45:47Z up to, but not including, 2025-09-27T11:45:47Z.

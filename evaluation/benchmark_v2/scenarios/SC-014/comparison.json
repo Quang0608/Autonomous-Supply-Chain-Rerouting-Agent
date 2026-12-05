@@ -6,7 +6,21 @@
   "policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
   "phase3": {
     "status": "NOT_RUN",
-    "affected_shipment_ids": null
+    "affected_shipment_ids": null,
+    "membership_metrics": {
+      "tp": null,
+      "fp": null,
+      "fn": null,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "exact_set_match": null,
+      "undefined_reasons": {
+        "precision": "No verified impact set",
+        "recall": "No verified impact set",
+        "f1": "No verified impact set"
+      }
+    }
   },
   "phase4": {
     "status": "NOT_RUN",
@@ -16,9 +30,18 @@
     "event_parser_accuracy": "NOT_EVALUATED",
     "crewai_metrics": "NOT_EVALUATED",
     "affected_shipment": {
+      "tp": null,
+      "fp": null,
+      "fn": null,
       "precision": null,
       "recall": null,
-      "f1": null
+      "f1": null,
+      "exact_set_match": null,
+      "undefined_reasons": {
+        "precision": "No verified impact set",
+        "recall": "No verified impact set",
+        "f1": "No verified impact set"
+      }
     }
   },
   "note": "No complete event was submitted."

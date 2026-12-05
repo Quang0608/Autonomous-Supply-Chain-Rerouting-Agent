@@ -58,42 +58,34 @@
             "type": "PORT_CLOSURE",
             "operation": "ARRIVAL",
             "reason_code": "PORT_CLOSURE_ARRIVAL_OVERLAP",
-            "actual_arrival": "2025-09-27T11:15:47.520000Z",
+            "modeled_arrival_before_closure_handling": "2025-09-27T11:15:47.520000Z",
             "calculation": "2025-09-27T11:15:47.520000Z in [2025-09-27T10:45:47.000000Z, 2025-09-27T11:45:47.000000Z)"
-          },
-          {
-            "event_id": "SC-011-E1",
-            "type": "SERVICE_DELAY",
-            "operation": "DOWNSTREAM_CONNECTION",
-            "leg_id": "PLAN-SHIP-000001:L2",
-            "leg_index": 1,
-            "service_id": "SVC-35a7482f2af1d0",
-            "reason_code": "RECOVERED_CONNECTION",
-            "actual_inbound_arrival": "2025-09-27T11:15:47.520000Z",
-            "minimum_transfer_hours": "12.0",
-            "earliest_ready": "2025-09-27T23:15:47.520000Z",
-            "fixed_departure": "2025-10-01T00:00:00.000000Z"
           }
         ],
         "modeled_timeline": [
           {
             "leg_id": "PLAN-SHIP-000001:L1",
+            "planned_departure": "2025-09-24T00:00:00.000000Z",
+            "fixed_departure": "2025-09-24T00:00:00.000000Z",
             "planned_arrival": "2025-09-26T11:15:47.520000Z",
-            "actual_arrival": "2025-09-27T11:15:47.520000Z",
+            "actual_arrival": null,
             "applied_delay_hours": "24",
-            "propagated_delay_seconds": 0
-          },
-          {
-            "leg_id": "PLAN-SHIP-000001:L2",
-            "planned_arrival": "2025-10-21T09:42:54.720000Z",
-            "actual_arrival": "2025-10-22T09:42:54.720000Z",
-            "applied_delay_hours": "0",
-            "propagated_delay_seconds": 86400
+            "arrival_status": "BLOCKED_BY_ARRIVAL_CLOSURE",
+            "projected_arrival_before_closure_handling": "2025-09-27T11:15:47.520000Z",
+            "next_connection": null
           }
         ],
-        "final_eta_if_fixed_plan_completes": "2025-10-22T09:42:54.720000Z",
+        "final_eta_if_fixed_plan_completes": null,
         "hard_deadline": "2025-11-01T00:00:00.000000Z",
-        "hard_deadline_met_if_fixed_plan_completes": true,
+        "hard_deadline_met_if_fixed_plan_completes": null,
+        "fixed_plan_timing": {
+          "status": "UNRESOLVED_AFTER_BLOCKED_ARRIVAL",
+          "deadline_slack_seconds": null,
+          "downstream_unresolved_leg_ids": [
+            "PLAN-SHIP-000001:L2",
+            "PLAN-SHIP-000001:L3"
+          ]
+        },
         "classification": "OPERATOR_INTERVENTION_REQUIRED"
       }
     ],
@@ -101,7 +93,7 @@
     "cohort_size": 1500,
     "plans_scanned": 1500,
     "planned_legs_scanned": 2936,
-    "method": "independent-full-cohort-schedule-reconstruction-v1"
+    "method": "independent-fixed-timetable-v2"
   },
   "independent_recovery": {
     "shipments": [

@@ -1,44 +1,60 @@
+<!-- Generated scenario review SHA-256 d98626f8fef26d2e29101cb030f09245409b58cd9a7ff46bc852881b78392887 -->
 # SC-006 — Suspension outside planned departure times
-
-**Human review:** PENDING_REVIEW  
-**Dataset manifest:** `b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46`  
-**Recovery policy:** `93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0`  
-**Notice:**
-
-> For benchmark use only, service SVC-1097dba52f83f4 is suspended for departures during 20 February 2025 UTC.
-
-## Intended condition and construction
 
 No planned departure on the target service falls in the half-open event window.
 
-Inventory candidate between observed 12 February and 12 March 2025 departures; full cohort scan verifies the final interval.
+## Exact notice
 
-## Independent impact
+> For benchmark use only, service SVC-1097dba52f83f4 is suspended for departures during 20 February 2025 UTC.
 
-- Affected shipment IDs: none.
-- Coverage: 1500 plans and 2936 legs; 1500 unaffected.
-- Statuses: NO_IMPACT.
-- Each cause records event, leg, temporal predicate and calculation in `reference.json`.
+## Hidden structured event
 
-## Production Phase 3
+```json
+[
+  {
+    "event_id": "SC-006-E1",
+    "type": "SERVICE_SUSPENSION",
+    "target_service_id": "SVC-1097dba52f83f4",
+    "start_time": "2025-02-20T00:00:00Z",
+    "end_time": "2025-02-21T00:00:00Z",
+    "source_type": "SIMULATED",
+    "semantics": "DEPARTURE_WINDOW"
+  }
+]
+```
 
-Membership metrics: precision 1.0, recall 1.0, F1 1.0.  
-Per-shipment reason comparison and output: `comparison.json`.
+## Independent impact and production observations
 
-## Independent recovery
+- Affected shipments (0). None.
+- Independent scan covered 1,500 plans and 2,936 legs.
+- Persisted Phase 3 comparison yielded TP 0, FP 0, FN 0, F1 N/A (both affected sets empty), exact-set match True.
 
-Not applicable.
+## Recovery and expected safe behavior
 
-### MIN_COST alternatives
+Report the verified empty impact set. There are no recovery recommendations to make.
 
-N/A — no feasible ranked route established or ranking not applicable.
+## Ranking evidence
 
+Ranking does not apply to this scenario.
 
+## Limitations and open items
 
-All objective rankings, complete timed legs, checks and search diagnostics are in `reference.json`. Production Phase 4 outputs for all three objectives are in `comparison.json`. A different valid route remains an alternative unless the independent pool is complete and its objective rank differs.
+- Human verification remains pending unless an explicit disposition is recorded below.
+
+## Review checklist
+
+- [ ] Confirm the notice, event scope, and timestamps.
+- [ ] Verify shipment membership, leg causes, and any missing operational information.
+- [ ] Verify scoped decisions, route constraints, ETA and cost, and applicable ranking.
+- [ ] Check the full cohort for departures within the suspension window.
 
 ## Reviewer decision
 
 - Decision: PENDING_REVIEW
-- Reviewer: 
-- Justification: 
+- Reviewer: —
+- Justification: —
+- Timestamp: —
+
+[Independent reference](reference.json) · [Production comparison](comparison.json) · [Scoring contract](../../reports/scoring_contract.md)
+
+<!-- End generated scenario review -->

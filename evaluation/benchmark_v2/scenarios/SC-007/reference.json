@@ -70,29 +70,56 @@
         "modeled_timeline": [
           {
             "leg_id": "PLAN-SHIP-000001:L1",
+            "planned_departure": "2025-09-24T00:00:00.000000Z",
+            "fixed_departure": "2025-09-24T00:00:00.000000Z",
             "planned_arrival": "2025-09-26T11:15:47.520000Z",
             "actual_arrival": "2025-09-26T11:15:47.520000Z",
             "applied_delay_hours": "0",
-            "propagated_delay_seconds": 0
+            "arrival_status": "MODELED",
+            "projected_arrival_before_closure_handling": "2025-09-26T11:15:47.520000Z",
+            "next_connection": {
+              "minimum_transfer_hours": "12.0",
+              "earliest_ready": "2025-09-26T23:15:47.520000Z",
+              "fixed_departure": "2025-10-01T00:00:00.000000Z",
+              "slack_seconds": 348252.48
+            }
           },
           {
             "leg_id": "PLAN-SHIP-000001:L2",
+            "planned_departure": "2025-10-01T00:00:00.000000Z",
+            "fixed_departure": "2025-10-01T00:00:00.000000Z",
             "planned_arrival": "2025-10-21T09:42:54.720000Z",
             "actual_arrival": "2025-10-21T10:42:54.720000Z",
             "applied_delay_hours": "1",
-            "propagated_delay_seconds": 0
+            "arrival_status": "MODELED",
+            "projected_arrival_before_closure_handling": "2025-10-21T10:42:54.720000Z",
+            "next_connection": {
+              "minimum_transfer_hours": "12.0",
+              "earliest_ready": "2025-10-21T22:42:54.720000Z",
+              "fixed_departure": "2025-10-22T00:00:00.000000Z",
+              "slack_seconds": 4625.28
+            }
           },
           {
             "leg_id": "PLAN-SHIP-000001:L3",
+            "planned_departure": "2025-10-22T00:00:00.000000Z",
+            "fixed_departure": "2025-10-22T00:00:00.000000Z",
             "planned_arrival": "2025-10-24T08:45:44.640000Z",
-            "actual_arrival": "2025-10-24T09:45:44.640000Z",
+            "actual_arrival": "2025-10-24T08:45:44.640000Z",
             "applied_delay_hours": "0",
-            "propagated_delay_seconds": 3600
+            "arrival_status": "MODELED",
+            "projected_arrival_before_closure_handling": "2025-10-24T08:45:44.640000Z",
+            "next_connection": null
           }
         ],
-        "final_eta_if_fixed_plan_completes": "2025-10-24T09:45:44.640000Z",
+        "final_eta_if_fixed_plan_completes": "2025-10-24T08:45:44.640000Z",
         "hard_deadline": "2025-11-01T00:00:00.000000Z",
         "hard_deadline_met_if_fixed_plan_completes": true,
+        "fixed_plan_timing": {
+          "status": "COMPLETES",
+          "deadline_slack_seconds": 659655.36,
+          "downstream_unresolved_leg_ids": []
+        },
         "classification": "DELAY_ABSORBED"
       }
     ],
@@ -100,7 +127,7 @@
     "cohort_size": 1500,
     "plans_scanned": 1500,
     "planned_legs_scanned": 2936,
-    "method": "independent-full-cohort-schedule-reconstruction-v1"
+    "method": "independent-fixed-timetable-v2"
   },
   "independent_recovery": {
     "shipments": [

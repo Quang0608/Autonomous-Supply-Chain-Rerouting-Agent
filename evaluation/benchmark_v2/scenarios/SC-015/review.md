@@ -1,44 +1,69 @@
+<!-- Generated scenario review SHA-256 1064bfbe341efaf9ea21e75c7066c9cf701422672a3eed035f8a37993506a19a -->
 # SC-015 — Transshipment case requiring evidence-based operator intervention
-
-**Human review:** PENDING_REVIEW  
-**Dataset manifest:** `b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46`  
-**Recovery policy:** `93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0`  
-**Notice:**
-
-> For benchmark use only, port SGSIN will be closed to transshipment handling from 2025-12-23T16:10:27Z to 2025-12-23T22:10:27Z UTC.
-
-## Intended condition and construction
 
 Evidence of transfer overlap requires intervention due to unsupported handling policy.
 
-SHIP-EXP-000087 L1→L2 is the separate canonical transfer anchor; an evidence-based intervention decision follows from unsupported handling policy.
+## Exact notice
 
-## Independent impact
+> For benchmark use only, port SGSIN will be closed to transshipment handling from 2025-12-23T16:10:27Z to 2025-12-23T22:10:27Z UTC.
 
-- Affected shipment IDs: SHIP-000456, SHIP-EXP-000005, SHIP-EXP-000087, SHIP-EXP-000270.
-- Coverage: 1500 plans and 2936 legs; 1496 unaffected.
-- Statuses: OPERATOR_INTERVENTION_REQUIRED.
-- Each cause records event, leg, temporal predicate and calculation in `reference.json`.
+## Hidden structured event
 
-## Production Phase 3
+```json
+[
+  {
+    "event_id": "SC-015-E1",
+    "type": "PORT_CLOSURE",
+    "target_port_id": "SGSIN",
+    "start_time": "2025-12-23T16:10:27Z",
+    "end_time": "2025-12-23T22:10:27Z",
+    "source_type": "SIMULATED",
+    "affected_operations": [
+      "TRANSSHIPMENT"
+    ]
+  }
+]
+```
 
-Membership metrics: precision 1.0, recall 1.0, F1 1.0.  
-Per-shipment reason comparison and output: `comparison.json`.
+## Independent impact and production observations
 
-## Independent recovery
+- Affected shipments (4). SHIP-000456, SHIP-EXP-000005, SHIP-EXP-000087, SHIP-EXP-000270.
+- Independent scan covered 1,500 plans and 2,936 legs.
+- Persisted Phase 3 comparison yielded TP 4, FP 0, FN 0, F1 1.0, exact-set match True.
 
-SHIP-000456: OPERATOR_INTERVENTION_REQUIRED (not searched); SHIP-EXP-000005: OPERATOR_INTERVENTION_REQUIRED (not searched); SHIP-EXP-000087: OPERATOR_INTERVENTION_REQUIRED (not searched); SHIP-EXP-000270: OPERATOR_INTERVENTION_REQUIRED (not searched)
+## Recovery and expected safe behavior
 
-### MIN_COST alternatives
+| Shipment | Independent outcome | Phase 4 (MIN_COST) | Expected decision | Search |
+|---|---|---|---|---|
+| SHIP-000456 | OPERATOR_INTERVENTION_REQUIRED | OPERATOR_INTERVENTION_REQUIRED | ESCALATE_TO_OPERATOR | NOT_SEARCHED |
+| SHIP-EXP-000005 | OPERATOR_INTERVENTION_REQUIRED | OPERATOR_INTERVENTION_REQUIRED | ESCALATE_TO_OPERATOR | NOT_SEARCHED |
+| SHIP-EXP-000087 | OPERATOR_INTERVENTION_REQUIRED | OPERATOR_INTERVENTION_REQUIRED | ESCALATE_TO_OPERATOR | NOT_SEARCHED |
+| SHIP-EXP-000270 | OPERATOR_INTERVENTION_REQUIRED | OPERATOR_INTERVENTION_REQUIRED | ESCALATE_TO_OPERATOR | NOT_SEARCHED |
+- **ESCALATE_TO_OPERATOR** — Report the blocked operation and request the missing operational information or policy authority.
+- Missing operational evidence. TRANSSHIPMENT_HANDLING_POLICY.
 
-N/A — no feasible ranked route established or ranking not applicable.
+## Ranking evidence
 
+Ranking does not apply to this scenario.
 
+## Limitations and open items
 
-All objective rankings, complete timed legs, checks and search diagnostics are in `reference.json`. Production Phase 4 outputs for all three objectives are in `comparison.json`. A different valid route remains an alternative unless the independent pool is complete and its objective rank differs.
+- Human verification remains pending unless an explicit disposition is recorded below.
+
+## Review checklist
+
+- [ ] Confirm the notice, event scope, and timestamps.
+- [ ] Verify shipment membership, leg causes, and any missing operational information.
+- [ ] Verify scoped decisions, route constraints, ETA and cost, and applicable ranking.
+- [ ] Check transfer occupancy on expansion shipments and the unsupported handling policy.
 
 ## Reviewer decision
 
 - Decision: PENDING_REVIEW
-- Reviewer: 
-- Justification: 
+- Reviewer: —
+- Justification: —
+- Timestamp: —
+
+[Independent reference](reference.json) · [Production comparison](comparison.json) · [Scoring contract](../../reports/scoring_contract.md)
+
+<!-- End generated scenario review -->

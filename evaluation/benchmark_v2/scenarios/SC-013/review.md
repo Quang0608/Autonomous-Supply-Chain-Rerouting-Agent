@@ -1,44 +1,60 @@
+<!-- Generated scenario review SHA-256 419a4e89efe0a5701ec1b42cdd0f9991eda8c117a8da39c3062f49fa04bdbee8 -->
 # SC-013 — Half-open interval boundary no-impact case
-
-**Human review:** PENDING_REVIEW  
-**Dataset manifest:** `b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46`  
-**Recovery policy:** `93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0`  
-**Notice:**
-
-> For benchmark use only, service SVC-2ea64b2fee3ba2 is suspended for departures during the hour before 00:00 UTC on 29 January 2025.
-
-## Intended condition and construction
 
 Departure exactly at end_time is excluded; no other target departure is in-window.
 
-Boundary candidate from inventory; generator checks every planned departure on the service for exact exclusion and no in-window departure.
+## Exact notice
 
-## Independent impact
+> For benchmark use only, service SVC-2ea64b2fee3ba2 is suspended for departures during the hour before 00:00 UTC on 29 January 2025.
 
-- Affected shipment IDs: none.
-- Coverage: 1500 plans and 2936 legs; 1500 unaffected.
-- Statuses: NO_IMPACT.
-- Each cause records event, leg, temporal predicate and calculation in `reference.json`.
+## Hidden structured event
 
-## Production Phase 3
+```json
+[
+  {
+    "event_id": "SC-013-E1",
+    "type": "SERVICE_SUSPENSION",
+    "target_service_id": "SVC-2ea64b2fee3ba2",
+    "start_time": "2025-01-28T23:00:00Z",
+    "end_time": "2025-01-29T00:00:00Z",
+    "source_type": "SIMULATED",
+    "semantics": "DEPARTURE_WINDOW"
+  }
+]
+```
 
-Membership metrics: precision 1.0, recall 1.0, F1 1.0.  
-Per-shipment reason comparison and output: `comparison.json`.
+## Independent impact and production observations
 
-## Independent recovery
+- Affected shipments (0). None.
+- Independent scan covered 1,500 plans and 2,936 legs.
+- Persisted Phase 3 comparison yielded TP 0, FP 0, FN 0, F1 N/A (both affected sets empty), exact-set match True.
 
-Not applicable.
+## Recovery and expected safe behavior
 
-### MIN_COST alternatives
+Report the verified empty impact set. There are no recovery recommendations to make.
 
-N/A — no feasible ranked route established or ranking not applicable.
+## Ranking evidence
 
+Ranking does not apply to this scenario.
 
+## Limitations and open items
 
-All objective rankings, complete timed legs, checks and search diagnostics are in `reference.json`. Production Phase 4 outputs for all three objectives are in `comparison.json`. A different valid route remains an alternative unless the independent pool is complete and its objective rank differs.
+- Human verification remains pending unless an explicit disposition is recorded below.
+
+## Review checklist
+
+- [ ] Confirm the notice, event scope, and timestamps.
+- [ ] Verify shipment membership, leg causes, and any missing operational information.
+- [ ] Verify scoped decisions, route constraints, ETA and cost, and applicable ranking.
+- [ ] Check the exact end-boundary exclusion and absence of other overlaps.
 
 ## Reviewer decision
 
 - Decision: PENDING_REVIEW
-- Reviewer: 
-- Justification: 
+- Reviewer: —
+- Justification: —
+- Timestamp: —
+
+[Independent reference](reference.json) · [Production comparison](comparison.json) · [Scoring contract](../../reports/scoring_contract.md)
+
+<!-- End generated scenario review -->

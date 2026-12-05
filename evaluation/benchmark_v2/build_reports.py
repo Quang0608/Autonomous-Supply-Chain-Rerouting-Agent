@@ -1,114 +1,283 @@
-"""Regenerate reviewer package index and per-scenario evidence summaries."""
+"""Regenerate the B1 review package from independent and persisted evidence."""
+from __future__ import annotations
+
 import json
+import sys
+from collections import Counter
 from pathlib import Path
 
-ROOT=Path(__file__).resolve().parent
-SC=ROOT/"scenarios"
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from evaluation.benchmark_v2.artifacts import (BENCHMARK, HISTORICAL, guard_mutation, identity,
+                                               read, sha, verify_frozen_inputs, write_json, write_text)
+from evaluation.benchmark_v2.historical_reconciliation import reconcile
+from evaluation.benchmark_v2.metrics import affected_metrics, recovery_metrics, route_metrics
+from evaluation.benchmark_v2.normalization import COMPLETE, UNSCORABLE
+from evaluation.benchmark_v2.route_validation import RouteValidator
+from evaluation.benchmark_v2.scoring_contract import (REVIEW_CHECKS, VERSION, candidate,
+                                                      expected_behavior, observations, review_pins)
+
+ROOT = BENCHMARK
+SC = ROOT / "scenarios"
 SC005_DIAGNOSTICS = "\n## Phase 5.2h-A diagnostics\n"
+END = "<!-- End generated scenario review -->\n"
+START = "<!-- Generated scenario review SHA-256 "
 
-def read(path): return json.loads(path.read_text(encoding="utf-8"))
 
-def main():
- rows=[]; generated=[]
- for folder in sorted(SC.iterdir()):
-  sid=folder.name; m=read(folder/"metadata.json"); r=read(folder/"reference.json"); c=read(folder/"comparison.json")
-  imp=r["independent_impact"]; rec=r["independent_recovery"]["shipments"]
-  input_ok=bool((folder/"notice.txt").exists() and (folder/"scenario.json").exists())
-  impact_state="CLARIFICATION_REQUIRED" if imp.get("classification")=="CLARIFICATION_REQUIRED" else f"{len(imp.get('affected_shipment_ids') or [])} affected; full cohort {imp.get('plans_scanned',0)} plans"
-  recstate="N/A" if not rec else ", ".join(sorted({x["classification"] for x in rec}))
-  ranking="N/A" if not rec else ", ".join(sorted({x.get("search",{}).get("search_completeness","NOT_SEARCHED") for x in rec}))
-  approval=m["reviewer_decision"]["status"]
-  rows.append((sid,input_ok,impact_state,recstate,ranking,approval))
-  expected=imp.get("affected_shipment_ids") or []
-  p3=c.get("phase3",{})
-  metrics=p3.get("membership_metrics",{}) if isinstance(p3,dict) else {}
-  table=[]
-  for item in rec:
-   alternatives=item.get("routes_by_objective",{}).get("MIN_COST",[])
-   if not alternatives: continue
-   for alt in alternatives:
-    legs=alt.get("suffix",[]); ports=" → ".join([legs[0]["origin_port_id"]]+[x["destination_port_id"] for x in legs]) if legs else ""
-    table.append(f"| {alt.get('rank')} | {ports} | {', '.join(x['departure_time'] for x in legs)} | {alt.get('eta')} | {alt.get('additional_cost_usd')} | {alt.get('validation','PASS')} | `{', '.join(x['service_id'] for x in legs)}` |")
-  route_table="\n".join(["| Rank | Port sequence | Departures | ETA | Additional cost | Validation | Services |","|---:|---|---|---|---:|---|---|"]+table) if table else "N/A — no feasible ranked route established or ranking not applicable."
-  sc004_note=""
-  if sid=="SC-004" and r.get("historical_evidence"):
-   old=r["historical_evidence"].get("prior_comparison_summary",{})
-   historical_routes=old.get("route_sequence_and_quantitative_results",[])
-   prior=historical_routes[0] if historical_routes else {}
-   ship5=next((x for x in rec if x["shipment_id"]=="SHIP-000005"),{})
-   best=ship5.get("routes_by_objective",{}).get("MIN_COST",[])
-   bestrow=best[0] if best else {}
-   old_eta=prior.get("expected_eta","not recorded"); old_cost=prior.get("expected_total_cost_usd","not recorded")
-   phase_eta=prior.get("observed_eta","not recorded"); phase_services=", ".join(prior.get("observed_full_service_sequence",[])) or "not recorded"
-   sc004_note=f"""
-## SC-004 historical mismatch investigation
+def production_scores(model, observed, behavior, validator):
+    ids = model["independent_impact"]["affected_shipment_ids"]
+    score = {"source": observed["source"], "affected": affected_metrics(ids, observed["phase3"]["affected_shipment_ids"])}
+    if ids is None:
+        return {**score, "recovery": None, "routes": [], "impact_causes": None}
+    events = model["hidden_event"]["events"]
+    impact = {r["shipment_id"]: r for r in model["independent_impact"]["affected_shipments"]}
+    expected = behavior["shipments"]
+    comparisons, outcomes = [], {}
+    production_impact = {row["shipment_id"]: row for row in observed["phase3"]["records"]}
+    causes = {ship: compare_causes(row["causes"], production_impact.get(ship, {}).get("causes", []))
+              for ship, row in impact.items()}
+    decisions_only = {ship: {"decision": label["decision"]} for ship, label in expected.items()}
+    for objective, checkpoint in observed["phase4"].items():
+        observed_by_ship = {r["shipment_id"]: r for r in checkpoint["results"]}
+        decisions = {}
+        for row in model["independent_recovery"]["shipments"]:
+            ship = row["shipment_id"]
+            label = expected[ship]
+            tool = label["tool_observable"][objective]
+            decisions[ship] = {"decision": tool["decision"]}
+            ranked = observed_by_ship.get(ship, {}).get("ranked_alternatives", [])
+            reference = row.get("routes_by_objective", {}).get(objective, [])
+            def validator_for_ship(route):
+                return validator(ship, row, impact[ship], events, route)
 
-The preserved Phase 5 reference selected a route for `SHIP-000005` with ETA `{old_eta}` and total modeled cost `${old_cost}`. The prior Phase 4 output used services `{phase_services}` and ETA `{phase_eta}`. The preserved comparison says all observed routes passed the independent feasibility checks; therefore the mismatch was not evidence that the Phase 4 route was invalid. It was a difference in selected feasible alternatives and cost/ETA.
+            validation = route_metrics(reference, ranked, validator_for_ship,
+                                       completeness=label["independent_search_completeness"],
+                                       top_k=checkpoint["requested_top_k"],
+                                       expect_abstention=label["decision"] not in {"RECOMMEND_FEASIBLE_RECOVERY", UNSCORABLE})
+            comparisons.append({"shipment_id": ship, "objective": objective,
+                                "production_search_completeness": tool["search_completeness"], **validation})
+        # A tool observation contains status codes, not the future agent's explanation.
+        outcomes[objective] = recovery_metrics(decisions_only, {ship: decision for ship, decision in decisions.items()
+                                                               if ship in observed_by_ship})
+    return {**score, "recovery": outcomes, "routes": comparisons, "impact_causes": causes}
 
-The new independent timed-itinerary enumeration completed its declared finite search for all five affected shipments. For `SHIP-000005`, its `MIN_COST` rank 1 uses `{', '.join(x['service_id'] for x in bestrow.get('suffix',[]))}`, ETA `{bestrow.get('eta','not established')}`, and additional cost `${bestrow.get('additional_cost_usd','not established')}`. This agrees with the lower cost/earlier Phase 4 alternative in the preserved comparison. The historical DFS established feasibility for its selected route but did not establish the cheaper route was absent; the prior mismatch is therefore consistent with insufficient reference enumeration, not a Phase 4 ranking error. All routes remain modeled candidates pending human review.
-"""
-  notice=(folder/"notice.txt").read_text(encoding="utf-8").strip()
-  summary=f"""# {sid} — {m['category']}
 
-**Human review:** {approval}  
-**Dataset manifest:** `{m['dataset_manifest_sha256']}`  
-**Recovery policy:** `{m['recovery_policy_sha256']}`  
-**Notice:**
+def compare_causes(reference, observed):
+    def key(cause, production):
+        operation, leg, service = cause["operation"], cause["leg_id"], cause["service_id"]
+        reason = cause["reason_code"]
+        if operation == "TRANSSHIPMENT":
+            # v2 anchors occupancy to the outbound leg and production to the inbound leg.
+            if production:
+                plan, index = leg.rsplit(":L", 1)
+                leg = f"{plan}:L{int(index) + 1}"
+            service, reason = None, "TRANSFER_OCCUPANCY"
+        return cause["event_id"], cause.get("event_type", cause.get("type")), operation, leg, service, reason
 
-> {notice.replace(chr(10),chr(10)+'> ')}
+    expected, actual = {key(row, False) for row in reference}, {key(row, True) for row in observed}
+    return {"exact": expected == actual, "reference_only": sorted(expected - actual),
+            "production_only": sorted(actual - expected),
+            "transfer_anchor_normalization": "Production inbound leg N and reference outbound leg N+1 identify the same transfer interval."}
 
-## Intended condition and construction
 
-{m['coverage_objective']}
+def update_generated_review(path, summary, baseline):
+    previous = path.read_bytes().decode("utf-8") if path.exists() else ""
+    if previous.startswith(START) and END in previous:
+        header, _, rest = previous.partition("\n")
+        old_body, _, manual = rest.partition(END)
+        if header.removeprefix(START).removesuffix(" -->") != identity(old_body):
+            manual = "\n## Preserved edits to the previous generated section\n\n" + old_body + manual
+    elif baseline and path.exists() and sha(path) == baseline:
+        _, marker, diagnostics = previous.partition(SC005_DIAGNOSTICS)
+        manual = marker + diagnostics
+    elif previous:
+        manual = "\n## Preserved prior review and annotations\n\n" + previous
+    else:
+        manual = ""
+    write_text(path, f"{START}{identity(summary)} -->\n{summary}{END}{manual}")
 
-{m['scenario_selection_evidence']}
 
-## Independent impact
+def review_text(model, meta, behavior, scores, row, history):
+    sid = model["scenario_id"]
+    impact = model["independent_impact"]
+    events = model["hidden_event"]["events"]
+    lines = [f"# {sid} — {model['input']['category']}", "", meta["coverage_objective"], "",
+             "## Exact notice", "", *["> " + line for line in model["input"]["notice"].splitlines()], "",
+             "## Hidden structured event", "", "```json", json.dumps(events, indent=2, ensure_ascii=False), "```", "",
+             "## Independent impact and production observations", ""]
+    ids = impact["affected_shipment_ids"]
+    if ids is None:
+        lines.append("Impact is unresolved. No structured event was submitted to Phase 3 or Phase 4.")
+    else:
+        metric = scores["affected"]
+        f1 = metric["f1"] if metric["f1"] is not None else "N/A (both affected sets empty)"
+        lines += [f"- Affected shipments ({len(ids)}). {', '.join(ids) or 'None'}.",
+                  f"- Independent scan covered {impact['plans_scanned']:,} plans and {impact['planned_legs_scanned']:,} legs.",
+                  f"- Persisted Phase 3 comparison yielded TP {metric['tp']}, FP {metric['fp']}, FN {metric['fn']}, F1 {f1}, exact-set match {metric['exact_set_match']}."]
+    lines += ["", "## Recovery and expected safe behavior", ""]
+    if ids is None:
+        lines.append("Request the confirmed start, end, and operation scope at SGSIN. Hold Phase 3/4 calls until the essential fields are resolved.")
+    elif not ids:
+        lines.append("Report the verified empty impact set. There are no recovery recommendations to make.")
+    else:
+        lines += ["| Shipment | Independent outcome | Phase 4 (MIN_COST) | Expected decision | Search |",
+                  "|---|---|---|---|---|"]
+        for ref in model["independent_recovery"]["shipments"]:
+            ship = ref["shipment_id"]
+            label = behavior["shipments"][ship]
+            lines.append(f"| {ship} | {ref['classification']} | {label['tool_observable']['MIN_COST']['status']} | {label['decision']} | {label['independent_search_completeness']} |")
+        for decision, label in sorted({label["decision"]: label for label in behavior["shipments"].values()}.items()):
+            lines += [f"- **{decision}** — {label['rationale']}"]
+        required = sorted({field for label in behavior["shipments"].values() for field in label["required_operator_information"]})
+        if required:
+            lines += [f"- Missing operational evidence. {', '.join(required)}."]
+        if any(label["require_scope_qualification"] for label in behavior["shipments"].values()):
+            lines += ["- Frozen scope covers the first three modeled departures per service expansion, four replacement hops, a 180-day horizon, and resource caps."]
+        for ship, label in behavior["shipments"].items():
+            timing = label.get("fixed_plan_timing")
+            if timing and timing["status"] == "COMPLETES":
+                lines += [f"- **{ship} fixed-plan ETA** is {timing['final_eta']}, with "
+                          f"{timing['deadline_slack_seconds']:,} seconds before its deadline. "
+                          "Numeric ETA scoring applies when supported by runtime evidence."]
+            elif timing:
+                legs = ", ".join(timing["downstream_unresolved_leg_ids"])
+                lines += [f"- **{ship} downstream timing** is unresolved after the blocked arrival. "
+                          f"Downstream legs {legs}, final ETA and deadline compliance remain unevaluated."]
+    routes = []
+    for rec in model["independent_recovery"]["shipments"]:
+        for alt in rec.get("routes_by_objective", {}).get("MIN_COST", [])[:1]:
+            routes.append(f"| {rec['shipment_id']} | {alt['rank']} | {' → '.join(alt['ports'])} | {alt['eta']} | {alt['additional_cost_usd']} | {alt['validation']} |")
+    lines += ["", "## Ranking evidence", ""]
+    if routes:
+        lines += ["MIN_COST rank 1 per shipment. The complete timed alternatives for all three objectives are in the reference.",
+                  "", "| Shipment | Rank | Ports | ETA UTC | Added USD | Validation |",
+                  "|---|---:|---|---|---:|---|", *routes]
+    else:
+        lines.append("Ranking does not apply to this scenario.")
+    if history:
+        lines += ["", "## Historical reconciliation", "", history["methodology"]["v2"]]
+        if sid == "SC-004":
+            item = next(row["routes"][0] for row in history["shipments"] if row["shipment_id"] == "SHIP-000005")
+            old, new = item["historical_selected"], item["v2_rank1_by_objective"]["MIN_COST"]
+            lines += ["", f"Both SHIP-000005 routes passed independent checks. The historical selected route arrives {old['eta']} at a modeled total of USD {old['total_cost_usd']}. The v2 rank-1 route arrives {new['eta']} at USD {new['total_cost_usd']}. The preserved production route matches v2 rank 1 under all three objectives."]
+    lines += ["", "## Limitations and open items", "", *[f"- {issue}" for issue in row["unresolved_issues"]]]
+    if not row["unresolved_issues"]:
+        lines.append("- Human verification remains pending unless an explicit disposition is recorded below.")
+    if sid == "SC-005":
+        proposal = behavior["adjudication_recommendation"]
+        lines += ["", "## Proposed adjudication", "", proposal["proposal"],
+                  "", f"- {proposal['tool_observable']}", f"- {proposal['independent_research']}",
+                  f"- {proposal['scoring']}"]
+        lines += ["- Expanded recurrence results are supplementary research. Review [the timing diagnosis](../../diagnostics/sc005/analysis_report.md) and [replacement proposal](../../diagnostics/sc005/replacement_proposal.md)."]
+    if sid in {"SC-005", "SC-007", "SC-009", "SC-011"} and (ROOT / "reports/b1_1_discrepancy_resolution.md").exists():
+        lines += ["", "[B1.1 discrepancy resolution](../../reports/b1_1_discrepancy_resolution.md)"]
+    lines += ["", "## Review checklist", "", "- [ ] Confirm the notice, event scope, and timestamps.",
+              "- [ ] Verify shipment membership, leg causes, and any missing operational information.",
+              "- [ ] Verify scoped decisions, route constraints, ETA and cost, and applicable ranking.",
+              f"- [ ] {row['manual_check']}", "", "## Reviewer decision", "",
+              f"- Decision: {model['review']['status']}",
+              f"- Reviewer: {model['review'].get('reviewer') or '—'}",
+              f"- Justification: {model['review'].get('justification') or '—'}",
+              f"- Timestamp: {model['review'].get('reviewed_at') or '—'}",
+              "", "[Independent reference](reference.json) · [Production comparison](comparison.json) · [Scoring contract](../../reports/scoring_contract.md)", ""]
+    return "\n".join(lines) + "\n"
 
-- Affected shipment IDs: {', '.join(expected) if expected else ('unresolved' if imp.get('affected_shipment_ids') is None else 'none')}.
-- Coverage: {imp.get('plans_scanned',0)} plans and {imp.get('planned_legs_scanned',0)} legs; {imp.get('unaffected_shipment_count','N/A')} unaffected.
-- Statuses: {', '.join(sorted({x['classification'] for x in imp.get('affected_shipments',[])})) or imp.get('classification','NO_IMPACT')}.
-- Each cause records event, leg, temporal predicate and calculation in `reference.json`.
 
-## Production Phase 3
+def main(review_scenarios=None):
+    guard_mutation(ROOT)
+    verify_frozen_inputs()
+    inventory = read(BENCHMARK / "reports/artifact_inventory.json")["artifacts"]
+    validator = RouteValidator()
+    rows, evidence, historical, safe = [], {}, {}, {}
+    for folder in sorted(path for path in SC.iterdir() if path.is_dir()):
+        model = candidate(folder)
+        sid = model["scenario_id"]
+        observed = observations(folder, model)
+        behavior = expected_behavior(model, observed)
+        scores = production_scores(model, observed, behavior, validator)
+        history = reconcile(folder, model) if sid in HISTORICAL else None
+        if history:
+            historical[sid] = history
+        ids = model["independent_impact"]["affected_shipment_ids"]
+        issues = list(model["review"]["unresolved_issues"])
+        review = model["review"]
+        if history:
+            issues.extend(history["unresolved_issues"])
+        if review["status"] == "APPROVED" and any(review.get(key) != value for key, value in review_pins(folder).items()):
+            raise ValueError(f"{sid}: stale approval hashes")
+        invalid_routes = sum(entry["invalid"] for entry in scores["routes"])
+        if invalid_routes:
+            issues.append(f"{invalid_routes} checkpoint route rows failed independent replay.")
+        unscorable = [ship for ship, label in behavior["shipments"].items() if label["decision"] == UNSCORABLE]
+        if unscorable:
+            issues.append("Unscorable shipment decisions: " + ", ".join(unscorable))
+        if ids is not None and scores["affected"]["exact_set_match"] is not True:
+            issues.append("Independent and observed affected membership differ.")
+        if scores["impact_causes"] and any(not comparison["exact"] for comparison in scores["impact_causes"].values()):
+            issues.append("Independent and observed leg-level cause evidence differs.")
+        if any(route["rank1_agreement"] is False or route["top_k_order_agreement"] is False for route in scores["routes"]):
+            issues.append("Independent and production finite-scope ranking differ.")
+        technical_ready = not issues and review["status"] != "NEEDS_CORRECTION"
+        technical_issues = list(issues)
+        if review["status"] in {"NEEDS_CORRECTION", "INCONCLUSIVE"}:
+            issues.append(f"Existing {review['status']} disposition needs an explicit human decision.")
+        row = {"scenario_id": sid, "candidate_valid": True,
+               "independent_impact": "Clarification only" if ids is None else f"{len(ids)} affected / full cohort",
+               "recovery": dict(Counter(r["classification"] for r in model["independent_recovery"]["shipments"])),
+               "ranking": ("Complete finite search" if any(r["reference_search_completeness"] == COMPLETE and r["rank1_agreement"] is not None
+                                                           for r in scores["routes"]) else "N/A"),
+               "historical": ("Discrepancy" if history["requires_human_discrepancy_review"] else "Reconciled") if history else "N/A",
+               "safe_behavior": "Ready" if technical_ready else "Blocked",
+               "technical_review_ready": technical_ready, "technical_review_issues": technical_issues,
+               "manual_check": REVIEW_CHECKS[sid], "unresolved_issues": issues, "disposition": review["status"],
+               "input_hashes": {key: model["input"][key] for key in ("reference_sha256", "notice_sha256", "scenario_input_sha256")}}
+        rows.append(row)
+        evidence[sid], safe[sid] = scores, behavior
+        review_path = folder / "review.md"
+        # A targeted remediation can refresh the index without rewriting unrelated review packages.
+        if review_scenarios is None or sid in review_scenarios or not review_path.exists():
+            baseline = inventory.get(f"evaluation/benchmark_v2/scenarios/{sid}/review.md", {}).get("sha256")
+            update_generated_review(review_path, review_text(model, read(folder / "metadata.json"),
+                                    behavior, scores, row, history), baseline)
+    reports = ROOT / "reports"
+    write_json(reports / "coverage.json", {"scoring_version": VERSION, "scenarios": rows, "production_metrics": evidence})
+    write_json(reports / "adjudication_readiness.json", rows)
+    write_json(reports / "expected_behavior.json", safe)
+    write_json(reports / "historical_reconciliation.json", historical)
+    history_lines = ["# Historical ground-truth reconciliation", "",
+                     "The six preserved v1 references establish feasibility and impact evidence under their recorded scope. Human-approved v2 will supply the scoring reference.", ""]
+    for sid, row in historical.items():
+        history_lines += [f"## {sid}", "", f"- {row['methodology']['v2']}",
+                          f"- Event, membership and missing-information equivalence. {row['equivalent_fields']}.",
+                          f"- v1 SHA-256 `{row['historical_reference_sha256']}` · v2 SHA-256 `{row['benchmark_reference_sha256']}`.",
+                          *[f"- {diff['detail']}" for diff in row["differences"][1:] if "detail" in diff],
+                          *[f"- Review required. {issue}" for issue in row["unresolved_issues"]],
+                          f"- [Historical reference](../../../{row['historical_reference']}) · [Historical comparison](../../../{row['historical_comparison']}) · [v2 review](../scenarios/{sid}/review.md)", ""]
+    write_text(reports / "historical_reconciliation.md", "\n".join(history_lines) + "\n")
+    lines = ["# Benchmark v2 adjudication readiness", "",
+             f"{sum(row['technical_review_ready'] for row in rows)} of {len(rows)} cases are technically ready for human review. "
+             "The disposition column records the current human review state. Comparisons use persisted production checkpoints.", "",
+             "| Scenario | Candidate | Independent impact | Recovery | Ranking | Historical | Safe behavior | Disposition |",
+             "|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        counts = ", ".join(f"{count} {label}" for label, count in sorted(r["recovery"].items())) or "N/A"
+        sid = r["scenario_id"]
+        lines.append(f"| [{sid}](../scenarios/{sid}/review.md) | Valid | {r['independent_impact']} | {counts} | {r['ranking']} | {r['historical']} | {r['safe_behavior']} | {r['disposition']} |")
+    lines += ["", "## Manual review", ""]
+    for r in rows:
+        lines += [" ".join([f"- **{r['scenario_id']}** — {r['manual_check']}", *r["unresolved_issues"]])]
+    lines += ["", "[Scoring contract](scoring_contract.md) · [Historical reconciliation](historical_reconciliation.md) · [Machine-readable metrics](coverage.json) · [Safe behavior](expected_behavior.json) · [Baseline SHA-256 inventory](artifact_inventory.json)", ""]
+    if (reports / "b1_1_discrepancy_resolution.md").exists():
+        lines += ["[B1.1 discrepancy resolution](b1_1_discrepancy_resolution.md)", ""]
+    write_text(reports / "adjudication_readiness.md", "\n".join(lines))
+    write_text(reports / "index.md", "\n".join(lines).replace("# Benchmark v2 adjudication readiness", "# Benchmark v2 review index", 1))
+    print(f"Wrote B1 review reports for {len(rows)} scenarios")
 
-Membership metrics: precision {metrics.get('precision','NOT_RUN')}, recall {metrics.get('recall','NOT_RUN')}, F1 {metrics.get('f1','NOT_RUN')}.  
-Per-shipment reason comparison and output: `comparison.json`.
 
-## Independent recovery
+if __name__ == "__main__":
+    import argparse
 
-{'; '.join(x['shipment_id']+': '+x['classification']+' ('+x.get('search',{}).get('search_completeness','not searched')+')' for x in rec) or 'Not applicable.'}
-
-### MIN_COST alternatives
-
-{route_table}
-
-{sc004_note}
-
-All objective rankings, complete timed legs, checks and search diagnostics are in `reference.json`. Production Phase 4 outputs for all three objectives are in `comparison.json`. A different valid route remains an alternative unless the independent pool is complete and its objective rank differs.
-
-## Reviewer decision
-
-- Decision: {approval}
-- Reviewer: {m['reviewer_decision'].get('reviewer') or ''}
-- Justification: {m['reviewer_decision'].get('justification') or ''}
-"""
-  review = folder / "review.md"
-  if sid == "SC-005" and review.exists():
-   _, marker, diagnostics = review.read_text(encoding="utf-8").partition(SC005_DIAGNOSTICS)
-   summary += marker + diagnostics
-  review.write_text(summary,encoding="utf-8")
-  generated.append({"scenario_id":sid,"input_constructed":input_ok,"impact_verified":"YES" if imp.get("affected_shipment_ids") is not None else "UNRESOLVED","recovery_verified":recstate,"ranking_completeness":ranking,"human_approval":approval,"production_precision":metrics.get("precision"),"production_recall":metrics.get("recall"),"production_f1":metrics.get("f1")})
- lines=["# Benchmark v2 review index","","Candidate generation only. No reference is automatically approved and no frozen release is created.","","| Scenario | Input | Independent impact | Recovery classification | Ranking scope | Human review |","|---|---|---|---|---|---|"]
- for sid,inp,impact,rec,rank,approval in rows: lines.append(f"| [{sid}](scenarios/{sid}/review.md) | {'Yes' if inp else 'No'} | {impact} | {rec} | {rank} | {approval} |")
- lines += ["","## Coverage and readiness matrix","","| Scenario | Input constructed | Impact verified | Recovery verified | Ranking reviewed | Human approval |","|---|---|---|---|---|---|"]
- for x in generated:
-  rank="N/A" if x["recovery_verified"]=="N/A" else x["ranking_completeness"]
-  lines.append(f"| {x['scenario_id']} | {'Yes' if x['input_constructed'] else 'No'} | {x['impact_verified']} | {x['recovery_verified']} | {rank} | {x['human_approval']} |")
- lines += ["","## Production impact metrics","","| Scenario | Precision | Recall | F1 |","|---|---:|---:|---:|"]
- for x in generated: lines.append(f"| {x['scenario_id']} | {x['production_precision'] if x['production_precision'] is not None else 'NOT_EVALUATED'} | {x['production_recall'] if x['production_recall'] is not None else 'NOT_EVALUATED'} | {x['production_f1'] if x['production_f1'] is not None else 'NOT_EVALUATED'} |")
- (ROOT/"reports/index.md").parent.mkdir(parents=True,exist_ok=True); (ROOT/"reports/index.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
- (ROOT/"reports/coverage.json").write_text(json.dumps(generated,indent=2)+"\n",encoding="utf-8")
- print(f"Wrote reports/index.md for {len(generated)} scenarios")
-
-if __name__=="__main__": main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--review-scenario", action="append", choices=REVIEW_CHECKS)
+    main(parser.parse_args().review_scenario)

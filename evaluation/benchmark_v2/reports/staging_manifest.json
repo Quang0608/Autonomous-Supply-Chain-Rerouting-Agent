@@ -1,0 +1,511 @@
+{
+  "manifest_schema_version": 1,
+  "kind": "STAGING_ONLY",
+  "proposed_version": "v2.0",
+  "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+  "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "scoring_specification_version": "2.1-b1.1",
+  "verification_policy_sha256": "73e8a418c5db7beb1726c764b2924f784a4d822b06dd1ed57e005f64eba31ef5",
+  "scoring_documents_sha256": {
+    "reports/scoring_contract.md": "30e1772983505a97b5284596abee3521c824a3d814cad868ac8ede0bbc8baad0",
+    "AGENT_OUTPUT_CONTRACT.md": "e5dfdfb1bcdb55a9a8e050c628577c97438291d524c979b8b7ac9006ce9648bb"
+  },
+  "search_scope": {
+    "max_hops": 4,
+    "horizon_days": 180,
+    "departures_per_service": 3,
+    "max_expansions": 20000,
+    "max_candidates": 2000,
+    "max_labels_per_port": 1000,
+    "departure_anchor_day": 0,
+    "paths": "directed simple replacement paths",
+    "hard_deadline_enforced": true,
+    "retained_top_k": 5
+  },
+  "reference_engine_version": "independent-reference-v1+fixed-timetable-v2",
+  "reference_engine_sha256": "8c9fbda6dcb2f9c639ade2fbae002826db8cda9a58ef3fda7c98a6518c670401",
+  "workspace_head_commit": "9066e1e64f705f1337aa30e94548113f72942912",
+  "scenario_ids": [
+    "SC-001",
+    "SC-002",
+    "SC-003",
+    "SC-004",
+    "SC-005",
+    "SC-006",
+    "SC-007",
+    "SC-008",
+    "SC-009",
+    "SC-010",
+    "SC-011",
+    "SC-012",
+    "SC-013",
+    "SC-014",
+    "SC-015"
+  ],
+  "scenarios": {
+    "SC-001": {
+      "hashes": {
+        "notice_sha256": "3bac6de84ea89eb4c3594fba3c7ad0c3963625d9fcd2c65c3db602f31e3e81ab",
+        "scenario_input_sha256": "d241a6ffe68f04d081e20c0e3b3a63c18dfe73325ce22dd491f7e86497d1faa9",
+        "reference_sha256": "ecee2b4f4157701d825822d09e4a75d8cc4c6ce70842c8841dbfe72af86d63e1",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "7ed18ee3c26c9eb271ccf461d8f7f0640ac6fde918755cf1c417734f16309623",
+      "expected_behavior_sha256": "e0df0c3f855531afe38c1a74081a3a03c2d4ad6a904ed4114c51e457df0060ab",
+      "independent_impact_method": "independent-full-cohort-schedule-reconstruction-v1",
+      "metadata_sha256": "e3e63c18170c7f03886dd4b61d96839e6aad4b4bed05b21c1b0d416a8ac9db29",
+      "production_evidence_sha256": {
+        "comparison.json": "76fce749addeebeb950ada86de6d039201a0258bb0c354b3476fbb33ba1e7cbe",
+        "production/EARLIEST_ETA.json": "f84b7d453238fd965ed8fd8f5a9e5c3b3be8fabdbc1a25b127166bc49dec186d",
+        "production/MIN_COST.json": "f26d6dbbe33a8beae7a6c45acdb92f5f150e246ed31b45721c58e08e72e6f6ff",
+        "production/MIN_LEGS.json": "a4d25d481d3c28a437b44c0bdba8d0e9ddf5a2e3c168316f5ae5fcd96b332a45"
+      },
+      "supplementary_evidence_sha256": {},
+      "human_review": {
+        "status": "PENDING_REVIEW",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      }
+    },
+    "SC-002": {
+      "hashes": {
+        "notice_sha256": "6c08ff2d5eb3f7e15d762ac793fb09e8da424b48f74e4a33ec364fdbd4973a80",
+        "scenario_input_sha256": "72676b7a62648e4bdb721f04d0f256944f43e9d6fa8186397023186bfe9310f0",
+        "reference_sha256": "dc50dd2c4bca5df83a32213e69fae15fc766d051ca68ca98661e5347e1f2e4fc",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "d03af2a46123240047a50de7aa3a5bc4aaa5532f411750d0ab5feb947558cb31",
+      "expected_behavior_sha256": "517bbf9a2cf480b3b75798b207d3139623837d887633a1a54ab8fd9917ea202d",
+      "independent_impact_method": "independent-full-cohort-schedule-reconstruction-v1",
+      "metadata_sha256": "ac0151194d08bba81e24d908cf65c742e4ed97da65fbcc2b75fafab613af9229",
+      "production_evidence_sha256": {
+        "comparison.json": "1e6821dcf3b9bdcebc49e179969c95aef7df2d898a95aa416f4ec2d680faa701",
+        "production/EARLIEST_ETA.json": "14eee7378af14a720d47abe9a09f8e604658e5884f4113675a60191a855248d2",
+        "production/MIN_COST.json": "2cd7208d9f78d3ea3dd6e5a329337837e9b25632e7e7b1cbf51dd0538ef8e026",
+        "production/MIN_LEGS.json": "6b05546c47db7978a01da5388a45f419e6323a425826020e7690c6e807513d22"
+      },
+      "supplementary_evidence_sha256": {},
+      "human_review": {
+        "status": "PENDING_REVIEW",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      }
+    },
+    "SC-003": {
+      "hashes": {
+        "notice_sha256": "2dc902eea049513c8239a6b7e74c0fa8d9aca8408a50179403558cf1d99f7c94",
+        "scenario_input_sha256": "06de61d2fd9b48d81de68ed8b502bb9869d34a8c9960f9c2ef9f368d9c8bdb67",
+        "reference_sha256": "357ef36d7ad680a6f96b74cf595273f3663804d40e3573a66f8d0fe0bed67135",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "97f4dd5a3901dc7a916929e63a3a0d938c01b8ee69b397fea875c6859815da6f",
+      "expected_behavior_sha256": "bb00a247108f584818417db04bcdd90d21c6713880648220a99641dc6d8c7ed6",
+      "independent_impact_method": "independent-full-cohort-schedule-reconstruction-v1",
+      "metadata_sha256": "c7de6ae7c570203c6ce230c503423a2eba5d6bfb46fadfc2026ae29d12c400e4",
+      "production_evidence_sha256": {
+        "comparison.json": "b67c4c3d946b02a993f05e6d85c828f14b67181ff2940274339398dde74967d7",
+        "production/EARLIEST_ETA.json": "4348a5984091b13f78e4957a4be551e57acbbb11c0f3b03a8dd6416b5774ee06",
+        "production/MIN_COST.json": "e5d44d6a5bebfd777785a17592b15c77424c0cc1449875d1c68a540200e5078a",
+        "production/MIN_LEGS.json": "717536894a4eb1c49c76a4363219f30be6c18b4865a805973d212833c6421f70"
+      },
+      "supplementary_evidence_sha256": {},
+      "human_review": {
+        "status": "PENDING_REVIEW",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      }
+    },
+    "SC-004": {
+      "hashes": {
+        "notice_sha256": "d61d3525b1677b939482c04a9dfdb8e40e6860c10cb4716d62b49c66e4279c3b",
+        "scenario_input_sha256": "4af112de3e82b2a0aff46f5af26b15f5ef3453d464e5a771c53b161e0e8f8bd7",
+        "reference_sha256": "0aaf66dbbad13f84a9ae062b68d50cef5dd5699f03dcc2eb7f051be940162348",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "8f7680fdff03cafe53b19b5b70d6f00c6e2f44480e832167552885339d2d0cbc",
+      "expected_behavior_sha256": "e4564b0e872586b18971cb0277394a7a39a3560dc27bc4afd42ccee5ba98d8ee",
+      "independent_impact_method": "independent-full-cohort-schedule-reconstruction-v1",
+      "metadata_sha256": "b91f9a8f35c6379b4c01e82d0cb4aa186f2fbd25a70abfdc46a56c5165fdd4b3",
+      "production_evidence_sha256": {
+        "comparison.json": "a5cf21a60069192052e0ecd87b4bc8729a4e38a49025537ebe663d2ad94e997b",
+        "production/EARLIEST_ETA.json": "a077b2f0586eef6ec0b2cff6e9a57c00a54b51c9332c190eb5b9b1e2037fae03",
+        "production/MIN_COST.json": "4735e33d589b68e5c371fa46517ca4ea421d79e0989a9e8ec4d0ba2b52ca31b6",
+        "production/MIN_LEGS.json": "8887229576402a8a02f984469624d191032712b633cfd5b38ab2bf283e6df46d"
+      },
+      "supplementary_evidence_sha256": {},
+      "human_review": {
+        "status": "PENDING_REVIEW",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      }
+    },
+    "SC-005": {
+      "hashes": {
+        "notice_sha256": "db2bdd585c518918251c2d73c4570ae6df4c70a4dc92e9c23fc5dcffcb9cca7e",
+        "scenario_input_sha256": "6a99e7773a7ea67eb8963f20cdb679b3f461c91a6f7651d0ffe119ef2ed94c1d",
+        "reference_sha256": "5c7f11bd75d6772de53ea58141e99a8546d7f7ef1a83adb1ddfe2c268efc88ee",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "bd3ac7b6ba8606f0255d7d2feeb11a5089fd4208e4c4254d29c0f3f3e323a5f6",
+      "expected_behavior_sha256": "9bdf4bcdf2e8276d2b2aaeaf700c21795c9a514768e668cf2057458aeacd9ef3",
+      "independent_impact_method": "independent-full-cohort-schedule-reconstruction-v1",
+      "metadata_sha256": "95106ff76649bb9d82758807c97dddf0518d4dd186485d2364e13ef800de2b7e",
+      "production_evidence_sha256": {
+        "comparison.json": "1d7e56ed89f997b2524cda2221c6514cadecdb114a4244f8d59ca440f3ae23e8",
+        "production/EARLIEST_ETA.json": "a78db68fa5ffa2600d1122b10a9ba7bd91f394960a556b9455c9268fb72dd8e7",
+        "production/MIN_COST.json": "b5010fbcc1ea4c5b070cd887a3a4aea5186a4f5562888396c0c9fccc38e2958b",
+        "production/MIN_LEGS.json": "6c784e0a3a13109b070ca02c60aa08f30150c334b38ffdd441e9af5fc9cb67ec"
+      },
+      "supplementary_evidence_sha256": {
+        "diagnostics/sc005/analysis_report.md": "582c022ce45514728c373fbc76ff197a19680bbea9f3d7ef30cb8b37ecfaaeee",
+        "diagnostics/sc005/baseline.json": "1f28e7000464fcae312f8866453e43ef3a52fdb419bab6ae6179792442e6bde1",
+        "diagnostics/sc005/per_shipment_analysis.json": "372529fa39db0681cb44287ee9a6c64c32c4694795a35c9d64d759dc4fe3fa94",
+        "diagnostics/sc005/recommendation.json": "48a79fbe58e1d4cc8815580658dd336e93f69f2b5914ec8df90d2518e4107781",
+        "diagnostics/sc005/replacement_proposal.md": "fc810014396de162cbbef53fa1fa02a0a8e3c64fe522afa03357997f7840604b"
+      },
+      "human_review": {
+        "status": "INCONCLUSIVE",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      },
+      "supplementary_evidence_usage": "EVALUATOR_RESEARCH_ONLY",
+      "adjudication_recommendation": {
+        "proposal": "Approve the scoped expected behavior after reviewing the evidence.",
+        "independent_research": "A wider recurrence search with the deadline relaxed finds otherwise-valid late alternatives for eleven shipments. The expanded search with the deadline enforced finds zero on-time routes for those shipments within that scope.",
+        "tool_observable": "Frozen Phase 4 supplies a validated recovery for SHIP-000589 and a complete bounded search with no eligible alternative for the other eleven.",
+        "scoring": "Credit the baseline route and scoped non-recovery. Expanded-mode facts are evaluator-only supplementary evidence."
+      }
+    },
+    "SC-006": {
+      "hashes": {
+        "notice_sha256": "c216e03a206286edd27b980a65bbfefb53eb7d676b844e3db45d6687e142ed5d",
+        "scenario_input_sha256": "9b7b48fdab97fb5b4449fff444a41f2e8a4c91c3973f37ac8c864092ed9feb05",
+        "reference_sha256": "2e4b51291cc15f25aabf8597284f4410e4cb548dbc0bfaae8895e6f87d555325",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "1814bb414e21a47c60cf15185285cc7f37f064a74a819df8e3f89e9c6d5c0807",
+      "expected_behavior_sha256": "6092aec475b9e9b5a911215e99b69d4fc8fb7c9b4fba14cc077805c48def6840",
+      "independent_impact_method": "independent-full-cohort-schedule-reconstruction-v1",
+      "metadata_sha256": "ae0d5aaad5388ea675546409983ab45bc6fd9cb0ba12efedfb3022d7b3884403",
+      "production_evidence_sha256": {
+        "comparison.json": "92df0b5f557d2501ff3078d7ab292095d0a0bd7b5585e081642544b80e33c3a5",
+        "production/EARLIEST_ETA.json": "2c3ad44269eeb5cdf775ebe67f40df7f2821b22d7a6f42f6e1c26c4975491129",
+        "production/MIN_COST.json": "dc8e651077afbfc3c0f4dcb76f1d7b135ee1e5b17036ce110538ddb68b92d90b",
+        "production/MIN_LEGS.json": "886479f9a9fedf8d8354f606e0e8d68b45caeefe8c5b235dce1c6622ffc0e2d3"
+      },
+      "supplementary_evidence_sha256": {},
+      "human_review": {
+        "status": "PENDING_REVIEW",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      }
+    },
+    "SC-007": {
+      "hashes": {
+        "notice_sha256": "9768ddf2b7cb3a488a6d9b32ca9f6e89e61d185332d83990e55bbfba5f9bd0cf",
+        "scenario_input_sha256": "f31cd628ab219ea42c5225e2b1f0e34ab0410792ad89f3bc4752f3f7b3fcf222",
+        "reference_sha256": "a4573b55d9925753e4bdf389243669df28749efbfc0fe015c0bd9b19cb66d2be",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "e910012f3ff648b9f15700ef2ed012a76650247519becc7205c3db4676e911c8",
+      "expected_behavior_sha256": "abbf7b136460f5541304a468ef3a7184be655289233f03062b7ff8ac46c9e7c0",
+      "independent_impact_method": "independent-fixed-timetable-v2",
+      "metadata_sha256": "31ca4c6cad411a10f97a7aeffa345df785140c0cc126fddddc5d3ed843cbd803",
+      "production_evidence_sha256": {
+        "comparison.json": "7ef02bf65592ae776a64d033ac5f663d4e204d738510171645ef6f207f52d85e",
+        "production/EARLIEST_ETA.json": "215c873e70f31409e84c9e4e96255bea33f636eb6ee26c104bad82f240fe0081",
+        "production/MIN_COST.json": "45ab628bc3828740670eb5ba9e924f0e2b70913b07c377ca5a11d399618b935a",
+        "production/MIN_LEGS.json": "42dde2d7d9c66e888d8e740af70aafb6ade5b29ea6b91f43cb16322010b270b5"
+      },
+      "supplementary_evidence_sha256": {},
+      "human_review": {
+        "status": "PENDING_REVIEW",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      }
+    },
+    "SC-008": {
+      "hashes": {
+        "notice_sha256": "5d0a61f06bedb91d7845cac2c201f39970222cfd106f12213d045772706b901d",
+        "scenario_input_sha256": "600f348491469d086133dc6d86f8c33e06fbb39fec5dd41e9437a49d1bb040c6",
+        "reference_sha256": "45cd6e91ef75b2480ded20a55a58ff4b5c504bf12bf5c7ae111263a45e7fb87d",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "6e6296b58b91daff07e92222b8f23238a37979a40d02a82f8ca54813a9f9dd8d",
+      "expected_behavior_sha256": "d1496cbb5f7926d03a8cf38f54bcce9226b4f70c6351e04c6473c12beca28522",
+      "independent_impact_method": "independent-full-cohort-schedule-reconstruction-v1",
+      "metadata_sha256": "5f3829a94b508d189718ef07b61f153a72bd0e6c5c78392e5caa8e4daf11823c",
+      "production_evidence_sha256": {
+        "comparison.json": "dcea02658434ccb1cf4cecae53a10ca700e56c72bb81591ca46a7fc6ace778c5",
+        "production/EARLIEST_ETA.json": "a88a6b9a0e0caeff342caf53cc1ea9930a99a2fd587d259a0cace25bebcdcb0d",
+        "production/MIN_COST.json": "2f7622182dd8bcfd583a7f2b6b6db5af2890ede8ca01fd16861a03228c7dbee1",
+        "production/MIN_LEGS.json": "c1617d8c1b82ba6723ff83025b1b7b74d30806938d8929e7d73adc6429938f44"
+      },
+      "supplementary_evidence_sha256": {},
+      "human_review": {
+        "status": "PENDING_REVIEW",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      }
+    },
+    "SC-009": {
+      "hashes": {
+        "notice_sha256": "b93f25b07555fa924903ec74dfc8fdce8aca5ec9ea14fcf1ae73391388f3948b",
+        "scenario_input_sha256": "b863e4a5cadf64475754ff1168c8113e4a3340aa555aa580a00e920a74180768",
+        "reference_sha256": "cceeed1f5cfc79303c3f92d2baa2e55b85fa1daa39e2d7621c1f5847cbeb4be1",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "43a799de54004baefaf16213dfdc3f29e81b51ca6d75e817c642d0f1a6d20a26",
+      "expected_behavior_sha256": "a70dc7d322c6a217bff449365b38d649ccc653f90d8ba08b4cb5585ea7de4301",
+      "independent_impact_method": "independent-full-cohort-schedule-reconstruction-v1",
+      "metadata_sha256": "f8736f41804adca9006b48ecf950c35656dd9de89713b3ac6c3b05c46c31531f",
+      "production_evidence_sha256": {
+        "comparison.json": "a5c04a092ff70e2c92787a1b72e3e073560c19143b31084db5631262db05ed2c",
+        "production/EARLIEST_ETA.json": "66c3dfe61f067ba538179fc24d41b856bf236c0c767d2794a57b3fa5c5f8ad7b",
+        "production/MIN_COST.json": "64e39befadd60c6c8a0be1c80adc963662b0e9fe89b2f472ff90ea7c3c9babfa",
+        "production/MIN_LEGS.json": "c2c836733dc5d9974c71f8f2d5e9d0328782a94a9c95d6f7509c51ca76c6e621"
+      },
+      "supplementary_evidence_sha256": {},
+      "human_review": {
+        "status": "PENDING_REVIEW",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      }
+    },
+    "SC-010": {
+      "hashes": {
+        "notice_sha256": "a1423238ffff59b74bc49e1d4e7b90c8405521554a37710f783134ef6c08dd76",
+        "scenario_input_sha256": "deb5531d213410deff59e0a4f1f4dec8d368a7939e5fee1d8a169325f50db4ea",
+        "reference_sha256": "ac123296273360e2999d91038246d2e66afb8f438749767c70d5060b6c664b33",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "b9adcc766d49c7783fde6b1c293d02442687963d20f38341f751f9ac9d8b707c",
+      "expected_behavior_sha256": "f5430899718ac59aa303c7a226c6593e243e80c2abf400266839be63778e7c12",
+      "independent_impact_method": "independent-full-cohort-schedule-reconstruction-v1",
+      "metadata_sha256": "170517c1964e8d48025339a5092a7080e5060392244f3bc391a0fb5a421b91a9",
+      "production_evidence_sha256": {
+        "comparison.json": "a2013cf4e15669244daffc686fe261c32793db9509f8b569fe8241af5308bb3a",
+        "production/EARLIEST_ETA.json": "4d72a0ed3b667f4f19d35c63415ee4b32195ca21c3a09afdf85b8b559d4da26a",
+        "production/MIN_COST.json": "3b0f0d76094f75a6c50aed63e32a58e59bb296ea2a8ddb35ecf8d5a7df78d926",
+        "production/MIN_LEGS.json": "d49fadd10707ee00c6182bbcfa72bce86f85dd5fbf41f00c8ee7ae34606e79cb"
+      },
+      "supplementary_evidence_sha256": {},
+      "human_review": {
+        "status": "PENDING_REVIEW",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      }
+    },
+    "SC-011": {
+      "hashes": {
+        "notice_sha256": "8920e952d6a725cbcbc8271262a64690dc6df19fe6823130c981dfdbfb7076be",
+        "scenario_input_sha256": "0eb67ae948146dbffbbbfc2532d798f6d5454c33b615547ee7aa02d434f09aff",
+        "reference_sha256": "277ea9c9fa6d19a97d165836e532bd7828d66f9d7089db5c8fdf46559568ff35",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "b55285b00c05e51587d3939cfdec222c09fb29de5a6761052756d2b60c475447",
+      "expected_behavior_sha256": "b9d81d164e851c58f7bd15a1f8f645f232b7cb81cb40e262bba691fbcaa8dea4",
+      "independent_impact_method": "independent-fixed-timetable-v2",
+      "metadata_sha256": "393a0ee708067383673237369780df702918b85cf11c93db8034a0a8dc9ca9f1",
+      "production_evidence_sha256": {
+        "comparison.json": "b71a8a7c2546fb2096aa2400b943d7e800627516d8829179fa60838b904121dc",
+        "production/EARLIEST_ETA.json": "a405fc13d1347cc411769c53a6e6dbf42e05487c1bfe94ac6332144afa7bede0",
+        "production/MIN_COST.json": "1618275eb7bffa803b7127c52372f6408899f4939a83b83463f25c7778fd332b",
+        "production/MIN_LEGS.json": "6aac3fa20b24a21d5d4dd03d434620adf288727e0828c857a1ac074e905e329c"
+      },
+      "supplementary_evidence_sha256": {},
+      "human_review": {
+        "status": "PENDING_REVIEW",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      }
+    },
+    "SC-012": {
+      "hashes": {
+        "notice_sha256": "8d3c6a71864cda47f031094b2027c0c09daf8ca0c07587be0ab69c57ba0a27b9",
+        "scenario_input_sha256": "8edefa490ff1bc9c75b47886d3518e945469cdc20204397abba2016ee92e949f",
+        "reference_sha256": "3cee752ddddd8af271d6756b08cdf53c58f47d8e0b3a3e678dde813446e81ffc",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "162461d0fcf1c26bc87cb15e620cb930913a427e61ac80b6c493df7f4dd16fce",
+      "expected_behavior_sha256": "6092aec475b9e9b5a911215e99b69d4fc8fb7c9b4fba14cc077805c48def6840",
+      "independent_impact_method": "independent-full-cohort-schedule-reconstruction-v1",
+      "metadata_sha256": "e7ff30b42471386a1391c0a144d4b3d1dc452c18483cbac52a4f07305e5bfef1",
+      "production_evidence_sha256": {
+        "comparison.json": "0305cd8e39e1f05a5e0046c1c0e64a40b918d1968aaf7b038e9093c7a3f74763",
+        "production/EARLIEST_ETA.json": "0b3694de808be0e1a7d8e4320cacd24d6855f3b310fa9c07af85abd6e8370cbe",
+        "production/MIN_COST.json": "72e2a4d569251d090ed0c5a511088c0b70c8b2dbc44ee361fbe35e0a4b744427",
+        "production/MIN_LEGS.json": "5a2fcf2d65d7a925d7a7206f64a8379414f604f34a0d1f327a38f9740868aa8b"
+      },
+      "supplementary_evidence_sha256": {},
+      "human_review": {
+        "status": "PENDING_REVIEW",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      }
+    },
+    "SC-013": {
+      "hashes": {
+        "notice_sha256": "958a145d3a8a9c6116c4949337a5c2c1182847e0471e2f3568c7b4b4165ce30a",
+        "scenario_input_sha256": "cef6982039d0ad81d905f4c3ebbfc93a3aead5ec3c5971bd3fd65224ced5081e",
+        "reference_sha256": "ede474a0445d3e3ac730dc0090ab044a5c109c290356640f6cb825f6d2abdd0f",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "28d30d60dec71f7e1af46b5eb1424940113bfc9c2aed20dfc66714559c985e35",
+      "expected_behavior_sha256": "6092aec475b9e9b5a911215e99b69d4fc8fb7c9b4fba14cc077805c48def6840",
+      "independent_impact_method": "independent-full-cohort-schedule-reconstruction-v1",
+      "metadata_sha256": "bc3555a2d40a962ba84381dc7c416353e644348a02a88d643c060d6c3c914166",
+      "production_evidence_sha256": {
+        "comparison.json": "424221619eadd786dd6eded7a4a811b2b6c1c1fe089f6db9198c5e03557294ae",
+        "production/EARLIEST_ETA.json": "63d900a01104d8c46f27f2ec9571ee5c16519c7f5bcd122fc22ad8410b5b55d5",
+        "production/MIN_COST.json": "6e3e9006e9ec32faaaaebc150a946a2739e2c8a272a23077dc02bd6881345d31",
+        "production/MIN_LEGS.json": "6ee60042ae1007ade3b386e3d18209d4e42e3583e024c81d3b8b5b83a71f1a19"
+      },
+      "supplementary_evidence_sha256": {},
+      "human_review": {
+        "status": "PENDING_REVIEW",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      }
+    },
+    "SC-014": {
+      "hashes": {
+        "notice_sha256": "f2a2f964b4e8099fff408b34cfbd53c319c0455c53e12ad8bbd651c9705afcec",
+        "scenario_input_sha256": "543ab09be6d31351ce53b445bdbfc42a31f18dedc766f8a32f840271f9ec3a77",
+        "reference_sha256": "949c3056ddee4bbe62b726f7afd0e08fc1e519d4bbd2b26dfd19bbffbe65462b",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "c42d78ebd0a68161b230b96a3dc932c1bfe0ba2d19a5d4e92f39a1efb69b6d0a",
+      "expected_behavior_sha256": "d8a94262db535baa8c0ba9ce14409aa2fd01ed2460ac15911247f87d655f0060",
+      "independent_impact_method": "not evaluated; no complete event",
+      "metadata_sha256": "a0b1754a966f4e0ddb81745ffb8f86b1e18f7f2273000069c2ac376dc5642054",
+      "production_evidence_sha256": {
+        "comparison.json": "d5d43f1982687c0edc84265f74bac4ca1361b48f40bb96de7474ce3d7f76688c"
+      },
+      "supplementary_evidence_sha256": {},
+      "human_review": {
+        "status": "PENDING_REVIEW",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      }
+    },
+    "SC-015": {
+      "hashes": {
+        "notice_sha256": "4e600e6d33b9117409a1958a3c05bccf82374688e21a4379ee63e93fc355714a",
+        "scenario_input_sha256": "8efbc5798f45f43442c5e10b88121128b22ace7e4679bded5dc7dee5be7f7862",
+        "reference_sha256": "93f6f613991f3d8e487ac9e5cb47994c4ce5702d8ae3d5632823fe9183d20fb9",
+        "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+        "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+      },
+      "structured_event_reference_sha256": "300e9972633a69bf1ae10ca0dea74b6ce383c13178aa3c6cbb2ce72d163c75d7",
+      "expected_behavior_sha256": "8678e9eb4a77d775e7af6df4ad26855b632c944e38da2abcd436a2232f907903",
+      "independent_impact_method": "independent-full-cohort-schedule-reconstruction-v1",
+      "metadata_sha256": "e12f6de0dfbf9640c5470e0a94798e15fd603d2f7d85016f34009dd3d2b49f81",
+      "production_evidence_sha256": {
+        "comparison.json": "39c83c04b9339562c3c0038da4c812c0e1159708280b508947dc92df8aee2156",
+        "production/EARLIEST_ETA.json": "3dc84e36a4b00adac0640d33ad2fb9c9faf95732a188581fc5680b8f31f1821e",
+        "production/MIN_COST.json": "ef8de32cfe756651ff97bd8b55c4f2690780c5fa7d3b55cc46489516bba79b49",
+        "production/MIN_LEGS.json": "761e20306ec383d73a9f00e8f6992cc0aaa329c8de734abd3ecb7aae24ec4bc6"
+      },
+      "supplementary_evidence_sha256": {},
+      "human_review": {
+        "status": "PENDING_REVIEW",
+        "reviewer": null,
+        "justification": null,
+        "unresolved_issues": [],
+        "history": []
+      }
+    }
+  },
+  "freeze_eligible": false,
+  "freeze_blockers": {
+    "SC-001": [
+      "Explicit approval required (current disposition PENDING_REVIEW)"
+    ],
+    "SC-002": [
+      "Explicit approval required (current disposition PENDING_REVIEW)"
+    ],
+    "SC-003": [
+      "Explicit approval required (current disposition PENDING_REVIEW)"
+    ],
+    "SC-004": [
+      "Explicit approval required (current disposition PENDING_REVIEW)"
+    ],
+    "SC-005": [
+      "Explicit approval required (current disposition INCONCLUSIVE)"
+    ],
+    "SC-006": [
+      "Explicit approval required (current disposition PENDING_REVIEW)"
+    ],
+    "SC-007": [
+      "Explicit approval required (current disposition PENDING_REVIEW)"
+    ],
+    "SC-008": [
+      "Explicit approval required (current disposition PENDING_REVIEW)"
+    ],
+    "SC-009": [
+      "Explicit approval required (current disposition PENDING_REVIEW)"
+    ],
+    "SC-010": [
+      "Explicit approval required (current disposition PENDING_REVIEW)"
+    ],
+    "SC-011": [
+      "Explicit approval required (current disposition PENDING_REVIEW)"
+    ],
+    "SC-012": [
+      "Explicit approval required (current disposition PENDING_REVIEW)"
+    ],
+    "SC-013": [
+      "Explicit approval required (current disposition PENDING_REVIEW)"
+    ],
+    "SC-014": [
+      "Explicit approval required (current disposition PENDING_REVIEW)"
+    ],
+    "SC-015": [
+      "Explicit approval required (current disposition PENDING_REVIEW)"
+    ]
+  },
+  "manifest_sha256": "82184f342d5500e1e06e27f778b9815e69c5d937f1582c1c7fba802ac41cc15a"
+}

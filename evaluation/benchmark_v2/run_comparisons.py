@@ -1,6 +1,6 @@
 """Checkpointed, bounded per-scenario Neo4j Phase 3/4 comparison runner."""
 from __future__ import annotations
-import argparse, gc, hashlib, importlib.util, json, os, pathlib, sys, tempfile
+import argparse, gc, hashlib, json, os, pathlib, sys, tempfile
 from datetime import datetime, timezone
 from decimal import Decimal
 
@@ -9,10 +9,13 @@ OUT=pathlib.Path(__file__).resolve().parent
 DATA=ROOT/"data/builds/research_1500"
 OBJECTIVES=("MIN_COST","EARLIEST_ETA","MIN_LEGS")
 sys.path.insert(0,str(ROOT/"src"))
+sys.path.insert(0,str(ROOT))
+
+from evaluation.benchmark_v2.artifacts import guard_mutation, verify_frozen_inputs
+from evaluation.benchmark_v2.metrics import affected_metrics as score
+from evaluation.benchmark_v2.normalization import production_decision, reference_decision
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
-def load_reference_module():
- p=OUT/"reference_engine/independent_reference.py"; spec=importlib.util.spec_from_file_location("independent_reference",p); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 def jsonable(x):
  if isinstance(x,Decimal): return str(x)
  if isinstance(x,dict): return {str(k):jsonable(v) for k,v in x.items()}
@@ -23,10 +26,6 @@ def atomic_json(path,obj):
  with tempfile.NamedTemporaryFile("w",encoding="utf-8",dir=path.parent,delete=False,suffix=".tmp") as f:
   json.dump(jsonable(obj),f,indent=2); f.write("\n"); tmp=pathlib.Path(f.name)
  tmp.replace(path)
-def score(expected,observed):
- e=set(expected or []); o=set(observed or []); tp=len(e&o); fp=len(o-e); fn=len(e-o)
- p=tp/(tp+fp) if tp+fp else 1.; r=tp/(tp+fn) if tp+fn else 1.
- return {"precision":p,"recall":r,"f1":2*p*r/(p+r) if p+r else 0.,"tp":tp,"fp":fp,"fn":fn}
 def load_password():
  if os.getenv("NEO4J_BENCHMARK_PASSWORD"): return
  for line in (ROOT/".env.benchmark").read_text(encoding="utf-8").splitlines():
@@ -72,20 +71,32 @@ def direct_cause_signature(cause):
   operation="TRANSSHIPMENT"
  return (cause.get("event_id"),typ,operation)
 def main():
- parser=argparse.ArgumentParser(description=__doc__); parser.add_argument("--scenario",choices=[f"SC-{i:03}" for i in range(1,16)]); args=parser.parse_args()
+ global OUT
+ parser=argparse.ArgumentParser(description=__doc__)
+ parser.add_argument("--scenario",choices=[f"SC-{i:03}" for i in range(1,16)])
+ parser.add_argument("--candidate-root",type=pathlib.Path,help="Compare a separately generated candidate tree")
+ args=parser.parse_args()
+ if args.candidate_root:
+  OUT=args.candidate_root.resolve()
+  canonical=pathlib.Path(__file__).resolve().parent
+  if OUT.is_relative_to(canonical/"releases") or OUT.is_relative_to(canonical/"scenarios"):
+   parser.error("Choose a separate candidate root")
+ guard_mutation(OUT); verify_frozen_inputs()
  from maritime.phase3 import analyze
  from maritime.phase4 import policy_at,recover_ranked
  from maritime.recovery_preferences import RecoveryPreferences
  from maritime.repository import open_maritime_repository
- load_password(); refmod=load_reference_module(); policy_path=ROOT/"config/recovery_policy.json"; policy=policy_at(policy_path); policy_hash=sha(policy_path)
+ load_password(); policy_path=ROOT/"config/recovery_policy.json"; policy=policy_at(policy_path); policy_hash=sha(policy_path)
  repo=open_maritime_repository("neo4j",DATA,uri="bolt://127.0.0.1:7688",database="neo4j",parity_report_path=ROOT/"data/benchmark-results/neo4j_research_1500_parity.json")
  try:
   for folder in scenario_dirs(args.scenario):
+   if json.loads((folder/"metadata.json").read_bytes())["reviewer_decision"]["status"]=="APPROVED":
+    raise ValueError(f"{folder.name}: preserve approved production evidence")
    sid=folder.name; scenario_path=folder/"scenario.json"; scenario_hash=sha(scenario_path)
    scenario=json.loads(scenario_path.read_text(encoding="utf-8")); ref=json.loads((folder/"reference.json").read_text(encoding="utf-8"))
-   expected=ref["independent_impact"].get("affected_shipment_ids") or []
+   expected=ref["independent_impact"].get("affected_shipment_ids")
    if sid=="SC-014":
-    comparison={"schema_version":"2.0","status":"CLARIFICATION_REQUIRED","scenario_id":sid,"scenario_sha256":scenario_hash,"policy_sha256":policy_hash,"phase3":{"status":"NOT_RUN","affected_shipment_ids":None},"phase4":{"status":"NOT_RUN","objectives":{}},"metrics":{"event_parser_accuracy":"NOT_EVALUATED","crewai_metrics":"NOT_EVALUATED","affected_shipment":{"precision":None,"recall":None,"f1":None}},"note":"No complete event was submitted."}
+    comparison={"schema_version":"2.0","status":"CLARIFICATION_REQUIRED","scenario_id":sid,"scenario_sha256":scenario_hash,"policy_sha256":policy_hash,"phase3":{"status":"NOT_RUN","affected_shipment_ids":None},"phase4":{"status":"NOT_RUN","objectives":{}},"metrics":{"event_parser_accuracy":"NOT_EVALUATED","crewai_metrics":"NOT_EVALUATED","affected_shipment":score(None,None)},"note":"No complete event was submitted."}
     atomic_json(folder/"comparison.json",comparison); print(f"{sid}: clarification only",flush=True); continue
    comparison_path=folder/"comparison.json"
    if comparison_path.exists():
@@ -111,20 +122,25 @@ def main():
     cached=get_cached(out,sid,scenario_hash,policy_hash,objective)
     if cached is None:
      result=recover_ranked(DATA,scenario,policy,preferences=RecoveryPreferences(objective=objective,top_k=5),repository=repo)
-     cached=compact_ranked(result,objective,expected,scenario_hash,policy_hash)
+     cached=compact_ranked(result,objective,observed,scenario_hash,policy_hash)
      atomic_json(out,cached)
      del result; gc.collect()
     production[objective]=cached
     print(f"{sid}/{objective}: {len(cached['results'])} affected production rows checkpointed",flush=True)
    prod_status={x["shipment_id"]:x.get("recovery_status") for x in production["MIN_COST"]["results"]}
    ref_rows={x["shipment_id"]:x for x in ref["independent_recovery"]["shipments"]}
-   def complete_for(ship): return ref_rows.get(ship,{}).get("search",{}).get("search_completeness")=="EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
-   def agrees(label,status,ship):
-    mapping={"FEASIBLE_RECOVERY":"RECOVERED","OPERATOR_INTERVENTION_REQUIRED":"OPERATOR_INTERVENTION_REQUIRED","NO_REROUTE_REQUIRED":"NO_REROUTE_REQUIRED","SEARCH_INCONCLUSIVE":"SEARCH_LIMIT_REACHED","DEADLINE_MISSED_ON_FIXED_PLAN":"DEADLINE_INFEASIBLE"}
-    if label=="NO_ELIGIBLE_ROUTE_WITHIN_DECLARED_SCOPE": return complete_for(ship) and status in ("NO_FEASIBLE_ROUTE","DEADLINE_INFEASIBLE")
-    return mapping.get(label)==status
    ref_status={k:v["classification"] for k,v in ref_rows.items()}
-   status_cmp={k:{"reference":v,"production":prod_status.get(k),"reference_search_complete":complete_for(k),"agree":agrees(v,prod_status.get(k),k)} for k,v in ref_status.items()}
+   prod_rows={x["shipment_id"]:x for x in production["MIN_COST"]["results"]}
+   status_cmp={}
+   for ship, label in ref_status.items():
+    row=ref_rows[ship]; prod=prod_rows.get(ship,{})
+    ref_scope=row.get("search",{}).get("search_completeness",row.get("search_completeness"))
+    prod_scope=prod.get("search_completeness_status")
+    wanted=reference_decision(label,ref_scope)
+    actual=production_decision(prod_status.get(ship),prod_scope,fixed_plan_deadline_missed=(
+     (prod.get("search_diagnostics") or {}).get("reason")=="ARRIVAL_AFTER_DEADLINE_WITH_NO_IN_TRANSIT_DIVERSION"))
+    status_cmp[ship]={"reference":label,"production":prod_status.get(ship),"reference_decision":wanted,
+                      "production_decision":actual,"agree":wanted==actual and wanted!="UNSCORABLE"}
    comparisons=[]
    for objective in OBJECTIVES:
     prod_by={x["shipment_id"]:x for x in production[objective]["results"]}
@@ -135,15 +151,7 @@ def main():
    comparison={"schema_version":"2.0","scenario_id":sid,"scenario_sha256":scenario_hash,"policy_sha256":policy_hash,"status":"COMPARED","phase3":p3_summary,"phase4":{"status_by_shipment":prod_status,"reference_status_agreement":status_cmp,"objectives":{obj:{"checkpoint_path":f"production/{obj}.json","search_completeness_summary":production[obj].get("search_completeness_summary")} for obj in OBJECTIVES},"route_rank_comparisons":comparisons},"metrics":{"event_parser_accuracy":"NOT_EVALUATED","crewai_metrics":"NOT_EVALUATED","affected_shipment":p3_summary["membership_metrics"],"impact_reason_correct_count":sum(reason_agree.values()),"impact_reason_count":len(reason_agree),"recovery_classification_agreement_count":sum(x["agree"] for x in status_cmp.values()),"recovery_classification_count":len(status_cmp),"constraint_valid_recommendation_rate":"REPORTED_PER_ALTERNATIVE_IN_PRODUCTION_OUTPUTS","ranking_disagreement_count":disagreement_routes,"unresolved_disagreement_count":sum(not x["agree"] for x in status_cmp.values())+disagreement_routes}}
    atomic_json(folder/"comparison.json",comparison)
    phase3_metric=comparison["phase3"]["membership_metrics"]
-   review=(folder/"review.md").read_text(encoding="utf-8")
-   if "Pending uniform Neo4j comparison run." in review: review=review.replace("Pending uniform Neo4j comparison run.",f"Phase 3 affected set: {phase3_metric}. See `comparison.json` and objective checkpoints under `production/`.")
-   else:
-    marker="## Production Phase 3\n\n"
-    text=f"Membership metrics: precision {phase3_metric['precision']}, recall {phase3_metric['recall']}, F1 {phase3_metric['f1']}. See `comparison.json` and objective checkpoints under `production/`.\n"
-    if marker in review:
-     before,rest=review.split(marker,1); section=rest.split("\n## ",1); review=before+marker+text+("\n## "+section[1] if len(section)>1 else "")
-   (folder/"review.md").write_text(review,encoding="utf-8")
-   print(f"{sid}: completed comparison; precision={phase3_metric['precision']:.3f}, recall={phase3_metric['recall']:.3f}",flush=True)
+   print(f"{sid}: completed comparison; precision={phase3_metric['precision']}, recall={phase3_metric['recall']}",flush=True)
    del ref,scenario,production,p3_summary,comparison,summary,phase3_metric
    # Release the repository's immutable record cache at scenario boundaries.
    for cache_name in ("_cache","_outgoing_cache"):

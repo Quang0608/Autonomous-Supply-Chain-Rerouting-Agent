@@ -5,15 +5,23 @@ from datetime import timedelta
 from decimal import Decimal
 import hashlib
 import importlib.util
+import argparse
 import json
 from pathlib import Path
 import shutil
-import gc
+import sys
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from evaluation.benchmark_v2.artifacts import guard_mutation, verify_frozen_inputs
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent
 DATA = ROOT / "data/builds/research_1500"
 HIST = ("SC-001", "SC-002", "SC-004", "SC-007", "SC-008", "SC-012")
+FIXED_TIMETABLE_CASES = {"SC-007", "SC-011"}
+REVISED_CANDIDATES = FIXED_TIMETABLE_CASES | {"SC-009"}
 CATALOG = {
 "SC-001":("Port departure closure with recoverable shipment", "Closure intersects a planned departure; recovery must be checked."),
 "SC-002":("Arrival closure requiring operator intervention", "Complete arrival closure overlaps a planned arrival; actual position/diversion remain unsupported."),
@@ -33,19 +41,26 @@ CATALOG = {
 }
 
 def loadmod():
-    p = OUT / "reference_engine/independent_reference.py"
+    p = Path(__file__).resolve().parent / "reference_engine/independent_reference.py"
     spec = importlib.util.spec_from_file_location("independent_reference", p)
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 
 def read(p): return json.loads(p.read_text(encoding="utf-8"), parse_float=Decimal)
-def dump(p, obj): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(obj, indent=2, default=str)+"\n", encoding="utf-8")
+def dump(p, obj): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(obj, indent=2, default=str)+"\n", encoding="utf-8", newline="\r\n")
 def timestamp(value): return readmod.instant(value)
 def iso(value): return value.isoformat(timespec="seconds").replace("+00:00","Z")
 def event(eid, typ, target_key, target, start, end, **kw):
     return {"event_id":eid,"type":typ,target_key:target,"start_time":iso(start),"end_time":iso(end),"source_type":"SIMULATED",**kw}
 
-def main():
-    global readmod
+def main(output=None):
+    global OUT, readmod
+    if output is not None:
+        OUT = output.resolve()
+        published = Path(__file__).resolve().parent
+        if OUT.is_relative_to(published / "releases") or OUT.is_relative_to(published / "scenarios"):
+            raise ValueError("Choose an external staging directory for generation")
+    guard_mutation(OUT)
+    verify_frozen_inputs()
     readmod = loadmod()
     world = readmod.load_world(DATA)
     policy=readmod.load_policy(ROOT/"config/recovery_policy.json")
@@ -70,10 +85,20 @@ def main():
     configs["SC-005"]={"events":[event("SC-005-E1","SERVICE_SUSPENSION","target_service_id","SVC-f8a52a68d2dcd5",timestamp("2025-08-27T00:00:00Z"),timestamp("2025-11-25T00:00:00Z"),semantics="DEPARTURE_WINDOW")],"notice":"For benchmark use only, service SVC-f8a52a68d2dcd5 is suspended for departures from 27 August through 24 November 2025 UTC.","selection":"Candidate from the Phase 5.2a inventory; test a long suspension against the declared finite search and shipment deadline."}
     configs["SC-006"]={"events":[event("SC-006-E1","SERVICE_SUSPENSION","target_service_id","SVC-1097dba52f83f4",timestamp("2025-02-20T00:00:00Z"),timestamp("2025-02-21T00:00:00Z"),semantics="DEPARTURE_WINDOW")],"notice":"For benchmark use only, service SVC-1097dba52f83f4 is suspended for departures during 20 February 2025 UTC.","selection":"Inventory candidate between observed 12 February and 12 March 2025 departures; full cohort scan verifies the final interval."}
     sc009_time=timestamp(301)
-    configs["SC-009"]={"events":[event("SC-009-E1","SERVICE_DELAY","target_service_id","SVC-5c819508b9dd64",sc009_time,sc009_time+timedelta(hours=1),semantics="DEPARTURE_WINDOW",delay_hours=192)],"notice":f"For benchmark use only, departures of service SVC-5c819508b9dd64 at {iso(sc009_time)} UTC incur a modeled 192-hour delay.","selection":"Canonical same-time group SVC-5c819508b9dd64 at day offset 301 has three final-leg shipments; 192h arithmetic produces both deadline-met and deadline-missed results."}
+    configs["SC-009"]={"events":[event("SC-009-E1","SERVICE_DELAY","target_service_id","SVC-5c819508b9dd64",sc009_time,sc009_time+timedelta(hours=1),semantics="DEPARTURE_WINDOW",delay_hours=192)],"notice":f"For benchmark use only, departures of service SVC-5c819508b9dd64 scheduled from {iso(sc009_time)} up to, but not including, {iso(sc009_time+timedelta(hours=1))} incur a modeled 192-hour voyage delay.","selection":"Canonical same-time group SVC-5c819508b9dd64 at day offset 301 has three final-leg shipments; 192h arithmetic produces both deadline-met and deadline-missed results."}
     configs["SC-010"]={"events":[event("SC-010-E1","PORT_CLOSURE","target_port_id","SGSIN",timestamp("2025-07-09T00:00:00Z"),timestamp("2025-07-09T01:00:00Z"),affected_operations=["DEPARTURE"]),event("SC-010-E2","SERVICE_SUSPENSION","target_service_id","SVC-5c819508b9dd64",timestamp("2025-07-09T00:00:00Z"),timestamp("2025-07-09T01:00:00Z"),semantics="DEPARTURE_WINDOW")],"notice":"For benchmark use only, SGSIN is closed to departures and service SVC-5c819508b9dd64 is suspended from 00:00 to 01:00 UTC on 9 July 2025.","selection":"Same canonical service departure at SGSIN is targeted by both supported causes; full cohort scan retains both cause records."}
     delay_end=d1+timedelta(hours=1); shifted=a1+timedelta(hours=24)
-    configs["SC-011"]={"events":[event("SC-011-E1","SERVICE_DELAY","target_service_id",l1[0]["service_id"],d1,delay_end,semantics="DEPARTURE_WINDOW",delay_hours=24),event("SC-011-E2","PORT_CLOSURE","target_port_id",l1[0]["destination_port_id"],shifted-timedelta(minutes=30),shifted+timedelta(minutes=30),affected_operations=["ARRIVAL"])],"notice":f"For benchmark use only, service {l1[0]['service_id']} incurs a 24-hour departure delay, followed by an arrival restriction at {l1[0]['destination_port_id']} around {iso(shifted)} UTC.","selection":"SHIP-000001 L1 departure and arrival anchor the delay; arrival closure surrounds the delayed arrival, not the planned arrival."}
+    sc011_events = [event("SC-011-E1", "SERVICE_DELAY", "target_service_id", l1[0]["service_id"], d1, delay_end,
+                          semantics="DEPARTURE_WINDOW", delay_hours=24),
+                     event("SC-011-E2", "PORT_CLOSURE", "target_port_id", l1[0]["destination_port_id"],
+                           shifted-timedelta(minutes=30), shifted+timedelta(minutes=30), affected_operations=["ARRIVAL"])]
+    delay_event, closure = sc011_events
+    configs["SC-011"] = {"events": sc011_events,
+        "notice": (f"For benchmark use only, departures of service {delay_event['target_service_id']} scheduled from "
+                   f"{delay_event['start_time']} up to, but not including, {delay_event['end_time']} incur a modeled "
+                   "24-hour voyage delay. Check the resulting arrival against the separate arrival-only closure "
+                   f"at {closure['target_port_id']} from {closure['start_time']} up to, but not including, {closure['end_time']}."),
+        "selection": "SHIP-000001 L1 departure and arrival anchor the delay; arrival closure surrounds the delayed arrival, not the planned arrival."}
     configs["SC-013"]={"events":[event("SC-013-E1","SERVICE_SUSPENSION","target_service_id","SVC-2ea64b2fee3ba2",timestamp("2025-01-28T23:00:00Z"),timestamp("2025-01-29T00:00:00Z"),semantics="DEPARTURE_WINDOW")],"notice":"For benchmark use only, service SVC-2ea64b2fee3ba2 is suspended for departures during the hour before 00:00 UTC on 29 January 2025.","selection":"Boundary candidate from inventory; generator checks every planned departure on the service for exact exclusion and no in-window departure."}
     configs["SC-014"]={"events":[],"notice":"We may need to restrict arrivals at SGSIN during the disruption period. The end time and whether the restriction applies to arrivals or transfers have not been confirmed.","selection":"Deliberately incomplete user notice; no complete structured event is created."}
     configs["SC-015"]={"events":[event("SC-015-E1","PORT_CLOSURE","target_port_id",exp_legs[0]["destination_port_id"],xarr+timedelta(hours=2),xarr+timedelta(hours=8),affected_operations=["TRANSSHIPMENT"])],"notice":f"For benchmark use only, port {exp_legs[0]['destination_port_id']} will be closed to transshipment handling from {iso(xarr+timedelta(hours=2))} to {iso(xarr+timedelta(hours=8))} UTC.","selection":"SHIP-EXP-000087 L1→L2 is the separate canonical transfer anchor; an evidence-based intervention decision follows from unsupported handling policy."}
@@ -84,21 +109,29 @@ def main():
     for sid in HIST:
         for source in (ROOT/"evaluation/ground_truth"/f"{sid}.json",ROOT/"evaluation/comparisons"/f"{sid}.json",ROOT/"examples/phase5"/sid/"scenario.json",ROOT/"examples/phase5"/sid/"notice.txt"):
             if source.exists(): originals[source.relative_to(ROOT).as_posix()]=readmod.sha256(source)
-    dump(OUT/"reference_engine/historical_sha256.json",originals)
+    ledger = OUT/"reference_engine/historical_sha256.json"
+    if ledger.exists():
+        if read(ledger) != originals:
+            raise ValueError("Historical artifacts differ from the saved ledger")
+    else:
+        dump(ledger, originals)
     generated = 0
     for sid in sorted(CATALOG):
-        # SC-005 has a pinned baseline and a separate human review package.
-        if sid == "SC-005" and (OUT / "scenarios" / sid / "reference.json").exists():
+        cfg=configs[sid]; folder=OUT/"scenarios"/sid
+        primary = [folder / name for name in ("notice.txt", "scenario.json", "metadata.json", "reference.json")]
+        if all(path.exists() for path in primary):
             continue
+        if folder.exists() and any(folder.iterdir()):
+            raise ValueError(f"{sid}: existing artifacts require a separate generation directory")
         generated += 1
-        cfg=configs[sid]; folder=OUT/"scenarios"/sid; folder.mkdir(parents=True,exist_ok=True)
+        folder.mkdir(parents=True,exist_ok=True)
         if cfg.get("source"):
             shutil.copyfile(cfg["source"]/"scenario.json",folder/"scenario.json")
             shutil.copyfile(cfg["source"]/"notice.txt",folder/"notice.txt")
         else:
             scenario={"schema_version":"1.0","scenario_id":sid,"events":cfg["events"]}
             dump(folder/"scenario.json",scenario)
-            (folder/"notice.txt").write_text(cfg["notice"]+"\n",encoding="utf-8")
+            (folder/"notice.txt").write_text(cfg["notice"]+"\n",encoding="utf-8",newline="\r\n")
         scenario=read(folder/"scenario.json")
         events=scenario.get("events",[])
         if sid=="SC-014": impacts={"affected_shipment_ids":None,"affected_shipments":[],"classification":"CLARIFICATION_REQUIRED","cohort_size":1500,"plans_scanned":0,"planned_legs_scanned":0,"method":"not evaluated; no complete event"}
@@ -108,7 +141,7 @@ def main():
                     assert e["target_port_id"] in port_ids and e.get("affected_operations")
                 else: assert e["target_service_id"] in service_by_id
                 assert timestamp(e["start_time"]) < timestamp(e["end_time"])
-            impacts=readmod.evaluate_impacts(world,events)
+            impacts=readmod.evaluate_impacts(world, events, fixed_timetable=sid in FIXED_TIMETABLE_CASES)
         selection_check={"verified":None,"details":"See canonical scenario-selection evidence."}
         if sid=="SC-006":
             e=events[0]; found=[{"shipment_id":p["shipment_id"],"departure":leg["planned_departure"]} for p in world["route_plans"] for leg in p["ordered_legs"] if leg["service_id"]==e["target_service_id"] and timestamp(e["start_time"])<=timestamp(leg["planned_departure"])<timestamp(e["end_time"])]
@@ -144,10 +177,19 @@ def main():
             old_ids=old.get("expected_impact",{}).get("affected_shipment_ids",[])
             historical={"ground_truth_path":f"evaluation/ground_truth/{sid}.json","ground_truth_sha256":originals[f"evaluation/ground_truth/{sid}.json"],"comparison_path":f"evaluation/comparisons/{sid}.json","comparison_sha256":originals[f"evaluation/comparisons/{sid}.json"],"historical_affected_shipment_ids":old_ids,"independent_impact_membership_agrees":old_ids==impacts.get("affected_shipment_ids"),"prior_comparison_summary":{k:prior.get("independent_recovery_comparison",{}).get(k) for k in ("all_selected_reference_route_signatures_agree","all_eta_and_cost_values_agree","all_observed_routes_independently_feasible","route_sequence_and_quantitative_results")}}
         ref={"schema_version":"2.0","scenario_id":sid,"historical_evidence":historical,"hidden_structured_events":events if sid!="SC-014" else None,"uncertainty":"No structured event is established; clarification required." if sid=="SC-014" else None,"independent_impact":impacts,"independent_recovery":{"shipments":recovery,"routes":[],"search_completeness":"PER_SHIPMENT","notes":"Independent DFS: four replacement hops, 180 days, first three recurrence departures per expanded service, no cycles, policy expansion/candidate/label caps. Exactness is limited to this declared scope."}}
-        dump(folder/"metadata.json",meta); dump(folder/"reference.json",ref)
+        dump(folder/"reference.json",ref)
+        if sid in REVISED_CANDIDATES:
+            meta["candidate_revision"] = "5.2h-B1.1"
+            meta["notice_sha256"] = readmod.sha256(folder/"notice.txt")
+            meta["scenario_input_sha256"] = readmod.sha256(folder/"scenario.json")
+            meta["reference_sha256"] = readmod.sha256(folder/"reference.json")
+        dump(folder/"metadata.json",meta)
         dump(folder/"comparison.json",{"schema_version":"2.0","scenario_id":sid,"status":"NOT_RUN"})
         recsummary="; ".join(f"{r['shipment_id']}: {r['classification']} ({r.get('search',{}).get('search_completeness','not searched')})" for r in recovery) or "N/A"
         (folder/"review.md").write_text(f"# {sid} — {CATALOG[sid][0]}\n\n**Review status:** {disposition}\n\n## Notice\n\n{cfg['notice']}\n\n## Intended condition\n\n{CATALOG[sid][1]}\n\n## Construction evidence\n\n{cfg['selection']}\n\n## Independent impact\n\nAffected shipments: {len(impacts['affected_shipment_ids'] or []) if impacts['affected_shipment_ids'] is not None else 'unresolved'} / {impacts['cohort_size']}\n\nSee `reference.json` for per-leg calculation traces.\n\n## Independent recovery\n\n{recsummary}\n\nRoute leg evidence and objective rankings are in `reference.json`.\n\n## Production comparison\n\nPending uniform Neo4j comparison run.\n\n## Reviewer disposition\n\n- Decision: {disposition}\n- Reviewer: \n- Justification: \n",encoding="utf-8")
     print(f"Generated {generated} candidate records; dataset={dataset_sha}; policy={policy_sha}")
 
-if __name__=="__main__": main()
+if __name__=="__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path)
+    main(parser.parse_args().output)

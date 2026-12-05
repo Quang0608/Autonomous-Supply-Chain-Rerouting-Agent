@@ -148,7 +148,7 @@ def test_frozen_baseline_exact_agreement_and_production_hash():
 
 def test_report_regeneration_retains_sc005_diagnostics_and_decision(tmp_path, monkeypatch):
     scenario = tmp_path / "scenarios" / "SC-005"
-    shutil.copytree(diag.SCENARIO, scenario, ignore=shutil.ignore_patterns("production"))
+    shutil.copytree(diag.SCENARIO, scenario)
     review = scenario / "review.md"
     with review.open("a", encoding="utf-8") as file:
         file.write(build_reports.SC005_DIAGNOSTICS + "\nRetain this diagnostic evidence.\n")

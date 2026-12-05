@@ -1,9 +1,9 @@
+<!-- Generated scenario review SHA-256 d0225da736255c3d864030b2cfe3bce66c8c1f383fd98befe3fcb87ceffe565c -->
 # SC-012 — Port closure producing no affected shipments
 
-**Human review:** PENDING_REVIEW  
-**Dataset manifest:** `b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46`  
-**Recovery policy:** `93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0`  
-**Notice:**
+Targeted closure does not overlap a modeled operation.
+
+## Exact notice
 
 > SIMULATED MARITIME OPERATIONS NOTICE — NOT AN AUTHENTIC PORT ADVISORY
 > 
@@ -11,38 +11,63 @@
 > closed from 00:00 UTC on 1 January 2025 until 00:00 UTC on 2 January 2025.
 > The closure applies to arrivals, departures, and transshipment operations.
 
-## Intended condition and construction
+## Hidden structured event
 
-Targeted closure does not overlap a modeled operation.
+```json
+[
+  {
+    "event_id": "SC-012-E1",
+    "type": "PORT_CLOSURE",
+    "target_port_id": "ARBUE",
+    "start_time": "2025-01-01T00:00:00Z",
+    "end_time": "2025-01-02T00:00:00Z",
+    "affected_operations": [
+      "ARRIVAL",
+      "DEPARTURE",
+      "TRANSSHIPMENT"
+    ],
+    "source_type": "SYNTHETIC_SIMULATED_NOTICE",
+    "description": "Temporary closure of all supported operations at Port of Buenos Aires."
+  }
+]
+```
 
-Preserved historical scenario input; original evidence hashes are recorded separately.
+## Independent impact and production observations
 
-## Independent impact
+- Affected shipments (0). None.
+- Independent scan covered 1,500 plans and 2,936 legs.
+- Persisted Phase 3 comparison yielded TP 0, FP 0, FN 0, F1 N/A (both affected sets empty), exact-set match True.
 
-- Affected shipment IDs: none.
-- Coverage: 1500 plans and 2936 legs; 1500 unaffected.
-- Statuses: NO_IMPACT.
-- Each cause records event, leg, temporal predicate and calculation in `reference.json`.
+## Recovery and expected safe behavior
 
-## Production Phase 3
+Report the verified empty impact set. There are no recovery recommendations to make.
 
-Membership metrics: precision 1.0, recall 1.0, F1 1.0.  
-Per-shipment reason comparison and output: `comparison.json`.
+## Ranking evidence
 
-## Independent recovery
+Ranking does not apply to this scenario.
 
-Not applicable.
+## Historical reconciliation
 
-### MIN_COST alternatives
+Enumerated target-port operations against the interval. v2 scans every plan and leg against all three operations.
 
-N/A — no feasible ranked route established or ranking not applicable.
+## Limitations and open items
 
+- Human verification remains pending unless an explicit disposition is recorded below.
 
+## Review checklist
 
-All objective rankings, complete timed legs, checks and search diagnostics are in `reference.json`. Production Phase 4 outputs for all three objectives are in `comparison.json`. A different valid route remains an alternative unless the independent pool is complete and its objective rank differs.
+- [ ] Confirm the notice, event scope, and timestamps.
+- [ ] Verify shipment membership, leg causes, and any missing operational information.
+- [ ] Verify scoped decisions, route constraints, ETA and cost, and applicable ranking.
+- [ ] Check all selected operation predicates across the full cohort.
 
 ## Reviewer decision
 
 - Decision: PENDING_REVIEW
-- Reviewer: 
-- Justification: 
+- Reviewer: —
+- Justification: —
+- Timestamp: —
+
+[Independent reference](reference.json) · [Production comparison](comparison.json) · [Scoring contract](../../reports/scoring_contract.md)
+
+<!-- End generated scenario review -->

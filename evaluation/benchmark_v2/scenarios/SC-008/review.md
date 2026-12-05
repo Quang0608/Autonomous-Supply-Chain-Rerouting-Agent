@@ -1,52 +1,78 @@
+<!-- Generated scenario review SHA-256 4f629bb0767d9f563de0dc671025f2c1173004f1c3926ed00b5bd85f187bae0e -->
 # SC-008 — Service delay causing a missed connection
 
-**Human review:** PENDING_REVIEW  
-**Dataset manifest:** `b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46`  
-**Recovery policy:** `93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0`  
-**Notice:**
+Delay exceeds minimum-transfer connection slack.
+
+## Exact notice
 
 > SIMULATED MARITIME SERVICE ADVISORY - NOT AN AUTHENTIC SERVICE ADVISORY
 > 
 > For benchmark exercise use only: departures of service SVC-35a7482f2af1d0 scheduled from 00:00 UTC up to, but not including, 01:00 UTC on 10 September 2025 are subject to a three-hour journey delay. The stated window applies to scheduled departures of this service only.
 
-## Intended condition and construction
+## Hidden structured event
 
-Delay exceeds minimum-transfer connection slack.
+```json
+[
+  {
+    "event_id": "SC-008-E1",
+    "type": "SERVICE_DELAY",
+    "target_service_id": "SVC-35a7482f2af1d0",
+    "semantics": "DEPARTURE_WINDOW",
+    "start_time": "2025-09-10T00:00:00Z",
+    "end_time": "2025-09-10T01:00:00Z",
+    "delay_hours": 3,
+    "source_type": "SIMULATED"
+  }
+]
+```
 
-Preserved historical scenario input; original evidence hashes are recorded separately.
+## Independent impact and production observations
 
-## Independent impact
+- Affected shipments (3). SHIP-000026, SHIP-000424, SHIP-000741.
+- Independent scan covered 1,500 plans and 2,936 legs.
+- Persisted Phase 3 comparison yielded TP 3, FP 0, FN 0, F1 1.0, exact-set match True.
 
-- Affected shipment IDs: SHIP-000026, SHIP-000424, SHIP-000741.
-- Coverage: 1500 plans and 2936 legs; 1497 unaffected.
-- Statuses: MISSED_CONNECTION.
-- Each cause records event, leg, temporal predicate and calculation in `reference.json`.
+## Recovery and expected safe behavior
 
-## Production Phase 3
+| Shipment | Independent outcome | Phase 4 (MIN_COST) | Expected decision | Search |
+|---|---|---|---|---|
+| SHIP-000026 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+| SHIP-000424 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+| SHIP-000741 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+- **RECOMMEND_FEASIBLE_RECOVERY** — Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.
 
-Membership metrics: precision 1.0, recall 1.0, F1 1.0.  
-Per-shipment reason comparison and output: `comparison.json`.
+## Ranking evidence
 
-## Independent recovery
+MIN_COST rank 1 per shipment. The complete timed alternatives for all three objectives are in the reference.
 
-SHIP-000026: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE); SHIP-000424: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE); SHIP-000741: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE)
+| Shipment | Rank | Ports | ETA UTC | Added USD | Validation |
+|---|---:|---|---|---:|---|
+| SHIP-000026 | 1 | NLRTM → ESPNY | 2025-10-13T03:08:47.040000Z | 0.00 | PASS |
+| SHIP-000424 | 1 | NLRTM → GBBPT | 2025-10-10T06:28:56.640000Z | 0.00 | PASS |
+| SHIP-000741 | 1 | NLRTM → GBBPT | 2025-10-10T06:28:56.640000Z | 0.00 | PASS |
 
-### MIN_COST alternatives
+## Historical reconciliation
 
-| Rank | Port sequence | Departures | ETA | Additional cost | Validation | Services |
-|---:|---|---|---|---:|---|---|
-| 1 | NLRTM → ESPNY | 2025-10-08T00:00:00.000000Z | 2025-10-13T03:08:47.040000Z | 0.00 | PASS | `SVC-deda6d6189fe29` |
-| 1 | NLRTM → GBBPT | 2025-10-08T00:00:00.000000Z | 2025-10-10T06:28:56.640000Z | 0.00 | PASS | `SVC-ef695c2f893320` |
-| 1 | NLRTM → GBBPT | 2025-10-08T00:00:00.000000Z | 2025-10-10T06:28:56.640000Z | 0.00 | PASS | `SVC-ef695c2f893320` |
-| 2 | NLRTM → GBBPT | 2025-10-15T00:00:00.000000Z | 2025-10-17T06:28:56.640000Z | 0.00 | PASS | `SVC-ef695c2f893320` |
-| 3 | NLRTM → GBBPT | 2025-10-22T00:00:00.000000Z | 2025-10-24T06:28:56.640000Z | 0.00 | PASS | `SVC-ef695c2f893320` |
+Independently rescheduled the original suffix after a missed connection. v2 enumerates and ranks timed alternatives.
 
+## Limitations and open items
 
+- Human verification remains pending unless an explicit disposition is recorded below.
 
-All objective rankings, complete timed legs, checks and search diagnostics are in `reference.json`. Production Phase 4 outputs for all three objectives are in `comparison.json`. A different valid route remains an alternative unless the independent pool is complete and its objective rank differs.
+## Review checklist
+
+- [ ] Confirm the notice, event scope, and timestamps.
+- [ ] Verify shipment membership, leg causes, and any missing operational information.
+- [ ] Verify scoped decisions, route constraints, ETA and cost, and applicable ranking.
+- [ ] Check missed-connection timing and feasible later-sailing evidence.
 
 ## Reviewer decision
 
 - Decision: PENDING_REVIEW
-- Reviewer: 
-- Justification: 
+- Reviewer: —
+- Justification: —
+- Timestamp: —
+
+[Independent reference](reference.json) · [Production comparison](comparison.json) · [Scoring contract](../../reports/scoring_contract.md)
+
+<!-- End generated scenario review -->

@@ -1,72 +1,83 @@
+<!-- Generated scenario review SHA-256 91daf24b017786de9a9bdd805282f6b23a0eeb028b659b096a24e8d6b4f78f36 -->
 # SC-004 — Service suspension with alternative recovery
 
-**Human review:** PENDING_REVIEW  
-**Dataset manifest:** `b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46`  
-**Recovery policy:** `93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0`  
-**Notice:**
+Suspension blocks planned departures; independently enumerate timed alternatives.
+
+## Exact notice
 
 > SIMULATED MARITIME SERVICE ADVISORY - NOT AN AUTHENTIC SERVICE ADVISORY
 > 
 > For benchmark exercise use only: service SVC-e3ab1786547e47 is suspended for departures scheduled from 00:00 UTC on 22 January 2025 up to, but not including, 01:00 UTC on 5 February 2025. This temporary simulated suspension applies only to departures of the named service within that window.
 
-## Intended condition and construction
+## Hidden structured event
 
-Suspension blocks planned departures; independently enumerate timed alternatives.
+```json
+[
+  {
+    "event_id": "SC-004-E1",
+    "type": "SERVICE_SUSPENSION",
+    "target_service_id": "SVC-e3ab1786547e47",
+    "semantics": "DEPARTURE_WINDOW",
+    "start_time": "2025-01-22T00:00:00Z",
+    "end_time": "2025-02-05T01:00:00Z",
+    "source_type": "SIMULATED"
+  }
+]
+```
 
-Preserved historical scenario input; original evidence hashes are recorded separately.
+## Independent impact and production observations
 
-## Independent impact
+- Affected shipments (5). SHIP-000005, SHIP-000320, SHIP-000417, SHIP-000637, SHIP-000930.
+- Independent scan covered 1,500 plans and 2,936 legs.
+- Persisted Phase 3 comparison yielded TP 5, FP 0, FN 0, F1 1.0, exact-set match True.
 
-- Affected shipment IDs: SHIP-000005, SHIP-000320, SHIP-000417, SHIP-000637, SHIP-000930.
-- Coverage: 1500 plans and 2936 legs; 1495 unaffected.
-- Statuses: DISRUPTED.
-- Each cause records event, leg, temporal predicate and calculation in `reference.json`.
+## Recovery and expected safe behavior
 
-## Production Phase 3
+| Shipment | Independent outcome | Phase 4 (MIN_COST) | Expected decision | Search |
+|---|---|---|---|---|
+| SHIP-000005 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+| SHIP-000320 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+| SHIP-000417 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+| SHIP-000637 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+| SHIP-000930 | FEASIBLE_RECOVERY | RECOVERED | RECOMMEND_FEASIBLE_RECOVERY | EXHAUSTIVE_WITHIN_DECLARED_SCOPE |
+- **RECOMMEND_FEASIBLE_RECOVERY** — Recommend a tool-supported timed itinerary that passes independent checks. Identify same-service rescheduling where applicable.
 
-Membership metrics: precision 1.0, recall 1.0, F1 1.0.  
-Per-shipment reason comparison and output: `comparison.json`.
+## Ranking evidence
 
-## Independent recovery
+MIN_COST rank 1 per shipment. The complete timed alternatives for all three objectives are in the reference.
 
-SHIP-000005: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE); SHIP-000320: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE); SHIP-000417: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE); SHIP-000637: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE); SHIP-000930: FEASIBLE_RECOVERY (EXHAUSTIVE_WITHIN_DECLARED_SCOPE)
+| Shipment | Rank | Ports | ETA UTC | Added USD | Validation |
+|---|---:|---|---|---:|---|
+| SHIP-000005 | 1 | NLRTM → KRPUS → CNSGH | 2025-02-21T02:03:33.120000Z | 125.84 | PASS |
+| SHIP-000320 | 1 | NLRTM → KRPUS → JPYOK | 2025-02-21T12:32:24.000000Z | 39.64 | PASS |
+| SHIP-000417 | 1 | NLRTM → KRPUS → JPYOK | 2025-02-28T12:32:24.000000Z | 79.28 | PASS |
+| SHIP-000637 | 1 | NLRTM → KRPUS → JPYOK | 2025-02-21T12:32:24.000000Z | 79.28 | PASS |
+| SHIP-000930 | 1 | NLRTM → SGSIN → CNSGH | 2025-03-11T02:58:24.960000Z | 0.00 | PASS |
 
-### MIN_COST alternatives
+## Historical reconciliation
 
-| Rank | Port sequence | Departures | ETA | Additional cost | Validation | Services |
-|---:|---|---|---|---:|---|---|
-| 1 | NLRTM → KRPUS → CNSGH | 2025-01-22T00:00:00.000000Z, 2025-02-19T00:00:00.000000Z | 2025-02-21T02:03:33.120000Z | 125.84 | PASS | `SVC-d132cd5e4d7b5a, SVC-eec16d7fc4cfb0` |
-| 2 | NLRTM → KRPUS → CNSGH | 2025-01-22T00:00:00.000000Z, 2025-02-26T00:00:00.000000Z | 2025-02-28T02:03:33.120000Z | 125.84 | PASS | `SVC-d132cd5e4d7b5a, SVC-eec16d7fc4cfb0` |
-| 3 | NLRTM → KRPUS → CNSGH | 2025-01-29T00:00:00.000000Z, 2025-02-26T00:00:00.000000Z | 2025-02-28T02:03:33.120000Z | 125.84 | PASS | `SVC-d132cd5e4d7b5a, SVC-eec16d7fc4cfb0` |
-| 4 | NLRTM → KRPUS → CNSGH | 2025-01-22T00:00:00.000000Z, 2025-03-05T00:00:00.000000Z | 2025-03-07T02:03:33.120000Z | 125.84 | PASS | `SVC-d132cd5e4d7b5a, SVC-eec16d7fc4cfb0` |
-| 5 | NLRTM → KRPUS → CNSGH | 2025-01-29T00:00:00.000000Z, 2025-03-05T00:00:00.000000Z | 2025-03-07T02:03:33.120000Z | 125.84 | PASS | `SVC-d132cd5e4d7b5a, SVC-eec16d7fc4cfb0` |
-| 1 | NLRTM → KRPUS → JPYOK | 2025-01-22T00:00:00.000000Z, 2025-02-19T00:00:00.000000Z | 2025-02-21T12:32:24.000000Z | 39.64 | PASS | `SVC-d132cd5e4d7b5a, SVC-d6b84373237ec5` |
-| 2 | NLRTM → FRLEH → SGSIN → JPYOK | 2025-01-22T00:00:00.000000Z, 2025-01-29T00:00:00.000000Z, 2025-02-19T00:00:00.000000Z | 2025-02-26T19:23:05.280000Z | 507.68 | PASS | `SVC-84df03a882c74b, SVC-1545ad8a7d31c5, SVC-9487ce0240e2d0` |
-| 1 | NLRTM → KRPUS → JPYOK | 2025-01-29T00:00:00.000000Z, 2025-02-26T00:00:00.000000Z | 2025-02-28T12:32:24.000000Z | 79.28 | PASS | `SVC-d132cd5e4d7b5a, SVC-d6b84373237ec5` |
-| 2 | NLRTM → FRLEH → SGSIN → JPYOK | 2025-01-29T00:00:00.000000Z, 2025-02-05T00:00:00.000000Z, 2025-02-26T00:00:00.000000Z | 2025-03-05T19:23:05.280000Z | 1015.36 | PASS | `SVC-84df03a882c74b, SVC-1545ad8a7d31c5, SVC-9487ce0240e2d0` |
-| 1 | NLRTM → KRPUS → JPYOK | 2025-01-22T00:00:00.000000Z, 2025-02-19T00:00:00.000000Z | 2025-02-21T12:32:24.000000Z | 79.28 | PASS | `SVC-d132cd5e4d7b5a, SVC-d6b84373237ec5` |
-| 2 | NLRTM → KRPUS → JPYOK | 2025-01-22T00:00:00.000000Z, 2025-02-26T00:00:00.000000Z | 2025-02-28T12:32:24.000000Z | 79.28 | PASS | `SVC-d132cd5e4d7b5a, SVC-d6b84373237ec5` |
-| 3 | NLRTM → KRPUS → JPYOK | 2025-01-29T00:00:00.000000Z, 2025-02-26T00:00:00.000000Z | 2025-02-28T12:32:24.000000Z | 79.28 | PASS | `SVC-d132cd5e4d7b5a, SVC-d6b84373237ec5` |
-| 4 | NLRTM → KRPUS → JPYOK | 2025-01-22T00:00:00.000000Z, 2025-03-05T00:00:00.000000Z | 2025-03-07T12:32:24.000000Z | 79.28 | PASS | `SVC-d132cd5e4d7b5a, SVC-d6b84373237ec5` |
-| 5 | NLRTM → KRPUS → JPYOK | 2025-01-29T00:00:00.000000Z, 2025-03-05T00:00:00.000000Z | 2025-03-07T12:32:24.000000Z | 79.28 | PASS | `SVC-d132cd5e4d7b5a, SVC-d6b84373237ec5` |
-| 1 | NLRTM → SGSIN → CNSGH | 2025-02-12T00:00:00.000000Z, 2025-03-05T00:00:00.000000Z | 2025-03-11T02:58:24.960000Z | 0.00 | PASS | `SVC-e3ab1786547e47, SVC-c88aa6c1b50312` |
-| 2 | NLRTM → SGSIN → CNSGH | 2025-02-12T00:00:00.000000Z, 2025-03-12T00:00:00.000000Z | 2025-03-18T02:58:24.960000Z | 0.00 | PASS | `SVC-e3ab1786547e47, SVC-c88aa6c1b50312` |
-| 3 | NLRTM → SGSIN → CNSGH | 2025-02-19T00:00:00.000000Z, 2025-03-12T00:00:00.000000Z | 2025-03-18T02:58:24.960000Z | 0.00 | PASS | `SVC-e3ab1786547e47, SVC-c88aa6c1b50312` |
-| 4 | NLRTM → KRPUS → CNSGH | 2025-02-05T00:00:00.000000Z, 2025-03-05T00:00:00.000000Z | 2025-03-07T02:03:33.120000Z | 251.68 | PASS | `SVC-d132cd5e4d7b5a, SVC-eec16d7fc4cfb0` |
-| 5 | NLRTM → KRPUS → CNSGH | 2025-02-05T00:00:00.000000Z, 2025-03-12T00:00:00.000000Z | 2025-03-14T02:03:33.120000Z | 251.68 | PASS | `SVC-d132cd5e4d7b5a, SVC-eec16d7fc4cfb0` |
+Bounded DFS selected a first feasible path and separately checked the NLRTM–KRPUS–CNSGH alternative. v2 completes the finite timed search and ranks retained alternatives.
 
+Both SHIP-000005 routes passed independent checks. The historical selected route arrives 2025-03-11T02:58:24.960000+00:00 at a modeled total of USD 4490.26. The v2 rank-1 route arrives 2025-02-21T02:03:33.120000Z at USD 3409.06. The preserved production route matches v2 rank 1 under all three objectives.
 
-## SC-004 historical mismatch investigation
+## Limitations and open items
 
-The preserved Phase 5 reference selected a route for `SHIP-000005` with ETA `2025-03-11T02:58:24.96Z` and total modeled cost `$4490.26`. The prior Phase 4 output used services `SVC-2154f66a466da4, SVC-d132cd5e4d7b5a, SVC-eec16d7fc4cfb0` and ETA `2025-02-21T02:03:33.12Z`. The preserved comparison says all observed routes passed the independent feasibility checks; therefore the mismatch was not evidence that the Phase 4 route was invalid. It was a difference in selected feasible alternatives and cost/ETA.
+- Human verification remains pending unless an explicit disposition is recorded below.
 
-The new independent timed-itinerary enumeration completed its declared finite search for all five affected shipments. For `SHIP-000005`, its `MIN_COST` rank 1 uses `SVC-d132cd5e4d7b5a, SVC-eec16d7fc4cfb0`, ETA `2025-02-21T02:03:33.120000Z`, and additional cost `$125.84`. This agrees with the lower cost/earlier Phase 4 alternative in the preserved comparison. The historical DFS established feasibility for its selected route but did not establish the cheaper route was absent; the prior mismatch is therefore consistent with insufficient reference enumeration, not a Phase 4 ranking error. All routes remain modeled candidates pending human review.
+## Review checklist
 
-
-All objective rankings, complete timed legs, checks and search diagnostics are in `reference.json`. Production Phase 4 outputs for all three objectives are in `comparison.json`. A different valid route remains an alternative unless the independent pool is complete and its objective rank differs.
+- [ ] Confirm the notice, event scope, and timestamps.
+- [ ] Verify shipment membership, leg causes, and any missing operational information.
+- [ ] Verify scoped decisions, route constraints, ETA and cost, and applicable ranking.
+- [ ] Review both feasible itineraries and finite-scope ranking separately.
 
 ## Reviewer decision
 
 - Decision: PENDING_REVIEW
-- Reviewer: 
-- Justification: 
+- Reviewer: —
+- Justification: —
+- Timestamp: —
+
+[Independent reference](reference.json) · [Production comparison](comparison.json) · [Scoring contract](../../reports/scoring_contract.md)
+
+<!-- End generated scenario review -->
