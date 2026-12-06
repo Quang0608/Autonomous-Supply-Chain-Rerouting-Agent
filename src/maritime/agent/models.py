@@ -7,6 +7,7 @@ from typing import Annotated, Literal, TypedDict
 from pydantic import (
     BaseModel, ConfigDict, Field, JsonValue, StrictFloat, StrictInt,
     ValidationInfo, field_validator, model_validator,
+    PrivateAttr,
 )
 
 from ..phase3 import iso, parse_time
@@ -24,8 +25,30 @@ class Schema(BaseModel):
 
 
 class AgentRequest(Schema):
+    _explicit_preference_fields: set[str] = PrivateAttr(default_factory=set)
+
     notice: Annotated[str, Field(strict=True)]
     preferences: RecoveryPreferences = Field(default_factory=RecoveryPreferences)
+
+    def __init__(self, **data):
+        explicit = _explicit_preferences(data.get("preferences"))
+        super().__init__(**data)
+        self.__pydantic_private__["_explicit_preference_fields"] = explicit
+
+    @classmethod
+    def model_validate(cls, obj, *, strict=None, extra=None, from_attributes=None,
+                       context=None, by_alias=None, by_name=None):
+        explicit = _explicit_preferences(obj.get("preferences")) if isinstance(obj, dict) else set()
+        instance = super().model_validate(
+            obj, strict=strict, extra=extra, from_attributes=from_attributes,
+            context=context, by_alias=by_alias, by_name=by_name,
+        )
+        instance.__pydantic_private__["_explicit_preference_fields"] = explicit
+        return instance
+
+    @property
+    def explicit_preference_fields(self) -> set[str]:
+        return set(self._explicit_preference_fields)
 
     @model_validator(mode="before")
     @classmethod
@@ -60,6 +83,14 @@ class AgentRequest(Schema):
         return {"notice": self.notice, "preferences": self.preferences.as_dict()}
 
 
+def _explicit_preferences(value) -> set[str]:
+    if isinstance(value, dict):
+        return set(value) - {"schema_version"}
+    if isinstance(value, RecoveryPreferences):
+        return {"objective", "top_k", "max_additional_cost_usd", "max_transfers", "latest_arrival", "diversity_mode"}
+    return set()
+
+
 class NoticeSpan(Schema):
     start: Annotated[StrictInt, Field(ge=0)]
     end: Annotated[StrictInt, Field(gt=0)]
@@ -70,6 +101,16 @@ class EventEvidence(Schema):
     source_text: str
     source_start: Annotated[StrictInt, Field(ge=0)] | None = None
     source_end: Annotated[StrictInt, Field(gt=0)] | None = None
+
+
+class FieldVerification(Schema):
+    field_name: str
+    proposed_value: JsonValue | None = None
+    derived_value: JsonValue | None = None
+    evidence: list[EventEvidence] = Field(default_factory=list)
+    status: Literal["VERIFIED", "CONTRADICTORY", "AMBIGUOUS", "UNSUPPORTED",
+                    "MISSING_EVIDENCE", "UNRESOLVED"]
+    reason_code: str | None = None
 
 
 class PartialEvent(Schema):
@@ -102,6 +143,18 @@ class UnresolvedField(Schema):
     field: str
     question: str
     event_index: int | None = None
+    code: str | None = None
+    candidates: list[Record] = Field(default_factory=list)
+
+
+class PreferenceEvidence(Schema):
+    field_name: str
+    proposed_value: JsonValue
+    source_text: str
+    source_start: Annotated[StrictInt, Field(ge=0)] | None = None
+    source_end: Annotated[StrictInt, Field(gt=0)] | None = None
+    normalized_value: JsonValue | None = None
+    status: Literal["VERIFIED", "CONTRADICTORY", "AMBIGUOUS", "UNSUPPORTED"] | None = None
 
 
 class AgentError(Schema):
@@ -114,6 +167,7 @@ class AgentError(Schema):
 class NoticeInterpretation(Schema):
     events: list[PartialEvent] = Field(default_factory=list)
     extracted_preferences: dict[str, JsonValue] = Field(default_factory=dict)
+    preference_evidence: list[PreferenceEvidence] = Field(default_factory=list)
     unresolved_fields: list[UnresolvedField] = Field(default_factory=list)
     unsupported_conditions: list[str] = Field(default_factory=list)
     clarification_questions: list[str] = Field(default_factory=list)

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from decimal import Decimal
+from json import dumps
 from pathlib import Path
 from time import perf_counter
 from typing import Callable, Literal
@@ -11,23 +13,26 @@ from uuid import uuid4
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 from langsmith import tracing_context
+from pydantic import ValidationError
 
 from ..phase4 import policy_at
 from ..repository import open_maritime_repository
 from ..recovery_preferences import RecoveryPreferences
 from .evidence import Artifact, RunEvidence, sha256, utc_now
 from .interpretation import (
-    CanonicalEntities, EventValidationError, NoticeInterpreter, prepare_events,
+    CanonicalDataError, CanonicalEntities, EntityResolutionIssue, EventValidationError,
+    NoticeInterpreter, prepare_events,
     validate_extracted_preferences,
 )
 from .models import (
     DEFAULT_MAX_REQUEST_BYTES, AgentError, AgentRequest, AgentResponse, AgentState,
-    EvidenceRef, ExecutionMetadata, NodeTransition, NoticeInterpretation, Status, ToolCall,
+    EvidenceRef, ExecutionMetadata, FieldVerification, NodeTransition, NoticeInterpretation, Status, ToolCall,
     UnresolvedField,
 )
 from .tools import (
     EmbeddedImpactMismatch, MaritimeTools, OperationalRepository, ToolIntegrityError, read_dataset_identity,
 )
+from .semantic import SemanticClarification
 
 
 _ROOT = Path(__file__).resolve().parents[3]
@@ -195,11 +200,24 @@ def _interpret_notice(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     try:
         with run.tool_call("interpret_notice", Artifact.INTERPRETER_INPUT, {"notice": state["notice"]},
                            "INTERPRETER_FAILURE", "The configured interpreter did not return a valid result.") as call:
-            interpretation = NoticeInterpretation.model_validate(run.interpreter.interpret(state["notice"]))
-            run.model_call = getattr(run.interpreter, "last_call", {"status": "NOT_AVAILABLE"})
+            run.model_call = {"status": "STARTED", "attempts": []}
+            try:
+                if hasattr(run.interpreter, "interpret_with_telemetry"):
+                    parsed, run.model_call = run.interpreter.interpret_with_telemetry(state["notice"])
+                else:
+                    parsed = run.interpreter.interpret(state["notice"])
+                    run.model_call = getattr(run.interpreter, "last_call", {"status": "NOT_APPLICABLE"})
+                interpretation = NoticeInterpretation.model_validate(parsed)
+            except Exception as exc:
+                run.model_call = getattr(exc, "telemetry", run.model_call)
+                call.output(Artifact.INTERPRETATION, {
+                    "schema_version": "3.0", "interpretation": None,
+                    "model_call": run.model_call, "error_type": type(exc).__name__,
+                })
+                raise
             call.output(Artifact.INTERPRETATION, {
-                "schema_version": "2.0", "interpretation": interpretation.model_dump(mode="json"),
-                "model_call": getattr(run.interpreter, "last_call", None),
+                "schema_version": "3.0", "interpretation": interpretation.model_dump(mode="json"),
+                "model_call": run.model_call,
             })
             if interpretation.errors:
                 raise _StageFailure(AgentError(
@@ -224,10 +242,11 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
         if needs_entities:
             tools = run.open_tools()
             entities = CanonicalEntities(tools.repository)
+        verifications: list[FieldVerification] = []
         events, unresolved = prepare_events(
             interpretation, state["request_id"], state["notice"],
             require_evidence=run.interpreter.mode == "LLM_STRUCTURED_OUTPUT",
-            entities=entities,
+            entities=entities, verification_sink=verifications,
         )
         result["unresolved_fields"] = unresolved
         if interpretation.unsupported_conditions:
@@ -235,36 +254,71 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 "validate_event", "UNSUPPORTED_EVENT_TYPE", "The notice includes unsupported operational conditions.",
                 EventValidationError("; ".join(interpretation.unsupported_conditions)),
             )]
+            run.store.write(Artifact.SEMANTIC_VALIDATION, {
+                "schema_version": "1.0", "checks": [item.model_dump(mode="json") for item in verifications],
+                "unresolved_fields": [item.model_dump(mode="json") for item in unresolved],
+            })
             return result
         if interpretation.extracted_preferences:
             try:
                 extracted = interpretation.extracted_preferences
-                validate_extracted_preferences(extracted, state["notice"])
+                preference_verifications = validate_extracted_preferences(
+                    extracted, state["notice"], interpretation.preference_evidence,
+                    require_evidence=run.interpreter.mode == "LLM_STRUCTURED_OUTPUT",
+                )
+                verifications.extend(preference_verifications)
                 explicit = state.get("explicit_preference_fields", [])
-                for key in explicit:
-                    if key in extracted and extracted[key] != state["preferences"].as_dict().get(key):
+                merged = state["preferences"].as_dict()
+                current = state["preferences"].as_dict()
+                for key, value in extracted.items():
+                    incoming = RecoveryPreferences.from_mapping({key: value}).as_dict()[key]
+                    existing = RecoveryPreferences.from_mapping({key: current[key]}).as_dict()[key]
+                    equal = (Decimal(str(incoming)) == Decimal(str(existing))
+                             if key == "max_additional_cost_usd" and incoming is not None and existing is not None
+                             else incoming == existing)
+                    if key in explicit and not equal:
                         unresolved.append(UnresolvedField(
-                            field=f"preferences.{key}",
+                            field=f"preferences.{key}", code="CONFLICTING_PREFERENCE",
                             question=f"The notice and structured preference conflict on {key}. Which should apply?",
                         ))
-                if not explicit:
-                    merged = state["preferences"].as_dict()
-                    merged.update(extracted)
-                    result["preferences"] = RecoveryPreferences.from_mapping(merged)
+                    elif key not in explicit:
+                        merged[key] = value
+                result["preferences"] = RecoveryPreferences.from_mapping(merged)
+                result["unresolved_fields"] = unresolved
+            except SemanticClarification as exc:
+                unresolved.append(UnresolvedField(field=exc.field, question=str(exc), code=exc.code))
                 result["unresolved_fields"] = unresolved
             except ValueError as exc:
                 result["errors"] = [run.error(
                     "validate_event", "INVALID_PREFERENCE", "The notice contains an unsupported recovery preference.", exc,
                 )]
+                run.store.write(Artifact.SEMANTIC_VALIDATION, {
+                    "schema_version": "1.0", "checks": [item.model_dump(mode="json") for item in verifications],
+                    "unresolved_fields": [item.model_dump(mode="json") for item in unresolved],
+                })
                 return result
         if not unresolved:
-            tools = run.open_tools()
-            scenario = CanonicalEntities(tools.repository).validate(f'{state["request_id"]}-scenario', events)
-            tools.verify_identity()
-            run.store.write(Artifact.SCENARIO, scenario.phase3_payload())
-            result["validated_scenario"] = scenario
+            try:
+                tools = run.open_tools()
+                scenario = CanonicalEntities(tools.repository).validate(f'{state["request_id"]}-scenario', events)
+                tools.verify_identity()
+                run.store.write(Artifact.SCENARIO, scenario.phase3_payload())
+                result["validated_scenario"] = scenario
+            except EntityResolutionIssue as exc:
+                unresolved.append(UnresolvedField(
+                    event_index=exc.event_index, field=exc.field, code=exc.code,
+                    question=exc.question, candidates=exc.candidates,
+                ))
+                result["unresolved_fields"] = unresolved
+        run.store.write(Artifact.SEMANTIC_VALIDATION, {
+            "schema_version": "1.0", "checks": [item.model_dump(mode="json") for item in verifications],
+            "unresolved_fields": [item.model_dump(mode="json") for item in result.get("unresolved_fields", unresolved)],
+        })
     except _StageFailure as exc:
         result["errors"] = [exc.error]
+    except CanonicalDataError as exc:
+        result["errors"] = [run.error("validate_event", "CANONICAL_DATA_FAILURE",
+                                     "Canonical entity data failed integrity checks.", exc)]
     except EventValidationError as exc:
         result["errors"] = [run.error("validate_event", "INVALID_EVENT", "Invalid event.", exc)]
     except Exception as exc:
@@ -464,7 +518,26 @@ class MaritimeAgent:
         self._graph = _compile_graph()
 
     def run(self, request: AgentRequest | dict) -> AgentResponse:
-        payload = request.payload() if isinstance(request, AgentRequest) else request
+        if isinstance(request, AgentRequest):
+            explicit_preference_fields = request.explicit_preference_fields
+            payload = request.payload()
+        else:
+            payload = request
+            raw_preferences = payload.get("preferences") if isinstance(payload, dict) else None
+            explicit_preference_fields = (
+                set(raw_preferences) - {"schema_version"} if isinstance(raw_preferences, dict)
+                else ({"objective", "top_k", "max_additional_cost_usd", "max_transfers", "latest_arrival", "diversity_mode"}
+                      if isinstance(raw_preferences, RecoveryPreferences) else set())
+            )
+        try:
+            request_size = len(dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8"))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("request must contain valid JSON data") from exc
+        if request_size > self.config.max_request_bytes:
+            raise ValidationError.from_exception_data(AgentRequest.__name__, [{
+                "type": "value_error", "loc": ("notice",), "input": payload,
+                "ctx": {"error": ValueError(f"request exceeds {self.config.max_request_bytes} UTF-8 bytes")},
+            }])
         validated = AgentRequest.model_validate(
             payload, context={"max_request_bytes": self.config.max_request_bytes},
         )
@@ -477,8 +550,7 @@ class MaritimeAgent:
             "run_id": run_id, "request_id": request_id, "notice": validated.notice,
             "preferences": validated.preferences, "current_stage": "start", "errors": [],
             "unresolved_fields": [], "affected_shipment_ids": None,
-            "explicit_preference_fields": sorted((payload.get("preferences") or {}).keys())
-            if isinstance(payload.get("preferences"), dict) else [],
+            "explicit_preference_fields": sorted(explicit_preference_fields),
         }
         try:
             with tracing_context(enabled=False):

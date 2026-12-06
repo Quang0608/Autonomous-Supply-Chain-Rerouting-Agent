@@ -20,6 +20,7 @@ from src.maritime.agent.evidence import Artifact, RunEvidence
 from src.maritime.agent.interpretation import MockNoticeInterpreter
 from src.maritime.agent.models import AgentRequest, NoticeInterpretation
 from src.maritime.agent.workflow import AgentConfig, MaritimeAgent, guard_input_path
+from src.maritime.agent.llm import InterpreterInvocationError
 from src.maritime.repository import JsonMaritimeRepository, MaritimeRepositoryError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -123,6 +124,80 @@ def test_service_semantics_are_required(tmp_path):
     assert [field.field for field in result.unresolved_fields] == ["semantics"]
 
 
+def test_unknown_canonical_service_requests_clarification(tmp_path):
+    result = run_events(tmp_path, {**SUSPENSION, "target_service_id": "unknown"})
+    assert result.status == "CLARIFICATION_REQUIRED"
+    assert any(item.code == "UNKNOWN_SERVICE" for item in result.unresolved_fields)
+    assert result.affected_shipment_ids is None
+    assert calls(result) == [("interpreter", "SUCCEEDED")]
+
+
+def test_failed_interpretation_attempts_are_persisted_in_run_evidence(tmp_path):
+    class FailingInterpreter:
+        identity = "FakeLLM/v1"
+        mode = "LLM_STRUCTURED_OUTPUT"
+
+        def interpret_with_telemetry(self, notice):
+            telemetry = {"status": "FAILED", "attempts": [{
+                "attempt_id": "attempt-01", "provider_error": "TimeoutError",
+                "usage_metadata": None, "raw_response": {"content": "partial"},
+            }]}
+            raise InterpreterInvocationError("provider failed", telemetry)
+
+        def interpret(self, notice):
+            raise AssertionError("workflow should use invocation-local telemetry")
+
+    agent = MaritimeAgent(AgentConfig(FIXTURE, POLICY, tmp_path / "runs"), FailingInterpreter())
+    response = agent.run({"notice": "Independent test notice."})
+    assert response.status == "FAILED"
+    record = evidence(tmp_path, response, "interpretation.json")
+    assert record["model_call"]["attempts"][0]["provider_error"] == "TimeoutError"
+    assert response.execution.model_call["status"] == "FAILED"
+
+
+def test_inferred_preferences_merge_fieldwise_with_validated_structured_request(tmp_path):
+    interpretation = NoticeInterpretation.model_validate({
+        "events": [DEPARTURE], "extracted_preferences": {"objective": "EARLIEST_ETA"},
+    })
+    agent = make_agent(tmp_path, [],)
+    agent.interpreter = MockNoticeInterpreter(interpretation)
+    request = AgentRequest(notice="Prioritize the fastest route.", preferences={"top_k": 3})
+    assert request.explicit_preference_fields == {"top_k"}
+    response = agent.run(request)
+    assert response.status == "COMPLETED", response.model_dump(mode="json")
+    prefs = evidence(tmp_path, response, "phase4/input.json")["preferences"]
+    assert prefs["objective"] == "EARLIEST_ETA"
+    assert prefs["top_k"] == 3
+
+
+def test_conflicting_structured_and_natural_preferences_clarify(tmp_path):
+    interpretation = NoticeInterpretation.model_validate({
+        "events": [DEPARTURE], "extracted_preferences": {"objective": "EARLIEST_ETA"},
+    })
+    agent = make_agent(tmp_path, [])
+    agent.interpreter = MockNoticeInterpreter(interpretation)
+    response = agent.run({
+        "notice": "Prioritize the fastest route.", "preferences": {"objective": "MIN_COST"},
+    })
+    assert response.status == "CLARIFICATION_REQUIRED", response.model_dump(mode="json")
+    assert any(item.code == "CONFLICTING_PREFERENCE" for item in response.unresolved_fields)
+    assert response.affected_shipment_ids is None
+
+
+def test_equivalent_timestamp_preferences_normalize_before_conflict_check(tmp_path):
+    interpretation = NoticeInterpretation.model_validate({
+        "events": [DEPARTURE], "extracted_preferences": {"latest_arrival": "2025-02-01T00:00:00Z"},
+    })
+    agent = make_agent(tmp_path, [])
+    agent.interpreter = MockNoticeInterpreter(interpretation)
+    response = agent.run({
+        "notice": "Arrive no later than 2025-02-01T08:00:00+08:00.",
+        "preferences": {"latest_arrival": "2025-02-01T00:00:00Z"},
+    })
+    assert response.status == "COMPLETED", response.model_dump(mode="json")
+    assert response.recovery[0].effective_request_constraints["latest_arrival"] == "2025-02-01T00:00:00Z"
+
+
 def test_naive_timestamp_requests_timezone_and_skips_engines(tmp_path):
     result = run_events(tmp_path, {**DEPARTURE,
                                   "start_time": "2025-01-02T00:00:00",
@@ -135,12 +210,10 @@ def test_naive_timestamp_requests_timezone_and_skips_engines(tmp_path):
 
 @pytest.mark.parametrize("event", [
     {**DEPARTURE, "type": "WEATHER"},
-    {**DEPARTURE, "target_port_id": "p-a"},
     {**DEPARTURE, "end_time": DEPARTURE["start_time"]},
     {**DEPARTURE, "affected_operations": ["LOAD"]},
     {**DEPARTURE, "affected_operations": ["ARRIVAL", "ARRIVAL"]},
     {**DEPARTURE, "source_spans": [{"start": 0, "end": 100}]},
-    {**SUSPENSION, "target_service_id": "unknown"},
     {**SUSPENSION, "semantics": "ARRIVAL_WINDOW"},
     {**SUSPENSION, "type": "SERVICE_DELAY", "delay_hours": -1},
     {**SUSPENSION, "type": "SERVICE_DELAY", "delay_hours": float("inf")},

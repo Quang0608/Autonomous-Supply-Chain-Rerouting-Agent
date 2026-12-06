@@ -7,7 +7,11 @@ import re
 from typing import Protocol
 
 from ..phase3 import EVENT_TYPES, OPERATIONS, ScenarioError, iso, parse_time, validate_scenario
-from .models import NoticeInterpretation, PartialEvent, Record, UnresolvedField, ValidatedScenario
+from .models import FieldVerification, NoticeInterpretation, PartialEvent, Record, UnresolvedField, ValidatedScenario
+from .semantic import (
+    SemanticClarification, SemanticVerificationError, supported_disruption_clauses,
+    verify_event, verify_preferences,
+)
 
 
 class NoticeInterpreter(Protocol):
@@ -37,6 +41,21 @@ class EventValidationError(ValueError):
     """Safe, actionable validation error for interpreted event data."""
 
 
+class EntityResolutionIssue(EventValidationError):
+    def __init__(self, event_index: int, field: str, code: str, question: str,
+                 candidates: list[Record] | None = None):
+        super().__init__(question)
+        self.event_index = event_index
+        self.field = field
+        self.code = code
+        self.question = question
+        self.candidates = candidates or []
+
+
+class CanonicalDataError(EventValidationError):
+    """Canonical entity data cannot support deterministic resolution."""
+
+
 class EntitySource(Protocol):
     def get_ports(self) -> list[dict]: ...
 
@@ -63,52 +82,94 @@ class CanonicalEntities:
         return PartialEvent.model_validate(values)
 
     def _resolve_port(self, entity_id: str | None, mention: str | None, index: int) -> str | None:
-        if entity_id and entity_id in self._ports:
-            return entity_id
-        key = (entity_id or mention or "").strip().casefold()
-        matches = [row["port_id"] for row in self.ports
-                   if key and (row["port_id"].casefold() == key or row.get("name", "").strip().casefold() == key)]
-        if len(matches) > 1:
-            raise EventValidationError(f"Event {index + 1} has an ambiguous port name.")
-        return matches[0] if matches else entity_id
+        id_match = next((row["port_id"] for row in self.ports
+                         if entity_id and row["port_id"].casefold() == entity_id.strip().casefold()), None)
+        text_matches = [row for row in self.ports if mention and (
+            row["port_id"].casefold() == mention.strip().casefold()
+            or (row.get("name") or "").strip().casefold() == mention.strip().casefold()
+        )]
+        text_ids = {row["port_id"] for row in text_matches}
+        if len(text_ids) > 1:
+            raise EntityResolutionIssue(index, "target_port_id", "AMBIGUOUS_PORT",
+                                        f"Event {index + 1} port mention is ambiguous.", text_matches)
+        text_match = next(iter(text_ids), None)
+        if entity_id and id_match is None:
+            raise EntityResolutionIssue(index, "target_port_id", "UNKNOWN_PORT",
+                                        f"Event {index + 1} refers to an unknown canonical port ID.")
+        if mention and text_match is None:
+            raise EntityResolutionIssue(index, "target_port_id", "UNKNOWN_PORT",
+                                        f"Event {index + 1} port mention could not be resolved.")
+        if id_match and text_match and id_match != text_match:
+            raise EntityResolutionIssue(index, "target_port_id", "CONFLICTING_ENTITY",
+                                        f"Event {index + 1} port ID and name identify different ports.",
+                                        [row for row in self.ports if row["port_id"] in {id_match, text_match}])
+        resolved = id_match or text_match
+        if resolved is None:
+            raise EntityResolutionIssue(index, "target_port_id", "UNKNOWN_PORT",
+                                        f"Event {index + 1}: which canonical port is affected?")
+        return resolved
 
     def _resolve_service(
         self, entity_id: str | None, mention: str | None, index: int,
     ) -> str | None:
-        if entity_id and entity_id in self._services:
-            return entity_id
-        key = (entity_id or mention or "").strip().casefold()
-        exact = [row["service_id"] for row in self.services if key and row["service_id"].casefold() == key]
-        if len(exact) == 1:
-            return exact[0]
-        if mention:
+        id_match = next((row["service_id"] for row in self.services
+                         if entity_id and row["service_id"].casefold() == entity_id.strip().casefold()), None)
+        text = (mention or "").strip()
+        text_matches = [row for row in self.services if text and (
+            row["service_id"].casefold() == text.casefold()
+            or (row.get("name") or "").strip().casefold() == text.casefold()
+        )]
+        if mention and not text_matches:
             parts = [part.strip().casefold() for part in re.split(r"\s+(?:to|→)\s+", mention, maxsplit=1)]
             if len(parts) == 2:
-                origins = {row.get("port_id") for row in self.ports
-                           if row.get("name", "").strip().casefold() == parts[0]}
-                destinations = {row.get("port_id") for row in self.ports
-                                if row.get("name", "").strip().casefold() == parts[1]}
-                matches = [row["service_id"] for row in self.services
-                           if row.get("origin_port_id") in origins and row.get("destination_port_id") in destinations]
-                if len(matches) > 1:
-                    raise EventValidationError(f"Event {index + 1} has an ambiguous service route.")
-                if len(matches) == 1:
-                    return matches[0]
-        return entity_id
+                origins = {row["port_id"] for row in self.ports if
+                           row["port_id"].casefold() == parts[0] or (row.get("name") or "").strip().casefold() == parts[0]}
+                destinations = {row["port_id"] for row in self.ports if
+                                row["port_id"].casefold() == parts[1] or (row.get("name") or "").strip().casefold() == parts[1]}
+                text_matches = [row for row in self.services
+                                if row.get("origin_port_id") in origins and row.get("destination_port_id") in destinations]
+        if entity_id and id_match is None:
+            raise EntityResolutionIssue(index, "target_service_id", "UNKNOWN_SERVICE",
+                                        f"Event {index + 1} refers to an unknown canonical service ID.")
+        if mention and not text_matches:
+            raise EntityResolutionIssue(index, "target_service_id", "UNKNOWN_SERVICE",
+                                        f"Event {index + 1} service mention could not be resolved.")
+        text_ids = {row["service_id"] for row in text_matches}
+        if len(text_ids) > 1:
+            raise EntityResolutionIssue(index, "target_service_id", "AMBIGUOUS_SERVICE",
+                                        f"Event {index + 1} service mention is ambiguous; it matches multiple services.",
+                                        text_matches)
+        text_match = next(iter(text_ids), None)
+        if id_match and text_match and id_match != text_match:
+            raise EntityResolutionIssue(index, "target_service_id", "CONFLICTING_ENTITY",
+                                        f"Event {index + 1} service ID and mention identify different services.",
+                                        [row for row in self.services if row["service_id"] in {id_match, text_match}])
+        resolved = id_match or text_match
+        if resolved is None:
+            raise EntityResolutionIssue(index, "target_service_id", "UNKNOWN_SERVICE",
+                                        f"Event {index + 1}: which canonical service is affected?")
+        return resolved
 
     @staticmethod
     def _unique_ids(rows: list[dict], key: str) -> set[str]:
-        ids = {row[key] for row in rows}
-        if len(ids) != len(rows):
-            raise EventValidationError("Canonical entity IDs are ambiguous.")
+        try:
+            ids = {row[key] for row in rows}
+        except (KeyError, TypeError) as exc:
+            raise CanonicalDataError("Canonical entity rows are missing required identifier fields.") from exc
+        if len(ids) != len(rows) or any(not isinstance(item, str) or not item for item in ids):
+            raise CanonicalDataError("Canonical entity identifiers are duplicate or invalid.")
         return ids
 
     def validate(self, scenario_id: str, events: list[Record]) -> ValidatedScenario:
         for index, event in enumerate(events):
             field = "target_port_id" if event["type"] == "PORT_CLOSURE" else "target_service_id"
             ids = self._ports if field == "target_port_id" else self._services
-            if event[field] not in ids:
-                raise EventValidationError(f"Event {index + 1} has an unknown {field}. Supply a canonical ID.")
+            canonical = next((item for item in ids if item.casefold() == str(event[field]).casefold()), None)
+            if canonical is None:
+                entity = "port" if field == "target_port_id" else "service"
+                raise EntityResolutionIssue(index, field, f"UNKNOWN_{entity.upper()}",
+                                            f"Event {index + 1}: clarify the canonical {entity}.")
+            event[field] = canonical
         try:
             normalized = validate_scenario(
                 {"schema_version": "1.0", "scenario_id": scenario_id, "events": events},
@@ -134,6 +195,7 @@ _QUESTIONS = {
 def prepare_events(
     interpretation: NoticeInterpretation, request_id: str, notice: str, *, require_evidence: bool = False,
     entities: CanonicalEntities | None = None,
+    verification_sink: list[FieldVerification] | None = None,
 ) -> tuple[list[Record], list[UnresolvedField]]:
     unresolved = {(item.event_index, item.field): item for item in interpretation.unresolved_fields}
     events = []
@@ -143,7 +205,21 @@ def prepare_events(
         )
     for index, raw_candidate in enumerate(interpretation.events):
         label = f"Event {index + 1}"
-        candidate = entities.resolve(raw_candidate, index) if entities else raw_candidate
+        for missing_field in raw_candidate.unresolved_fields:
+            unresolved.setdefault((index, missing_field), UnresolvedField(
+                event_index=index, field=missing_field,
+                question=f"{label}: {_QUESTIONS.get(missing_field, 'Please clarify this event detail.')}",
+                code="MODEL_REPORTED_UNRESOLVED",
+            ))
+        candidate = raw_candidate
+        if entities:
+            try:
+                candidate = entities.resolve(raw_candidate, index)
+            except EntityResolutionIssue as exc:
+                unresolved.setdefault((index, exc.field), UnresolvedField(
+                    event_index=index, field=exc.field, code=exc.code,
+                    question=exc.question, candidates=exc.candidates,
+                ))
         for item in candidate.evidence:
             if item.source_text not in notice:
                 raise EventValidationError(f"{label} includes evidence absent from the notice.")
@@ -153,6 +229,18 @@ def prepare_events(
                     and notice[item.source_start:item.source_end] == item.source_text
                 ):
                     raise EventValidationError(f"{label} has invalid evidence offsets.")
+        if require_evidence:
+            try:
+                checks = verify_event(candidate, notice, index)
+                if verification_sink is not None:
+                    verification_sink.extend(checks)
+            except SemanticClarification as exc:
+                key = (index, exc.field)
+                unresolved[key] = UnresolvedField(
+                    event_index=index, field=exc.field, question=exc.question, code=exc.code,
+                )
+            except SemanticVerificationError as exc:
+                raise EventValidationError(str(exc)) from exc
         unsupported = set(interpretation.unsupported_conditions + candidate.unsupported_conditions)
         if unsupported:
             raise EventValidationError(f"Unsupported operational conditions were identified: {', '.join(sorted(unsupported))}")
@@ -201,6 +289,12 @@ def prepare_events(
                 raise EventValidationError(f"{label} duration requires an explicit start and no explicit end.")
             end = start + timedelta(hours=candidate.duration_hours)
             values["end_time"] = iso(end)
+            if verification_sink is not None:
+                duration_evidence = [item for item in candidate.evidence if item.field_name == "duration_hours"]
+                verification_sink.append(FieldVerification(
+                    field_name="end_time", proposed_value=None, derived_value=iso(end),
+                    evidence=duration_evidence, status="VERIFIED", reason_code="START_PLUS_DURATION",
+                ))
         for field_name, field_value in (
             ("type", candidate.type), ("target_port_id", candidate.target_port_id),
             ("target_service_id", candidate.target_service_id), ("start_time", candidate.start_time),
@@ -252,35 +346,36 @@ def prepare_events(
         if candidate.duration_hours is not None:
             missing_required.discard("end_time")
         for key in sorted(missing_required):
+            code = {
+                "start_time": "MISSING_START_TIME", "end_time": "MISSING_END_TIME",
+                "target_port_id": "UNKNOWN_PORT", "target_service_id": "UNKNOWN_SERVICE",
+                "affected_operations": "MISSING_OPERATION_SCOPE", "delay_hours": "MISSING_DELAY_DURATION",
+            }.get(key, "MISSING_REQUIRED_FIELD")
             unresolved.setdefault((index, key), UnresolvedField(
-                event_index=index, field=key, question=f"{label}: {_QUESTIONS[key]}"
+                event_index=index, field=key, question=f"{label}: {_QUESTIONS[key]}", code=code,
             ))
         events.append({"event_id": f"{request_id}-event-{index + 1:03d}", **values})
+    if require_evidence:
+        clauses = supported_disruption_clauses(notice)
+        if len(clauses) > len(interpretation.events):
+            unresolved.setdefault((None, "event_completeness"), UnresolvedField(
+                field="event_completeness", code="POSSIBLE_OMITTED_EVENT",
+                question="The notice appears to describe more than one disruption. Confirm that every event has been included.",
+            ))
+        signatures = [(
+            event.get("type"), event.get("target_port_id") or event.get("target_port_text", "").casefold(),
+            event.get("target_service_id") or event.get("target_service_text", "").casefold(),
+            event.get("start_time"), event.get("end_time"), event.get("delay_hours"),
+        ) for event in events]
+        if len(signatures) != len(set(map(repr, signatures))):
+            raise EventValidationError("The interpretation duplicates a disruption event.")
     return events, list(unresolved.values())
 
 
-def validate_extracted_preferences(preferences: dict, notice: str) -> None:
-    text = notice.casefold()
-    supported_phrases = {
-        "MIN_COST": ("minimize cost", "lowest cost", "cheapest", "least cost"),
-        "EARLIEST_ETA": ("arrive as early", "earliest arrival", "fastest", "soonest"),
-        "MIN_LEGS": ("fewest legs", "minimize legs", "minimum legs", "fewest sailings"),
-        "ROUTE": ("different routes", "diverse routes", "different route options"),
-        "NONE": ("no route diversity",),
-    }
-    for key, value in preferences.items():
-        if key in {"objective", "diversity_mode"}:
-            phrases = supported_phrases.get(value, ())
-            if not any(phrase in text for phrase in phrases):
-                raise EventValidationError(f"Extracted {key} has no supporting notice phrase.")
-        elif key in {"top_k", "max_transfers"}:
-            if str(value) not in re.findall(r"\d+", notice):
-                raise EventValidationError(f"Extracted {key} has no supporting number in the notice.")
-        elif key == "max_additional_cost_usd":
-            if str(value) not in notice and "$" + str(value) not in notice:
-                raise EventValidationError("Extracted cost limit has no supporting amount in the notice.")
-        elif key == "latest_arrival":
-            if value not in notice:
-                raise EventValidationError("Extracted latest_arrival has no exact timestamp in the notice.")
-        else:
-            raise EventValidationError(f"Unsupported extracted preference field {key}.")
+def validate_extracted_preferences(
+    preferences: dict, notice: str, evidence=None, *, require_evidence: bool = False,
+) -> list[FieldVerification]:
+    try:
+        return verify_preferences(preferences, notice, evidence or [], require_evidence=require_evidence)
+    except SemanticVerificationError as exc:
+        raise EventValidationError(str(exc)) from exc

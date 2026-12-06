@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -10,9 +11,11 @@ from src.maritime.agent.interpretation import (
     CanonicalEntities, EventValidationError, prepare_events, validate_extracted_preferences,
 )
 from src.maritime.agent.llm import (
-    LLMConfig, LangChainNoticeInterpreter, PROMPT_SHA256, SYSTEM_PROMPT,
+    InterpreterInvocationError, LLMConfig, LangChainNoticeInterpreter, PROMPT_SHA256, SYSTEM_PROMPT,
 )
-from src.maritime.agent.models import NoticeInterpretation, PartialEvent
+from src.maritime.agent.models import NoticeInterpretation, PartialEvent, PreferenceEvidence
+from src.maritime.agent.semantic import parse_duration_hours, parse_temporal_evidence
+from src.maritime.repository import JsonMaritimeRepository
 
 NOTICE = (
     "Service S-AB is delayed by 2 hours for departures from 2025-01-02 00:00 UTC "
@@ -43,7 +46,10 @@ class FakeChain:
         self.calls.append(messages)
         if self.failure:
             raise self.failure
-        return self.result
+        result = self.result.pop(0) if isinstance(self.result, list) else self.result
+        if isinstance(result, BaseException):
+            raise result
+        return result
 
 
 class FakeModel:
@@ -78,6 +84,14 @@ def raw_message():
     )
 
 
+def successful_result(raw=None):
+    return {
+        "parsed": {"events": [EVENT], "extracted_preferences": {}, "preference_evidence": [],
+                   "unresolved_fields": [], "unsupported_conditions": [], "clarification_questions": []},
+        "raw": raw or raw_message(), "parsing_error": None,
+    }
+
+
 def test_provider_structured_output_and_observable_telemetry(monkeypatch):
     instance, chain, model = interpreter(monkeypatch, {
         "parsed": {"events": [EVENT], "extracted_preferences": {"objective": "EARLIEST_ETA"},
@@ -102,19 +116,50 @@ def test_invalid_structured_output_fails_without_speculative_repair(monkeypatch)
     instance, chain, _ = interpreter(monkeypatch, {
         "parsed": None, "raw": raw_message(), "parsing_error": ValueError("invalid"),
     })
-    with pytest.raises(ValueError, match="could not be parsed"):
+    with pytest.raises(InterpreterInvocationError, match="did not produce"):
         instance.interpret(NOTICE)
     assert len(chain.calls) == 1
     assert instance.last_call["status"] == "FAILED"
     assert instance.last_call["parsing_error"] == "ValueError"
 
 
+def test_each_failed_parse_attempt_preserves_raw_and_usage_then_aggregates(monkeypatch):
+    failed_raw = SimpleNamespace(
+        response_metadata={"model_name": "gpt-5.4-mini", "request_id": "req-parse"},
+        usage_metadata={"input_tokens": 10, "output_tokens": 3, "total_tokens": 13},
+        model_dump=lambda **kwargs: {"content": "unparsed"},
+    )
+    instance, chain, _ = interpreter(monkeypatch, [
+        {"parsed": None, "raw": failed_raw, "parsing_error": ValueError("invalid")},
+        successful_result(),
+    ], attempts=2)
+    _, telemetry = instance.interpret_with_telemetry(NOTICE)
+    assert len(chain.calls) == 2
+    assert telemetry["attempt_count"] == 2
+    assert telemetry["attempts"][0]["raw_response"]["content"] == "unparsed"
+    assert telemetry["attempts"][0]["usage_metadata"]["total_tokens"] == 13
+    assert telemetry["usage_metadata"]["total_tokens"] == 213
+
+
+def test_failure_telemetry_does_not_reuse_prior_request_metadata(monkeypatch):
+    instance, chain, _ = interpreter(monkeypatch, [successful_result(), TimeoutError()], attempts=2)
+    _, first = instance.interpret_with_telemetry(NOTICE)
+    assert first["usage_metadata"]["total_tokens"] == 200
+    with pytest.raises(Exception) as failure:
+        instance.interpret_with_telemetry(NOTICE)
+    assert failure.value.telemetry["status"] == "FAILED"
+    assert failure.value.telemetry["attempt_count"] == 1
+    assert failure.value.telemetry["usage_metadata"] is None
+    assert failure.value.telemetry["attempts"][0]["provider_error"] == "TimeoutError"
+    assert len(chain.calls) == 2
+
+
 def test_provider_retries_are_not_multiplied_by_orchestration_attempts(monkeypatch):
     instance, chain, _ = interpreter(monkeypatch, failure=TimeoutError(), attempts=2)
-    with pytest.raises(TimeoutError):
+    with pytest.raises(InterpreterInvocationError):
         instance.interpret(NOTICE)
     assert len(chain.calls) == 1
-    assert instance.last_call["attempts"][-1]["error"] == "TimeoutError"
+    assert instance.last_call["attempts"][-1]["provider_error"] == "TimeoutError"
 
 
 def test_configuration_rejects_unknown_provider_and_external_tracing():
@@ -146,6 +191,212 @@ class Repository:
         ]
 
 
+def _verified_delay(*, hours=2.0, start="2025-01-02T00:00:00Z", evidence_window="2025-01-02 00:00 UTC"):
+    notice = (f"Service S-1 is delayed by 2 hours for scheduled departures from {evidence_window} "
+              "until 2025-01-03 00:00 UTC.")
+    candidate = PartialEvent.model_validate({
+        "type": "SERVICE_DELAY", "target_service_text": "S-1", "start_time": start,
+        "end_time": "2025-01-03T00:00:00Z", "semantics": "DEPARTURE_WINDOW", "delay_hours": hours,
+        "evidence": [
+            {"field_name": "type", "source_text": "delayed"},
+            {"field_name": "target_service_text", "source_text": "S-1"},
+            {"field_name": "start_time", "source_text": evidence_window},
+            {"field_name": "end_time", "source_text": "2025-01-03 00:00 UTC"},
+            {"field_name": "semantics", "source_text": "scheduled departures"},
+            {"field_name": "delay_hours", "source_text": "2 hours"},
+        ],
+    })
+    return notice, candidate
+
+
+def test_semantic_verifier_rejects_correct_quote_with_wrong_delay_value():
+    notice, event = _verified_delay(hours=192)
+    with pytest.raises(EventValidationError, match="contradicts the cited duration"):
+        prepare_events(NoticeInterpretation(events=[event]), "id", notice, require_evidence=True)
+
+
+def test_semantic_verifier_rejects_correct_quote_with_wrong_proposed_date():
+    notice, event = _verified_delay(start="2025-01-04T00:00:00Z")
+    with pytest.raises(EventValidationError, match="contradicts the cited notice time"):
+        prepare_events(NoticeInterpretation(events=[event]), "id", notice, require_evidence=True)
+
+
+def test_semantic_verifier_rejects_invented_timezone_offset():
+    notice, event = _verified_delay(start="2025-01-02T08:00:00+07:00")
+    with pytest.raises(EventValidationError, match="contradicts the cited notice time"):
+        prepare_events(NoticeInterpretation(events=[event]), "id", notice, require_evidence=True)
+
+
+def test_timezone_not_present_in_source_is_clarification_not_executable():
+    notice = "Service S-1 is delayed by 2 hours for scheduled departures from 2025-01-02 00:00 until 2025-01-03 00:00."
+    event = PartialEvent.model_validate({**_verified_delay()[1].model_dump(),
+        "start_time": "2025-01-02T00:00:00Z", "end_time": "2025-01-03T00:00:00Z",
+        "evidence": [
+            {"field_name": "type", "source_text": "delayed"},
+            {"field_name": "target_service_text", "source_text": "S-1"},
+            {"field_name": "start_time", "source_text": "2025-01-02 00:00"},
+            {"field_name": "end_time", "source_text": "2025-01-03 00:00"},
+            {"field_name": "semantics", "source_text": "scheduled departures"},
+            {"field_name": "delay_hours", "source_text": "2 hours"},
+        ],
+    })
+    _, unresolved = prepare_events(NoticeInterpretation(events=[event]), "id", notice, require_evidence=True)
+    assert any(item.code == "AMBIGUOUS_TIMEZONE" for item in unresolved)
+
+
+def test_type_and_operation_scope_cannot_be_widened():
+    notice = "Alpha port is closed to departures only from 2025-01-02T00:00:00Z until 2025-01-03T00:00:00Z."
+    event = PartialEvent.model_validate({
+        "type": "PORT_CLOSURE", "target_port_text": "Alpha", "start_time": "2025-01-02T00:00:00Z",
+        "end_time": "2025-01-03T00:00:00Z", "affected_operations": ["ARRIVAL", "DEPARTURE"],
+        "evidence": [
+            {"field_name": "type", "source_text": "port is closed"},
+            {"field_name": "target_port_text", "source_text": "Alpha"},
+            {"field_name": "start_time", "source_text": "2025-01-02T00:00:00Z"},
+            {"field_name": "end_time", "source_text": "2025-01-03T00:00:00Z"},
+            {"field_name": "affected_operations", "source_text": "departures only"},
+        ],
+    })
+    with pytest.raises(EventValidationError, match="operation scope"):
+        prepare_events(NoticeInterpretation(events=[event]), "id", notice, require_evidence=True)
+
+
+def test_suspension_evidence_cannot_be_relabelled_as_delay():
+    notice = "Service S-1 was suspended for 2 hours for scheduled departures from 2025-01-02T00:00:00Z until 2025-01-03T00:00:00Z."
+    event = PartialEvent.model_validate({
+        "type": "SERVICE_DELAY", "target_service_text": "S-1",
+        "start_time": "2025-01-02T00:00:00Z", "end_time": "2025-01-03T00:00:00Z",
+        "semantics": "DEPARTURE_WINDOW", "delay_hours": 2.0,
+        "evidence": [
+            {"field_name": "type", "source_text": "suspended"},
+            {"field_name": "target_service_text", "source_text": "S-1"},
+            {"field_name": "start_time", "source_text": "2025-01-02T00:00:00Z"},
+            {"field_name": "end_time", "source_text": "2025-01-03T00:00:00Z"},
+            {"field_name": "semantics", "source_text": "scheduled departures"},
+            {"field_name": "delay_hours", "source_text": "2 hours"},
+        ],
+    })
+    with pytest.raises(EventValidationError, match="type.*not supported"):
+        prepare_events(NoticeInterpretation(events=[event]), "id", notice, require_evidence=True)
+
+
+def test_temporal_and_duration_grammar_is_deterministic():
+    assert parse_duration_hours("one day and 30 minutes") == 24.5
+    assert parse_duration_hours("1.25 hours") == 1.25
+    assert parse_temporal_evidence("throughout November 24, 2025 UTC", "start_time").isoformat() == "2025-11-24T00:00:00+00:00"
+    assert parse_temporal_evidence("throughout November 24, 2025 UTC", "end_time").isoformat() == "2025-11-25T00:00:00+00:00"
+    assert parse_temporal_evidence("November 1 through November 3, 2025 UTC, inclusive", "end_time").isoformat() == "2025-11-04T00:00:00+00:00"
+
+
+def test_entity_id_and_text_conflicts_are_detected_and_casefolded_ids_resolve():
+    entities = CanonicalEntities(Repository())
+    conflict = PartialEvent.model_validate({"type": "PORT_CLOSURE", "target_port_id": "P-B",
+                                            "target_port_text": "Alpha"})
+    with pytest.raises(EventValidationError, match="different ports"):
+        entities.resolve(conflict, 0)
+    folded = PartialEvent.model_validate({"type": "PORT_CLOSURE", "target_port_id": "p-a"})
+    assert entities.resolve(folded, 0).target_port_id == "P-A"
+
+
+def test_ambiguous_entity_is_a_typed_clarification_with_candidate_rows():
+    entities = CanonicalEntities(Repository())
+    event = PartialEvent.model_validate({"type": "SERVICE_SUSPENSION", "target_service_text": "Alpha to Beta"})
+    _, unresolved = prepare_events(NoticeInterpretation(events=[event]), "id", "Alpha to Beta service suspended.",
+                                   entities=entities)
+    item = next(field for field in unresolved if field.field == "target_service_id")
+    assert item.code == "AMBIGUOUS_SERVICE"
+    assert {row["service_id"] for row in item.candidates} == {"S-1", "S-2"}
+
+
+def test_conflicting_port_id_and_text_are_not_executable():
+    entities = CanonicalEntities(Repository())
+    event = PartialEvent.model_validate({"type": "PORT_CLOSURE", "target_port_id": "P-B",
+                                         "target_port_text": "Alpha"})
+    _, unresolved = prepare_events(NoticeInterpretation(events=[event]), "id", "Alpha port closure.",
+                                   entities=entities)
+    assert any(field.code == "CONFLICTING_ENTITY" for field in unresolved)
+
+
+def test_real_canonical_repository_port_service_and_endpoint_resolution():
+    dataset = Path(__file__).resolve().parents[1] / "data/builds/research_1500"
+    repository = JsonMaritimeRepository(dataset)
+    try:
+        entities = CanonicalEntities(repository)
+        port = repository.get_ports()[0]
+        port_event = PartialEvent.model_validate({"type": "PORT_CLOSURE", "target_port_text": port["name"]})
+        assert entities.resolve(port_event, 0).target_port_id == port["port_id"]
+        service = repository.get_services()[0]
+        assert entities.resolve(PartialEvent.model_validate({
+            "type": "SERVICE_SUSPENSION", "target_service_id": service["service_id"],
+        }), 0).target_service_id == service["service_id"]
+        ports = {row["port_id"]: row["name"] for row in repository.get_ports()}
+        pairs = {}
+        for row in repository.get_services():
+            key = (row["origin_port_id"], row["destination_port_id"])
+            pairs.setdefault(key, []).append(row)
+        unique = next(rows[0] for rows in pairs.values() if len(rows) == 1)
+        mention = f"{ports[unique['origin_port_id']]} to {ports[unique['destination_port_id']]}"
+        resolved = entities.resolve(PartialEvent.model_validate({
+            "type": "SERVICE_SUSPENSION", "target_service_text": mention,
+        }), 0)
+        assert resolved.target_service_id == unique["service_id"]
+    finally:
+        repository.close()
+
+
+def test_preference_evidence_rejects_unrelated_date_number_and_supports_field_merge_inputs():
+    notice = "Notice applies 2025-03-01 UTC. Show three alternatives and prioritize earliest delivery."
+    with pytest.raises(EventValidationError, match="count of requested alternatives"):
+        validate_extracted_preferences({"top_k": 3}, "Notice applies 2025-03-03 UTC.")
+    checks = validate_extracted_preferences(
+        {"top_k": 3, "objective": "EARLIEST_ETA"}, notice,
+        [PreferenceEvidence(field_name="top_k", proposed_value=3, source_text="Show three alternatives"),
+         PreferenceEvidence(field_name="objective", proposed_value="EARLIEST_ETA",
+                            source_text="prioritize earliest delivery")], require_evidence=True,
+    )
+    assert {item.field_name for item in checks} == {"preferences.top_k", "preferences.objective"}
+
+
+def test_model_reported_candidate_unresolved_fields_are_retained():
+    notice, event = _verified_delay()
+    event = event.model_copy(update={"unresolved_fields": ["delay_hours"]})
+    _, unresolved = prepare_events(NoticeInterpretation(events=[event]), "id", notice)
+    assert any(item.field == "delay_hours" for item in unresolved)
+
+
+def test_compound_notice_with_omitted_event_is_held_for_clarification():
+    notice = "Service S-1 is delayed by 2 hours for scheduled departures from 2025-01-02 00:00 UTC until 2025-01-03 00:00 UTC. Alpha port closes to arrivals from 2025-01-04T00:00:00Z until 2025-01-05T00:00:00Z."
+    event = _verified_delay()[1]
+    _, unresolved = prepare_events(NoticeInterpretation(events=[event]), "id", notice, require_evidence=True)
+    assert any(item.code == "POSSIBLE_OMITTED_EVENT" for item in unresolved)
+
+
+def test_compound_events_keep_independent_targets_and_time_windows():
+    notice = ("Service S-1 is delayed by 2 hours for scheduled departures from 2025-01-02 00:00 UTC "
+              "until 2025-01-03 00:00 UTC. Alpha port closes to arrivals from 2025-01-04T00:00:00Z "
+              "until 2025-01-05T00:00:00Z.")
+    delay = _verified_delay()[1]
+    closure = PartialEvent.model_validate({
+        "type": "PORT_CLOSURE", "target_port_text": "Alpha",
+        "start_time": "2025-01-04T00:00:00Z", "end_time": "2025-01-05T00:00:00Z",
+        "affected_operations": ["ARRIVAL"],
+        "evidence": [
+            {"field_name": "type", "source_text": "closes"},
+            {"field_name": "target_port_text", "source_text": "Alpha"},
+            {"field_name": "start_time", "source_text": "2025-01-04T00:00:00Z"},
+            {"field_name": "end_time", "source_text": "2025-01-05T00:00:00Z"},
+            {"field_name": "affected_operations", "source_text": "arrivals"},
+        ],
+    })
+    events, unresolved = prepare_events(
+        NoticeInterpretation(events=[delay, closure]), "id", notice, require_evidence=True,
+        entities=CanonicalEntities(Repository()),
+    )
+    assert not unresolved
+    assert [event["type"] for event in events] == ["SERVICE_DELAY", "PORT_CLOSURE"]
+    assert events[0]["start_time"] != events[1]["start_time"]
+
+
 def test_deterministic_name_and_service_endpoint_resolution():
     entities = CanonicalEntities(Repository())
     event = PartialEvent.model_validate({
@@ -173,7 +424,7 @@ def test_evidence_grounding_and_offset_validation():
 
 
 def test_duration_derivation_is_deterministic_and_evidence_bounded():
-    notice = "Alpha closure begins 2025-01-02T00:00:00+02:00 and lasts six hours. ARRIVAL departures"
+    notice = "Alpha closure begins 2025-01-02T00:00:00+02:00 and lasts six hours, limited to ARRIVAL"
     event = PartialEvent.model_validate({
         "type": "PORT_CLOSURE", "target_port_text": "Alpha",
         "start_time": "2025-01-02T00:00:00+02:00", "duration_hours": 6,
@@ -184,7 +435,6 @@ def test_duration_derivation_is_deterministic_and_evidence_bounded():
             {"field_name": "start_time", "source_text": "2025-01-02T00:00:00+02:00"},
             {"field_name": "duration_hours", "source_text": "six hours"},
             {"field_name": "affected_operations", "source_text": "ARRIVAL"},
-            {"field_name": "semantics", "source_text": "departures"},
         ],
     })
     events, unresolved = prepare_events(
@@ -216,7 +466,7 @@ def test_naive_timestamp_requests_timezone_clarification_without_executable_time
 def test_extracted_preferences_need_supported_text():
     validate_extracted_preferences({"objective": "MIN_COST", "top_k": 3},
                                    "Find the cheapest route and show 3 alternatives.")
-    with pytest.raises(EventValidationError, match="supporting notice phrase"):
+    with pytest.raises(EventValidationError, match="not supported"):
         validate_extracted_preferences({"diversity_mode": "NONE"}, "Show some options.")
 
 
