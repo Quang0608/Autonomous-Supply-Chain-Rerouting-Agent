@@ -1,0 +1,12 @@
+{
+  "request": {"notice": "P-B arrivals are closed from 00:00 to 12:00 UTC on January 3, 2025."},
+  "interpretation": {
+    "events": [{
+      "type": "PORT_CLOSURE",
+      "target_port_id": "P-B",
+      "affected_operations": ["ARRIVAL"],
+      "start_time": "2025-01-03T00:00:00Z",
+      "end_time": "2025-01-03T12:00:00Z"
+    }]
+  }
+}

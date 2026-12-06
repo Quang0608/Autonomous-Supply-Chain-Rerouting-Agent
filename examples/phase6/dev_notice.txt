@@ -1,0 +1,1 @@
+Independent development notice. The port of P-A is closed to departures from 00:00 UTC through 12:00 UTC on January 2, 2025. Please minimize modeled additional cost.

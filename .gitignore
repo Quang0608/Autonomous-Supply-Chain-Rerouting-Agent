@@ -14,6 +14,7 @@ __pycache__/
 !/data/builds/.gitkeep
 /data/simulations/*
 !/data/simulations/.gitkeep
+/data/agent-runs/
 
 # Retain only schema examples in the reference CSV directory.
 /data/reference/*.csv

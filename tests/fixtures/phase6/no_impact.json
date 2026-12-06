@@ -1,0 +1,12 @@
+{
+  "request": {"notice": "P-A departures are closed from 00:00 to 03:00 UTC on March 2, 2025."},
+  "interpretation": {
+    "events": [{
+      "type": "PORT_CLOSURE",
+      "target_port_id": "P-A",
+      "affected_operations": ["DEPARTURE"],
+      "start_time": "2025-03-02T00:00:00Z",
+      "end_time": "2025-03-02T03:00:00Z"
+    }]
+  }
+}

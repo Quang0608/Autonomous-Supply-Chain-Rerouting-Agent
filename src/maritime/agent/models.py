@@ -1,0 +1,312 @@
+"""Public schemas and serializable graph state."""
+from __future__ import annotations
+
+from json import dumps
+from typing import Annotated, Literal, TypedDict
+
+from pydantic import (
+    BaseModel, ConfigDict, Field, JsonValue, StrictFloat, StrictInt,
+    ValidationInfo, field_validator, model_validator,
+)
+
+from ..phase3 import iso, parse_time
+from ..recovery_preferences import RecoveryPreferences
+
+DEFAULT_MAX_REQUEST_BYTES = 32_768
+EventType = Literal["PORT_CLOSURE", "SERVICE_SUSPENSION", "SERVICE_DELAY"]
+Operation = Literal["ARRIVAL", "DEPARTURE", "TRANSSHIPMENT"]
+Status = Literal["COMPLETED", "CLARIFICATION_REQUIRED", "FAILED"]
+Record = dict[str, JsonValue]
+
+
+class Schema(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class AgentRequest(Schema):
+    notice: Annotated[str, Field(strict=True)]
+    preferences: RecoveryPreferences = Field(default_factory=RecoveryPreferences)
+
+    @model_validator(mode="before")
+    @classmethod
+    def bound_request(cls, value, info: ValidationInfo):
+        if isinstance(value, dict):
+            if isinstance(value.get("preferences"), RecoveryPreferences):
+                value = {**value, "preferences": value["preferences"].as_dict()}
+            limit = (info.context or {}).get("max_request_bytes", DEFAULT_MAX_REQUEST_BYTES)
+            try:
+                size = len(dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8"))
+            except (TypeError, ValueError) as exc:
+                raise ValueError("request must contain valid JSON data") from exc
+            if size > limit:
+                raise ValueError(f"request exceeds {limit} UTF-8 bytes")
+        return value
+
+    @field_validator("notice")
+    @classmethod
+    def nonempty(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("notice must be nonempty")
+        return value
+
+    @field_validator("preferences", mode="before")
+    @classmethod
+    def validate_preferences(cls, value):
+        if isinstance(value, dict) and any(not isinstance(key, str) for key in value):
+            raise ValueError("recovery preference names must be strings")
+        return RecoveryPreferences.from_mapping(value)
+
+    def payload(self) -> Record:
+        return {"notice": self.notice, "preferences": self.preferences.as_dict()}
+
+
+class NoticeSpan(Schema):
+    start: Annotated[StrictInt, Field(ge=0)]
+    end: Annotated[StrictInt, Field(gt=0)]
+
+
+class EventEvidence(Schema):
+    field_name: str
+    source_text: str
+    source_start: Annotated[StrictInt, Field(ge=0)] | None = None
+    source_end: Annotated[StrictInt, Field(gt=0)] | None = None
+
+
+class PartialEvent(Schema):
+    type: str | None = None
+    target_port_id: str | None = None
+    target_service_id: str | None = None
+    target_port_text: str | None = None
+    target_service_text: str | None = None
+    start_time: str | None = None
+    end_time: str | None = None
+    duration_hours: Annotated[StrictFloat, Field(gt=0, allow_inf_nan=False)] | None = None
+    start_time_text: str | None = None
+    end_time_text: str | None = None
+    affected_operations: list[str] | None = None
+    semantics: str | None = None
+    delay_hours: StrictFloat | StrictInt | None = None
+    source_spans: list[NoticeSpan] = Field(default_factory=list)
+    evidence: list[EventEvidence] = Field(default_factory=list)
+    unresolved_fields: list[str] = Field(default_factory=list)
+    unsupported_conditions: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def duration_must_not_conflict_with_end(self):
+        if self.duration_hours is not None and self.end_time is not None:
+            raise ValueError("provide either an explicit end time or a duration")
+        return self
+
+
+class UnresolvedField(Schema):
+    field: str
+    question: str
+    event_index: int | None = None
+
+
+class AgentError(Schema):
+    code: str
+    stage: str
+    message: str
+    exception_type: str | None = None
+
+
+class NoticeInterpretation(Schema):
+    events: list[PartialEvent] = Field(default_factory=list)
+    extracted_preferences: dict[str, JsonValue] = Field(default_factory=dict)
+    unresolved_fields: list[UnresolvedField] = Field(default_factory=list)
+    unsupported_conditions: list[str] = Field(default_factory=list)
+    clarification_questions: list[str] = Field(default_factory=list)
+    errors: list[AgentError] = Field(default_factory=list)
+
+
+class CanonicalEvent(Schema):
+    event_id: Annotated[str, Field(min_length=1)]
+    type: EventType
+    start_time: str
+    end_time: str
+    target_port_id: str | None = None
+    target_service_id: str | None = None
+    affected_operations: tuple[Operation, ...] | None = None
+    semantics: Literal["DEPARTURE_WINDOW"] | None = None
+    delay_hours: Annotated[StrictFloat, Field(ge=0, allow_inf_nan=False)] | None = None
+
+    @field_validator("start_time", "end_time")
+    @classmethod
+    def normalize_time(cls, value: str) -> str:
+        return iso(parse_time(value))
+
+    @model_validator(mode="after")
+    def validate_shape(self):
+        if parse_time(self.start_time) >= parse_time(self.end_time):
+            raise ValueError("event interval must have positive duration")
+        if self.type == "PORT_CLOSURE":
+            if not self.target_port_id or not self.affected_operations:
+                raise ValueError("port closure requires a port ID and explicit operation scope")
+            if len(set(self.affected_operations)) != len(self.affected_operations):
+                raise ValueError("duplicate operations")
+            if any(value is not None for value in (self.target_service_id, self.semantics, self.delay_hours)):
+                raise ValueError("service fields are incompatible with a port closure")
+        else:
+            if not self.target_service_id or self.semantics is None:
+                raise ValueError("service events require a service ID and departure-window semantics")
+            if self.target_port_id is not None or self.affected_operations is not None:
+                raise ValueError("port fields are incompatible with a service event")
+            if (self.type == "SERVICE_DELAY") != (self.delay_hours is not None):
+                raise ValueError("delay hours are required exclusively for service delays")
+        return self
+
+
+class ValidatedScenario(Schema):
+    schema_version: Literal["1.0"] = "1.0"
+    scenario_id: Annotated[str, Field(min_length=1)]
+    events: Annotated[tuple[CanonicalEvent, ...], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def unique_events(self):
+        if len({event.event_id for event in self.events}) != len(self.events):
+            raise ValueError("duplicate event IDs")
+        return self
+
+    def phase3_payload(self) -> Record:
+        return self.model_dump(mode="json", exclude_none=True)
+
+
+class DatasetIdentity(Schema):
+    manifest_sha256: str
+    canonical_file_sha256: dict[str, str]
+
+
+class EvidenceRef(Schema):
+    evidence_id: str
+    run_id: str
+    tool: str
+    relative_path: str
+    sha256: str
+    created_at: str
+    dataset_identity: DatasetIdentity | None
+    policy_sha256: str | None
+
+
+class ToolCall(Schema):
+    tool_call_id: str
+    tool: str
+    input_evidence_id: str | None = None
+    output_evidence_id: str | None = None
+    started_at: str
+    ended_at: str
+    duration_seconds: float
+    status: Literal["SUCCEEDED", "FAILED"]
+    error: AgentError | None = None
+
+
+class NodeTransition(Schema):
+    node: str
+    entered_at: str
+
+
+class ImpactRecord(Schema):
+    shipment_id: str
+    plan_id: str
+    directly_affected: bool
+    indirectly_affected: bool
+    direct_leg_ids: list[str]
+    indirect_leg_ids: list[str]
+    causes: list[Record]
+    original_eta: str
+    deadline: str
+    fixed_plan_status: str
+    fixed_plan_destination_eta: str | None
+    evidence_id: str
+
+
+class RecoveryRecord(Schema):
+    shipment_id: str
+    plan_id: str
+    decision: str
+    recovery_status: str
+    legacy_recovery_status: str
+    reason_code: str | None
+    reason: str | None
+    legacy_reason: str | None
+    ranking_objective: str
+    effective_request_constraints: Record
+    effective_latest_arrival: str
+    deadline: str
+    fixed_plan_destination_eta: str | None
+    search_completeness_status: str
+    search_scope: Record | None
+    search_diagnostics: Record
+    ranked_alternatives: list[Record]
+    selected_recommendation: Record | None
+    missing_information: list[str]
+    runtime_validation: Record
+    evidence_id: str
+
+
+class Claim(Schema):
+    evidence_id: str
+    evidence_pointer: str
+    facts: Record
+
+
+class ExecutionMetadata(Schema):
+    request_id: str
+    run_id: str
+    status: Status
+    interpreter: str
+    interpretation_mode: str
+    repository_backend: str
+    dataset_identity: DatasetIdentity | None
+    policy_sha256: str | None
+    started_at: str
+    ended_at: str
+    elapsed_seconds: float
+    nodes: list[NodeTransition]
+    tool_calls: list[ToolCall]
+    engine_executions: Record
+    model_call: Record
+    llm_telemetry: Literal["NOT_APPLICABLE", "AVAILABLE", "PARTIAL"] = "NOT_APPLICABLE"
+
+
+class AgentResponse(Schema):
+    status: Status
+    events: list[CanonicalEvent]
+    unresolved_fields: list[UnresolvedField]
+    clarification_request: list[str]
+    affected_shipment_ids: list[str] | None
+    impacts: list[ImpactRecord]
+    impact_summary: Record | None
+    recovery: list[RecoveryRecord]
+    recovery_summary: Record | None
+    claims: list[Claim]
+    summary: str
+    limitations: list[str]
+    execution: ExecutionMetadata
+    errors: list[AgentError]
+    evidence_refs: list[EvidenceRef]
+
+
+class AgentState(TypedDict, total=False):
+    run_id: str
+    request_id: str
+    notice: str
+    preferences: RecoveryPreferences
+    explicit_preference_fields: list[str]
+    current_stage: str
+    errors: list[AgentError]
+    unresolved_fields: list[UnresolvedField]
+    affected_shipment_ids: list[str] | None
+    interpretation: NoticeInterpretation
+    validated_scenario: ValidatedScenario
+    phase3_evidence_id: str
+    phase3_impact_signature: str
+    impacts: list[ImpactRecord]
+    impact_summary: Record
+    phase4_evidence_id: str
+    recovery: list[RecoveryRecord]
+    recovery_summary: Record
+    claims: list[Claim]
+    execution_status: Status
+    clarification_request: list[str]
+    final_response: AgentResponse

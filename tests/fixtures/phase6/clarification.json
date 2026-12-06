@@ -1,0 +1,6 @@
+{
+  "request": {"notice": "P-A is affected by a port closure. Details will follow."},
+  "interpretation": {
+    "events": [{"type": "PORT_CLOSURE", "target_port_id": "P-A"}]
+  }
+}
