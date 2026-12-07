@@ -3,13 +3,14 @@ from copy import deepcopy
 from pathlib import Path
 import re
 import shutil
+import subprocess
 
 import pytest
 
 from evaluation.benchmark_v2 import build_reports
 from evaluation.benchmark_v2.adjudicate import approval_errors, record_decision
 from evaluation.benchmark_v2.artifacts import (
-    BENCHMARK, HISTORICAL, ROOT, SCENARIOS, guard_mutation, read, sha, verify_frozen_inputs,
+    BENCHMARK, HISTORICAL, ROOT, SCENARIOS, guard_mutation, identity, read, sha, verify_frozen_inputs,
 )
 from evaluation.benchmark_v2.historical_reconciliation import reconcile_all
 from evaluation.benchmark_v2.metrics import (
@@ -291,3 +292,11 @@ def test_manifest_gate_and_digest_mismatch(manifest, tmp_path):
     path.rename(path.with_suffix(".bak"))
     with pytest.raises(FileNotFoundError):
         build_manifest(tmp_path)
+
+
+def test_staging_manifest_reference_commit_is_historical(manifest):
+    historical = deepcopy(manifest)
+    historical["workspace_head_commit"] = "9066e1e64f705f1337aa30e94548113f72942912"
+    payload = {key: value for key, value in historical.items() if key != "manifest_sha256"}
+    historical["manifest_sha256"] = identity(payload)
+    assert verify_manifest(historical) == historical

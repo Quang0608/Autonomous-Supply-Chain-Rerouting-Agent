@@ -1,6 +1,6 @@
-# Phase 6.1 agent architecture
+# Phase 6 agent architecture
 
-Phase 6.1 runs deterministic disruption recovery through LangGraph. The development CLI injects a structured mock interpretation. The public request consists of a notice and optional recovery preferences. Canonical maritime data, repository selection, recovery policy, and artifact locations come from trusted runtime configuration.
+Phase 6.1 established the deterministic LangGraph foundation; Phase 6.2 added a configurable LangChain structured-output interpreter. The public request consists of a notice and optional recovery preferences. Canonical maritime data, repository selection, recovery policy, and artifact locations come from trusted runtime configuration. Phase 6.2-F hardens semantic execution gates and verifies JSON/Neo4j parity. A real provider request remains opt-in and was not run in this environment because no paid-call budget was authorized.
 
 ## Setup and development CLI
 
@@ -23,7 +23,7 @@ foreach ($fixture in 'departure_closure','no_impact','clarification','operator_i
 
 The fixture has two fields, `request` and `interpretation`. Only `request` reaches the agent's public request boundary. The CLI uses the other field to configure `MockNoticeInterpreter`. Supplying `--preferences` with a JSON object replaces the fixture's preferences. `--output` sets the evidence root and `--max-request-bytes` adjusts the UTF-8 JSON size bound.
 
-Select the real interpreter explicitly and provide an independently authored notice. Set the model ID and API credential in the environment using [.env.example](../.env.example) as a guide.
+The CLI loads only the repository-root `.env` using `python-dotenv` with `override=False`; existing process environment variables take precedence. `.env` is ignored by Git and `.env.example` is tracked without credentials. Select the real interpreter explicitly and provide an independently authored notice. The configured development model is `gpt-5.4-mini`; use the model enabled for the local OpenAI project.
 
 ```powershell
 $env:AGENT_LLM_MODEL = "<model-id-enabled-for-your-OpenAI-project>"
@@ -31,7 +31,13 @@ $env:OPENAI_API_KEY = "<local-secret>"
 .\.venv\Scripts\python.exe scripts/phase6_agent.py --interpreter llm --notice-file examples/phase6/dev_notice.txt --backend json
 ```
 
-`--interpreter llm` accepts `--notice` or `--notice-file` and does not load a structured event fixture. Provider, requested model, timeout, output cap, temperature and bounded retry settings use `AGENT_LLM_*` environment variables. `OPENAI_API_KEY` is the default credential variable. The CLI does not switch provider or model on error.
+`--interpreter llm` accepts `--notice` or `--notice-file` and does not load a structured event fixture. Provider, requested model, timeout, output cap, temperature and bounded retry settings use `AGENT_LLM_*` environment variables. `OPENAI_API_KEY` is the default credential variable. The provider is built with LangChain JSON Schema structured output (`include_raw=True`). For GPT-5.4 models the configured generation parameters are temperature 0 and `reasoning_effort=none`; the 4,000-token limit is passed as Chat Completions `max_completion_tokens` by the installed provider. The factory configuration and Pydantic schema chain are verified offline; actual account access and live provider compatibility require the opt-in smoke run. The CLI does not switch provider or model on error.
+
+An independently authored 12-case live development suite lives under `examples/phase6/live_dev/`. Its runner is inert without `--execute`, caps the requested call budget at 12, forces one interpretation attempt and zero provider retries, writes each actual response before consulting the separate expected-semantics file, and emits a machine-readable summary. It was not executed because the configured credential did not come with an authorized request budget. From the repository root, after authorizing a maximum of 12 calls:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/phase6_live_smoke.py --execute --max-calls 12
+```
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/phase6_agent.py --fixture tests/fixtures/phase6/departure_closure.json --dataset tests/fixtures/phase4/minimal --policy config/recovery_policy.json --output data/agent-runs --preferences '{"objective":"EARLIEST_ETA","top_k":3}'
@@ -94,7 +100,9 @@ The graph has no cycles. Conditional functions check structured errors before us
 
 Entity lookup accepts exact IDs or unique case-insensitive canonical names. Service names can resolve from an origin and destination only when that pair selects one service. Duplicate or multiple matches produce clarification or a typed validation error. A complete port closure names all three operations explicitly. Service suspensions and delays require explicit `DEPARTURE_WINDOW` semantics, and delays require finite nonnegative hours. Missing values produce clarification. Unsupported values produce a validation error. The model cannot supply route results or call tools.
 
-The system prompt is versioned as `maritime-notice-interpreter-v2r-semantic-evidence` and hashed at runtime. It marks notice text as untrusted content, asks for exact source quotations and optional character offsets, prohibits invented timestamps and identifiers, and distinguishes the affected departure interval from delay duration. The `semantic.py` verifier parses a deliberately bounded notice grammar and compares each executable proposal with independently parsed source values. It does not prove arbitrary natural-language entailment; unsupported or ambiguous expressions stop for clarification or validation failure. Timestamp arithmetic for explicitly stated durations uses Python. Preference evidence is field-specific and unrelated numbers do not establish preference values.
+The system prompt is versioned as `maritime-notice-interpreter-v2r-semantic-evidence` and hashed at runtime. It marks notice text as untrusted content, asks for exact source quotations and optional character offsets, prohibits invented timestamps and identifiers, and distinguishes the affected departure interval from delay duration. The `semantic.py` verifier uses one clause segmenter for event association, negation scope and compound completeness. Its bounded grammar rejects or clarifies negated operations, contradictory or role-mismatched durations, unsupported calendar intervals, omitted explicit supported preferences and detectable omitted compound clauses. It does not prove arbitrary natural-language entailment; unsupported or ambiguous expressions stop for clarification or validation failure. Timestamp arithmetic for explicitly stated durations uses Python. Preference evidence is field-specific and unrelated numbers do not establish preference values.
+
+The supported verification grammar is conservative and has not been evaluated against a live model yet. Natural-language interpretation quality and real-provider false-acceptance/false-rejection rates are unavailable. A model quotation matching the notice is not by itself semantic proof. Import and request-boundary checks are application safeguards, not OS-level filesystem isolation.
 
 Recovery keeps the ranked status, legacy status, reasons, effective request constraints, rank order, timed alternatives, preserved search diagnostics, and evidence about model bounds. The selected recommendation is the engine's first validated alternative for a completed `RECOVERED` search. A limited search retains its returned alternatives as diagnostics. Fixed-plan destination ETA is projected only for resolved delayed or deadline-missed arrivals. Interrupted plans keep destination ETA unknown. Structured claims identify an evidence artifact and JSON pointer for each asserted fact. These rules follow the existing output and scoring vocabulary. [Agent output contract](../evaluation/benchmark_v2/AGENT_OUTPUT_CONTRACT.md) · [Scoring contract](../evaluation/benchmark_v2/reports/scoring_contract.md)
 

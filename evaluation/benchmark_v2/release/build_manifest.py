@@ -95,11 +95,22 @@ def verify_manifest(manifest, root=BENCHMARK, *, require_freeze_eligible=False):
     if expected != identity(supplied):
         raise ValueError("Staging manifest identity mismatch")
     current = build_manifest(root)
-    if current != manifest:
+    recorded_commit = supplied.get("workspace_head_commit")
+    if (not isinstance(recorded_commit, str) or not recorded_commit
+            or subprocess.run(["git", "cat-file", "-e", f"{recorded_commit}^{{commit}}"],
+                              cwd=ROOT, capture_output=True).returncode != 0):
+        raise ValueError("Staging manifest reference-generation commit is unavailable")
+    # This field records which source tree generated the historical references.
+    # Later agent commits do not rewrite that provenance. All other content and
+    # reference identities must still agree with the current frozen artifacts.
+    comparable_supplied = {key: value for key, value in supplied.items() if key != "workspace_head_commit"}
+    comparable_current = {key: value for key, value in current.items()
+                          if key not in {"manifest_sha256", "workspace_head_commit"}}
+    if comparable_current != comparable_supplied:
         raise ValueError("Staging manifest differs from current candidate artifacts or policy")
     if require_freeze_eligible and not current["freeze_eligible"]:
         raise ValueError(f"Freeze gate rejected {len(current['freeze_blockers'])} scenarios")
-    return current
+    return manifest
 
 
 def main():

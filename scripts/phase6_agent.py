@@ -5,8 +5,10 @@ from pathlib import Path
 import sys
 
 from pydantic import ValidationError
+from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(dotenv_path=ROOT / ".env", override=False)
 sys.path.insert(0, str(ROOT / "src"))
 
 from maritime.agent.interpretation import MockNoticeInterpreter

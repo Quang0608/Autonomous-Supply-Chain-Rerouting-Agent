@@ -128,17 +128,15 @@ def differences(left, right, prefix=""):
     return [] if left == right else [{"path": prefix, "json": left, "neo4j": right}]
 
 
-def run_backend(backend: str, interpretation: NoticeInterpretation):
+def run_backend(backend: str, interpretation: NoticeInterpretation, notice: str, preferences: dict):
     config = AgentConfig(
         dataset_dir=DATASET, policy_path=POLICY,
         artifact_root=ARTIFACT_ROOT / backend, backend=backend,
         expected_dataset_sha256=DATASET_SHA, expected_policy_sha256=POLICY_SHA,
     )
-    notice = ("Development parity case: VNSGN port departures are closed from "
-              "2025-09-23T00:00:00Z until 2025-09-25T00:00:00Z.")
     result = MaritimeAgent(config, MockNoticeInterpreter(interpretation)).run({
         "notice": notice,
-        "preferences": {"objective": "EARLIEST_ETA", "top_k": 3},
+        "preferences": preferences,
     })
     evidence = {ref.tool: {"id": ref.evidence_id, "sha256": ref.sha256}
                 for ref in result.evidence_refs if ref.tool in {"phase3", "phase4"}}
@@ -147,33 +145,65 @@ def run_backend(backend: str, interpretation: NoticeInterpretation):
 
 def main() -> int:
     load_local_neo4j_password()
-    interpretation = NoticeInterpretation(events=[{
+    base_event = {
         "type": "PORT_CLOSURE", "target_port_id": "VNSGN",
         "start_time": "2025-09-23T00:00:00Z", "end_time": "2025-09-25T00:00:00Z",
         "affected_operations": ["DEPARTURE"],
-    }])
-    json_result, json_evidence = run_backend("json", interpretation)
-    neo4j_result, neo4j_evidence = run_backend("neo4j", interpretation)
-    json_semantic, neo4j_semantic = semantic(json_result), semantic(neo4j_result)
-    semantic_diff = differences(json_semantic, neo4j_semantic)
+    }
+    matrix = [
+        {"case_id": "departure_closure_earliest_eta", "events": [base_event],
+         "preferences": {"objective": "EARLIEST_ETA", "top_k": 3},
+         "notice": "Development parity case: VNSGN port departures are closed from 2025-09-23T00:00:00Z until 2025-09-25T00:00:00Z."},
+        {"case_id": "departure_closure_min_cost", "events": [base_event],
+         "preferences": {"objective": "MIN_COST", "top_k": 3},
+         "notice": "Development parity case: VNSGN port departures are closed from 2025-09-23T00:00:00Z until 2025-09-25T00:00:00Z."},
+        {"case_id": "departure_closure_min_legs", "events": [base_event],
+         "preferences": {"objective": "MIN_LEGS", "top_k": 3},
+         "notice": "Development parity case: VNSGN port departures are closed from 2025-09-23T00:00:00Z until 2025-09-25T00:00:00Z."},
+        {"case_id": "verified_zero_impact", "events": [{
+            "type": "PORT_CLOSURE", "target_port_id": "AEABU",
+            "start_time": "2025-09-23T00:00:00Z", "end_time": "2025-09-25T00:00:00Z",
+            "affected_operations": ["ARRIVAL"],
+         }], "preferences": {"objective": "EARLIEST_ETA"},
+         "notice": "Development parity case: port AEABU arrivals are closed from 2025-09-23T00:00:00Z until 2025-09-25T00:00:00Z."},
+        {"case_id": "compound_delay_and_arrival_closure", "events": [
+            {"type": "SERVICE_DELAY", "target_service_id": "SVC-c3c15085c46051",
+             "start_time": "2025-09-23T00:00:00Z", "end_time": "2025-09-25T00:00:00Z",
+             "semantics": "DEPARTURE_WINDOW", "delay_hours": 2.0},
+            {"type": "PORT_CLOSURE", "target_port_id": "VNSGN",
+             "start_time": "2025-09-26T00:00:00Z", "end_time": "2025-09-27T00:00:00Z",
+             "affected_operations": ["ARRIVAL"]},
+         ], "preferences": {"objective": "MIN_COST", "top_k": 3},
+         "notice": "Development parity case: service SVC-c3c15085c46051 departures are delayed two hours during 2025-09-23T00:00:00Z to 2025-09-25T00:00:00Z, and VNSGN arrivals are closed from 2025-09-26T00:00:00Z until 2025-09-27T00:00:00Z."},
+    ]
+    rows = []
+    for case in matrix:
+        interpretation = NoticeInterpretation(events=case["events"])
+        json_result, json_evidence = run_backend("json", interpretation, case["notice"], case["preferences"])
+        neo4j_result, neo4j_evidence = run_backend("neo4j", interpretation, case["notice"], case["preferences"])
+        semantic_diff = differences(semantic(json_result), semantic(neo4j_result))
+        rows.append({
+            "case_id": case["case_id"], "result": "PASS" if not semantic_diff else "MISMATCH",
+            "scenario": {"events": case["events"], "preferences": case["preferences"]},
+            "json": {"run_id": json_result.execution.run_id, "status": json_result.status,
+                     "evidence": json_evidence, "semantic": summarize(json_result)},
+            "neo4j": {"run_id": neo4j_result.execution.run_id, "status": neo4j_result.status,
+                      "evidence": neo4j_evidence, "semantic": summarize(neo4j_result)},
+            "semantic_diff": semantic_diff,
+        })
     report = {
-        "result": "PASS" if not semantic_diff else "MISMATCH",
+        "result": "PASS" if all(row["result"] == "PASS" for row in rows) else "MISMATCH",
         "dataset_manifest_sha256": DATASET_SHA,
         "recovery_policy_sha256": POLICY_SHA,
-        "scenario": {
-            "target_port_id": "VNSGN", "type": "PORT_CLOSURE",
-            "window": ["2025-09-23T00:00:00Z", "2025-09-25T00:00:00Z"],
-            "operations": ["DEPARTURE"],
-            "preferences": {"objective": "EARLIEST_ETA", "top_k": 3},
-        },
-        "json": {"run_id": json_result.execution.run_id, "status": json_result.status,
-                 "evidence": json_evidence, "semantic": summarize(json_result)},
-        "neo4j": {"run_id": neo4j_result.execution.run_id, "status": neo4j_result.status,
-                   "evidence": neo4j_evidence, "semantic": summarize(neo4j_result)},
-        "semantic_diff": semantic_diff,
-        "neo4j_backend": neo4j_result.execution.repository_backend,
+        "coverage": {"case_count": len(rows), "objectives": ["EARLIEST_ETA", "MIN_COST", "MIN_LEGS"],
+                     "cases": [row["case_id"] for row in rows]},
+        "cases": rows,
+        "prior_single_case_parity": "Previously verified VNSGN departure closure under EARLIEST_ETA; retained as first matrix case.",
     }
     print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
+    if report["result"] == "PASS":
+        (ROOT / "docs/phase6_2_neo4j_json_parity.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return 0 if report["result"] == "PASS" else 1
 
 

@@ -56,8 +56,9 @@ class LLMConfig:
     model: str = ""
     credential_env: str = "OPENAI_API_KEY"
     timeout_seconds: float = 60
-    max_output_tokens: int = 1200
-    temperature: float = 0
+    max_output_tokens: int = 4000
+    temperature: float | None = 0
+    reasoning_effort: str | None = None
     max_retries: int = 1
     max_attempts: int = 1
     tracing: bool = False
@@ -69,8 +70,10 @@ class LLMConfig:
             raise ValueError("Invalid credential environment variable name.")
         if not math.isfinite(self.timeout_seconds) or self.timeout_seconds <= 0 or self.max_output_tokens < 1:
             raise ValueError("Timeout and maximum output tokens must be positive.")
-        if not 0 <= self.temperature <= 2:
+        if self.temperature is not None and (not math.isfinite(self.temperature) or not 0 <= self.temperature <= 2):
             raise ValueError("Temperature must be between zero and two.")
+        if self.reasoning_effort not in {None, "none", "low", "medium", "high", "xhigh"}:
+            raise ValueError("Unsupported reasoning effort.")
         if (isinstance(self.max_output_tokens, bool) or not isinstance(self.max_output_tokens, int)
                 or isinstance(self.max_retries, bool) or not isinstance(self.max_retries, int)
                 or isinstance(self.max_attempts, bool) or not isinstance(self.max_attempts, int)
@@ -91,13 +94,10 @@ class LangChainNoticeInterpreter:
         if not api_key:
             raise ValueError(f"{config.credential_env} must be set for LLM interpretation.")
         if model is None:
-            from langchain_openai import ChatOpenAI
-            model = ChatOpenAI(
-                model=config.model, api_key=api_key, timeout=config.timeout_seconds,
-                max_retries=config.max_retries, max_tokens=config.max_output_tokens,
-                temperature=config.temperature, stream_usage=True,
-            )
-        self._chain = model.with_structured_output(ProviderInterpretation, include_raw=True)
+            model = build_chat_model(config, api_key)
+        self._chain = model.with_structured_output(
+            ProviderInterpretation, method="json_schema", include_raw=True,
+        )
 
     def interpret(self, notice: str) -> NoticeInterpretation:
         interpretation, telemetry = self.interpret_with_telemetry(notice)
@@ -210,16 +210,40 @@ def _aggregate_telemetry(config: LLMConfig, attempts: list[dict], status: str) -
     }
 
 
-def interpreter_from_environment():
+def interpreter_from_environment(*, max_retries: int | None = None, max_attempts: int | None = None):
     provider = os.getenv("AGENT_LLM_PROVIDER", "openai")
     config = LLMConfig(
         provider=provider, model=os.getenv("AGENT_LLM_MODEL", ""),
         credential_env=os.getenv("AGENT_LLM_API_KEY_ENV", "OPENAI_API_KEY"),
         timeout_seconds=float(os.getenv("AGENT_LLM_TIMEOUT_SECONDS", "60")),
-        max_output_tokens=int(os.getenv("AGENT_LLM_MAX_OUTPUT_TOKENS", "1200")),
-        temperature=float(os.getenv("AGENT_LLM_TEMPERATURE", "0")),
-        max_retries=int(os.getenv("AGENT_LLM_MAX_RETRIES", "1")),
-        max_attempts=int(os.getenv("AGENT_LLM_MAX_ATTEMPTS", "1")),
+        max_output_tokens=int(os.getenv("AGENT_LLM_MAX_OUTPUT_TOKENS", "4000")),
+        temperature=(None if os.getenv("AGENT_LLM_TEMPERATURE", "0").strip().casefold() in {"", "none"}
+                     else float(os.getenv("AGENT_LLM_TEMPERATURE", "0"))),
+        max_retries=(int(os.getenv("AGENT_LLM_MAX_RETRIES", "1")) if max_retries is None else max_retries),
+        max_attempts=(int(os.getenv("AGENT_LLM_MAX_ATTEMPTS", "1")) if max_attempts is None else max_attempts),
         tracing=os.getenv("AGENT_LLM_TRACING", "false").casefold() == "true",
     )
     return LangChainNoticeInterpreter(config)
+
+
+def build_chat_model(config: LLMConfig, api_key: str):
+    """Construct the configured OpenAI chat model without performing a request."""
+    from langchain_openai import ChatOpenAI
+
+    parameters = {
+        "model": config.model,
+        "api_key": api_key,
+        "timeout": config.timeout_seconds,
+        "max_retries": config.max_retries,
+        # langchain-openai maps this field to the Chat Completions
+        # max_completion_tokens parameter for newer OpenAI models.
+        "max_tokens": config.max_output_tokens,
+        "stream_usage": True,
+    }
+    if config.temperature is not None:
+        parameters["temperature"] = config.temperature
+    if config.model.casefold().startswith("gpt-5.4"):
+        parameters["reasoning_effort"] = config.reasoning_effort or "none"
+    elif config.reasoning_effort is not None:
+        parameters["reasoning_effort"] = config.reasoning_effort
+    return ChatOpenAI(**parameters)

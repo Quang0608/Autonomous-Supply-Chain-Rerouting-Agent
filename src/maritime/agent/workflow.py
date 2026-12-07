@@ -259,7 +259,7 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 "unresolved_fields": [item.model_dump(mode="json") for item in unresolved],
             })
             return result
-        if interpretation.extracted_preferences:
+        if interpretation.extracted_preferences or run.interpreter.mode == "LLM_STRUCTURED_OUTPUT":
             try:
                 extracted = interpretation.extracted_preferences
                 preference_verifications = validate_extracted_preferences(

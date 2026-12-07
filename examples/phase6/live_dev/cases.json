@@ -1,0 +1,17 @@
+{
+  "suite": "phase6-independent-live-development-v1",
+  "cases": [
+    {"case_id": "D01", "notice_file": "notices/D01.txt", "preferences": {"objective": "EARLIEST_ETA"}},
+    {"case_id": "D02", "notice_file": "notices/D02.txt", "preferences": {}},
+    {"case_id": "D03", "notice_file": "notices/D03.txt", "preferences": {}},
+    {"case_id": "D04", "notice_file": "notices/D04.txt", "preferences": {}},
+    {"case_id": "D05", "notice_file": "notices/D05.txt", "preferences": {}},
+    {"case_id": "D06", "notice_file": "notices/D06.txt", "preferences": {}},
+    {"case_id": "D07", "notice_file": "notices/D07.txt", "preferences": {"top_k": 3}},
+    {"case_id": "D08", "notice_file": "notices/D08.txt", "preferences": {}},
+    {"case_id": "D09", "notice_file": "notices/D09.txt", "preferences": {}},
+    {"case_id": "D10", "notice_file": "notices/D10.txt", "preferences": {}},
+    {"case_id": "D11", "notice_file": "notices/D11.txt", "preferences": {}},
+    {"case_id": "D12", "notice_file": "notices/D12.txt", "preferences": {}}
+  ]
+}

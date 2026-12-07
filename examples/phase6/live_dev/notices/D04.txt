@@ -1,0 +1,1 @@
+Service SVC-c3c15085c46051 has scheduled departures affected from 2025-09-23T00:00:00Z until 2025-09-25T00:00:00Z, and each affected voyage is delayed by 2 hours. Port VNSGN closes to arrivals from 2025-09-26T00:00:00Z until 2025-09-27T00:00:00Z.

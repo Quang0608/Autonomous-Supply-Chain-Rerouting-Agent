@@ -2,9 +2,9 @@
 
 ## Result
 
-**PASS — same-scenario semantic agent parity verified for the selected live operational case.** This is one development integration case, not a benchmark evaluation and not a claim of general parity for every graph query or scenario.
+**PASS — same-scenario semantic agent parity verified across five independent development cases.** This is deterministic mock-interpreter integration evidence, not a benchmark evaluation and not a claim of general parity for every graph query or scenario.
 
-The test used the actual Phase 6 LangGraph agent, a dependency-injected mock interpretation, the JSON repository and the running Neo4j backend. The same canonical dataset and policy identities were injected into both runs. The local Neo4j password was read from `.env.benchmark` without being printed or written to the trace.
+The test used the actual Phase 6 LangGraph agent, dependency-injected structured interpretations, the JSON repository and the already-running Neo4j backend. The same canonical dataset and policy identities were injected into both runs. The local Neo4j password was read from `.env.benchmark` without being printed or written to the trace. No LLM calls were made.
 
 ## Input
 
@@ -46,6 +46,22 @@ Artifacts are retained under ignored `data/agent-runs/phase6_2r_parity/`.
 | Neo4j | `fdf1ed51-6d23-4975-a03d-72d424680427` | `2fbcc900dd151a41011f37a850e45611891d361e5ac142f7d621f093091a8335` | `82ecbefb0744ac30de93605a98b1f9045106d87c345e86a8ad951aa7c0097678` |
 
 Different raw hashes are expected because the raw evidence includes backend-specific execution diagnostics and runtime metadata. The parity script compares normalized operational semantics and returned ranked results, not byte identity of backend traces.
+
+## Expanded Phase 6.2-F matrix
+
+The same script now executes five cases against both repositories. All five semantic comparisons passed with zero differences:
+
+| Case | JSON/Neo4j result | Membership | Recovery | Preference coverage |
+|---|---|---|---|---|
+| VNSGN departure closure | Match | `SHIP-000001` | `RECOVERED` | EARLIEST_ETA |
+| Same closure | Match | `SHIP-000001` | `RECOVERED` | MIN_COST |
+| Same closure | Match | `SHIP-000001` | `RECOVERED` | MIN_LEGS |
+| AEABU arrival closure | Match | Empty, verified | Phase 4 skipped | EARLIEST_ETA |
+| Service delay plus later VNSGN arrival closure | Match | Empty, verified | Phase 4 skipped | MIN_COST |
+
+The compound case verifies that both events reach Phase 3 together. Its selected windows affect no shipment, so Phase 4 correctly remains uncalled; it does not provide compound recovery parity. Delay-absorbed, operator-intervention and scoped non-recovery outcomes were not included in the expanded live Neo4j matrix. They remain covered by offline/JSON Phase 6 regression tests where applicable. The summary and per-run evidence hashes are in [phase6_2_neo4j_json_parity.json](phase6_2_neo4j_json_parity.json).
+
+No natural-language LLM execution against Neo4j was performed: that would require an additional paid request and no request budget had been authorized. Backend parity deliberately reused the same validated mock interpretation to isolate repository behavior.
 
 ## Reproduction
 

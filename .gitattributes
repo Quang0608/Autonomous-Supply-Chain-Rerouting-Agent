@@ -1,0 +1,59 @@
+# Hash-pinned historical inputs have mixed original byte conventions. Keep
+# each protected artifact in the exact newline form required by its ledger pin.
+evaluation/ground_truth/SC-001.json text eol=crlf
+evaluation/comparisons/SC-001.json text eol=crlf
+examples/phase5/SC-001/scenario.json text eol=crlf
+examples/phase5/SC-001/notice.txt text eol=crlf
+evaluation/ground_truth/SC-002.json text eol=crlf
+evaluation/comparisons/SC-002.json text eol=crlf
+examples/phase5/SC-002/scenario.json -text
+examples/phase5/SC-002/notice.txt -text
+evaluation/ground_truth/SC-004.json text eol=crlf
+evaluation/comparisons/SC-004.json text eol=crlf
+examples/phase5/SC-004/scenario.json text eol=crlf
+examples/phase5/SC-004/notice.txt text eol=crlf
+evaluation/ground_truth/SC-007.json text eol=crlf
+evaluation/comparisons/SC-007.json text eol=crlf
+examples/phase5/SC-007/scenario.json -text
+examples/phase5/SC-007/notice.txt -text
+evaluation/ground_truth/SC-008.json text eol=crlf
+evaluation/comparisons/SC-008.json text eol=crlf
+examples/phase5/SC-008/scenario.json text eol=crlf
+examples/phase5/SC-008/notice.txt text eol=crlf
+evaluation/ground_truth/SC-012.json text eol=crlf
+evaluation/comparisons/SC-012.json text eol=crlf
+examples/phase5/SC-012/scenario.json -text
+examples/phase5/SC-012/notice.txt -text
+
+# Candidate revision input pins were made from Git blob bytes for SC-007, and
+# from CRLF working-tree bytes for SC-009/SC-011. References retain their
+# independently pinned CRLF bytes for these candidate snapshots.
+evaluation/benchmark_v2/scenarios/SC-007/notice.txt -text
+evaluation/benchmark_v2/scenarios/SC-007/scenario.json -text
+evaluation/benchmark_v2/scenarios/SC-005/review.md -text
+evaluation/benchmark_v2/scenarios/SC-007/review.md -text
+evaluation/benchmark_v2/scenarios/SC-009/review.md -text
+evaluation/benchmark_v2/scenarios/SC-011/review.md -text
+evaluation/benchmark_v2/scenarios/SC-007/reference.json text eol=crlf
+evaluation/benchmark_v2/scenarios/SC-002/scenario.json -text
+evaluation/benchmark_v2/scenarios/SC-012/scenario.json -text
+evaluation/benchmark_v2/scenarios/SC-002/notice.txt text eol=crlf
+evaluation/benchmark_v2/scenarios/SC-012/notice.txt text eol=crlf
+evaluation/benchmark_v2/scenarios/SC-005/metadata.json text eol=crlf
+evaluation/benchmark_v2/scenarios/*/comparison.json text eol=crlf
+evaluation/benchmark_v2/diagnostics/sc005/* -text
+evaluation/benchmark_v2/reports/scoring_contract.md -text
+evaluation/benchmark_v2/AGENT_OUTPUT_CONTRACT.md -text
+evaluation/benchmark_v2/reference_engine/independent_reference.py -text
+evaluation/benchmark_v2/scoring_contract.py -text
+evaluation/benchmark_v2/normalization.py -text
+evaluation/benchmark_v2/metrics.py -text
+evaluation/benchmark_v2/route_validation.py -text
+evaluation/benchmark_v2/historical_reconciliation.py -text
+evaluation/benchmark_v2/build_reports.py -text
+evaluation/benchmark_v2/scenarios/SC-009/notice.txt text eol=crlf
+evaluation/benchmark_v2/scenarios/SC-009/scenario.json text eol=crlf
+evaluation/benchmark_v2/scenarios/SC-009/reference.json text eol=crlf
+evaluation/benchmark_v2/scenarios/SC-011/notice.txt text eol=crlf
+evaluation/benchmark_v2/scenarios/SC-011/scenario.json text eol=crlf
+evaluation/benchmark_v2/scenarios/SC-011/reference.json text eol=crlf

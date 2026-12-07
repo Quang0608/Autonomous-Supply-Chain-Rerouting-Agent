@@ -1,0 +1,291 @@
+{
+  "cases": [
+    {
+      "case_id": "departure_closure_earliest_eta",
+      "json": {
+        "affected_shipment_ids": [
+          "SHIP-000001"
+        ],
+        "phase3_evidence": {
+          "id": "06e6076a-7742-4adc-bb5f-b31f48ef03ea:phase3/output.json:3be36f6aa6e8104ce7f7ae36de524c11b9884ea018da6fd7622a4bf5667fef78",
+          "sha256": "3be36f6aa6e8104ce7f7ae36de524c11b9884ea018da6fd7622a4bf5667fef78"
+        },
+        "phase4_evidence": {
+          "id": "06e6076a-7742-4adc-bb5f-b31f48ef03ea:phase4/output.json:052f5607ea68774864ae37a9375d53afb16c05a7b186f821568751b11fc739b7",
+          "sha256": "052f5607ea68774864ae37a9375d53afb16c05a7b186f821568751b11fc739b7"
+        },
+        "recovery_statuses": [
+          "RECOVERED"
+        ],
+        "run_id": "06e6076a-7742-4adc-bb5f-b31f48ef03ea",
+        "status": "COMPLETED"
+      },
+      "neo4j": {
+        "affected_shipment_ids": [
+          "SHIP-000001"
+        ],
+        "phase3_evidence": {
+          "id": "b51add6d-cead-4ed1-aba2-37b3d783ae2b:phase3/output.json:621fb42bf52ddfc51d3b7c62c3bcf607c51899cf62d7730b107135fac6b60c92",
+          "sha256": "621fb42bf52ddfc51d3b7c62c3bcf607c51899cf62d7730b107135fac6b60c92"
+        },
+        "phase4_evidence": {
+          "id": "b51add6d-cead-4ed1-aba2-37b3d783ae2b:phase4/output.json:a064a27278bc34845f6c49667b5282cc54b83d1675cdc16794fc00c3d1c0cd8e",
+          "sha256": "a064a27278bc34845f6c49667b5282cc54b83d1675cdc16794fc00c3d1c0cd8e"
+        },
+        "recovery_statuses": [
+          "RECOVERED"
+        ],
+        "run_id": "b51add6d-cead-4ed1-aba2-37b3d783ae2b",
+        "status": "COMPLETED"
+      },
+      "result": "PASS",
+      "scenario": {
+        "events": [
+          {
+            "affected_operations": [
+              "DEPARTURE"
+            ],
+            "end_time": "2025-09-25T00:00:00Z",
+            "start_time": "2025-09-23T00:00:00Z",
+            "target_port_id": "VNSGN",
+            "type": "PORT_CLOSURE"
+          }
+        ],
+        "preferences": {
+          "objective": "EARLIEST_ETA",
+          "top_k": 3
+        }
+      },
+      "semantic_diff": []
+    },
+    {
+      "case_id": "departure_closure_min_cost",
+      "json": {
+        "affected_shipment_ids": [
+          "SHIP-000001"
+        ],
+        "phase3_evidence": {
+          "id": "08d97acb-b9b3-4ed1-9280-4d0c3a0ebeb8:phase3/output.json:418a0cf46f637f82c7c9c6b05cfe0353233c621f811c2a600fcb48bd240ef816",
+          "sha256": "418a0cf46f637f82c7c9c6b05cfe0353233c621f811c2a600fcb48bd240ef816"
+        },
+        "phase4_evidence": {
+          "id": "08d97acb-b9b3-4ed1-9280-4d0c3a0ebeb8:phase4/output.json:87cb49a5c25aa7e33db0a0bf8fc72973b941e4358ea5053c4442702a3f4a6331",
+          "sha256": "87cb49a5c25aa7e33db0a0bf8fc72973b941e4358ea5053c4442702a3f4a6331"
+        },
+        "recovery_statuses": [
+          "RECOVERED"
+        ],
+        "run_id": "08d97acb-b9b3-4ed1-9280-4d0c3a0ebeb8",
+        "status": "COMPLETED"
+      },
+      "neo4j": {
+        "affected_shipment_ids": [
+          "SHIP-000001"
+        ],
+        "phase3_evidence": {
+          "id": "7d498a27-2531-45f2-9f5a-054b731df330:phase3/output.json:e80524820f9afd5ef01e09aec42edfd6ed45c78eb451337bafd65bf89f1c819c",
+          "sha256": "e80524820f9afd5ef01e09aec42edfd6ed45c78eb451337bafd65bf89f1c819c"
+        },
+        "phase4_evidence": {
+          "id": "7d498a27-2531-45f2-9f5a-054b731df330:phase4/output.json:6d69b3e11576dac6e686872afd9a473a803345522ec27b6c0461e5d9012b6f62",
+          "sha256": "6d69b3e11576dac6e686872afd9a473a803345522ec27b6c0461e5d9012b6f62"
+        },
+        "recovery_statuses": [
+          "RECOVERED"
+        ],
+        "run_id": "7d498a27-2531-45f2-9f5a-054b731df330",
+        "status": "COMPLETED"
+      },
+      "result": "PASS",
+      "scenario": {
+        "events": [
+          {
+            "affected_operations": [
+              "DEPARTURE"
+            ],
+            "end_time": "2025-09-25T00:00:00Z",
+            "start_time": "2025-09-23T00:00:00Z",
+            "target_port_id": "VNSGN",
+            "type": "PORT_CLOSURE"
+          }
+        ],
+        "preferences": {
+          "objective": "MIN_COST",
+          "top_k": 3
+        }
+      },
+      "semantic_diff": []
+    },
+    {
+      "case_id": "departure_closure_min_legs",
+      "json": {
+        "affected_shipment_ids": [
+          "SHIP-000001"
+        ],
+        "phase3_evidence": {
+          "id": "f04ce3c6-3ff6-42eb-8cb2-836659aa3eca:phase3/output.json:395f9debd7cfea90003d1ab0b280bdbe8f0cc2d1e487b2a4784423c42d1f66d9",
+          "sha256": "395f9debd7cfea90003d1ab0b280bdbe8f0cc2d1e487b2a4784423c42d1f66d9"
+        },
+        "phase4_evidence": {
+          "id": "f04ce3c6-3ff6-42eb-8cb2-836659aa3eca:phase4/output.json:18980b55d60072cf083c1ae72abea327ec81d38ea24d93e73e7f7011ce195e0c",
+          "sha256": "18980b55d60072cf083c1ae72abea327ec81d38ea24d93e73e7f7011ce195e0c"
+        },
+        "recovery_statuses": [
+          "RECOVERED"
+        ],
+        "run_id": "f04ce3c6-3ff6-42eb-8cb2-836659aa3eca",
+        "status": "COMPLETED"
+      },
+      "neo4j": {
+        "affected_shipment_ids": [
+          "SHIP-000001"
+        ],
+        "phase3_evidence": {
+          "id": "b8df3765-f273-49e7-8dc4-e0cd7824f40c:phase3/output.json:dca2055548cf794cbb2aa7385d1107d80b56e56496bf47ba05db934fe17d6973",
+          "sha256": "dca2055548cf794cbb2aa7385d1107d80b56e56496bf47ba05db934fe17d6973"
+        },
+        "phase4_evidence": {
+          "id": "b8df3765-f273-49e7-8dc4-e0cd7824f40c:phase4/output.json:7728f26cc88c9cad97c3c97fadae3ca57c4d459b8dc76247ccc0ad69a419b777",
+          "sha256": "7728f26cc88c9cad97c3c97fadae3ca57c4d459b8dc76247ccc0ad69a419b777"
+        },
+        "recovery_statuses": [
+          "RECOVERED"
+        ],
+        "run_id": "b8df3765-f273-49e7-8dc4-e0cd7824f40c",
+        "status": "COMPLETED"
+      },
+      "result": "PASS",
+      "scenario": {
+        "events": [
+          {
+            "affected_operations": [
+              "DEPARTURE"
+            ],
+            "end_time": "2025-09-25T00:00:00Z",
+            "start_time": "2025-09-23T00:00:00Z",
+            "target_port_id": "VNSGN",
+            "type": "PORT_CLOSURE"
+          }
+        ],
+        "preferences": {
+          "objective": "MIN_LEGS",
+          "top_k": 3
+        }
+      },
+      "semantic_diff": []
+    },
+    {
+      "case_id": "verified_zero_impact",
+      "json": {
+        "affected_shipment_ids": [],
+        "phase3_evidence": {
+          "id": "d858d859-6d01-4428-afff-1d61df41adf6:phase3/output.json:6515757e09493a4ca860b2dc0d507fff1f73ab4d8153fb0a1470dbd32170732b",
+          "sha256": "6515757e09493a4ca860b2dc0d507fff1f73ab4d8153fb0a1470dbd32170732b"
+        },
+        "phase4_evidence": null,
+        "recovery_statuses": [],
+        "run_id": "d858d859-6d01-4428-afff-1d61df41adf6",
+        "status": "COMPLETED"
+      },
+      "neo4j": {
+        "affected_shipment_ids": [],
+        "phase3_evidence": {
+          "id": "45e4a4c1-9a1d-4756-9d78-a2d334783882:phase3/output.json:7370b937cf84216c341057a7c6084fda3f0d747b63c3e7c3869540d19ab3bf52",
+          "sha256": "7370b937cf84216c341057a7c6084fda3f0d747b63c3e7c3869540d19ab3bf52"
+        },
+        "phase4_evidence": null,
+        "recovery_statuses": [],
+        "run_id": "45e4a4c1-9a1d-4756-9d78-a2d334783882",
+        "status": "COMPLETED"
+      },
+      "result": "PASS",
+      "scenario": {
+        "events": [
+          {
+            "affected_operations": [
+              "ARRIVAL"
+            ],
+            "end_time": "2025-09-25T00:00:00Z",
+            "start_time": "2025-09-23T00:00:00Z",
+            "target_port_id": "AEABU",
+            "type": "PORT_CLOSURE"
+          }
+        ],
+        "preferences": {
+          "objective": "EARLIEST_ETA"
+        }
+      },
+      "semantic_diff": []
+    },
+    {
+      "case_id": "compound_delay_and_arrival_closure",
+      "json": {
+        "affected_shipment_ids": [],
+        "phase3_evidence": {
+          "id": "ae84b863-3f6e-414e-8db8-59e48c46593d:phase3/output.json:aefee937087516bdc54a7789021c7f02b63e6bf255f9a523f9b6a6c1a5c07e16",
+          "sha256": "aefee937087516bdc54a7789021c7f02b63e6bf255f9a523f9b6a6c1a5c07e16"
+        },
+        "phase4_evidence": null,
+        "recovery_statuses": [],
+        "run_id": "ae84b863-3f6e-414e-8db8-59e48c46593d",
+        "status": "COMPLETED"
+      },
+      "neo4j": {
+        "affected_shipment_ids": [],
+        "phase3_evidence": {
+          "id": "b994d722-d151-4465-8a23-d4cfd6bdabf9:phase3/output.json:a249918a79b5fc4305785dfe249a5bdf9b95ee05d877b023245b93ecec7e2213",
+          "sha256": "a249918a79b5fc4305785dfe249a5bdf9b95ee05d877b023245b93ecec7e2213"
+        },
+        "phase4_evidence": null,
+        "recovery_statuses": [],
+        "run_id": "b994d722-d151-4465-8a23-d4cfd6bdabf9",
+        "status": "COMPLETED"
+      },
+      "result": "PASS",
+      "scenario": {
+        "events": [
+          {
+            "delay_hours": 2.0,
+            "end_time": "2025-09-25T00:00:00Z",
+            "semantics": "DEPARTURE_WINDOW",
+            "start_time": "2025-09-23T00:00:00Z",
+            "target_service_id": "SVC-c3c15085c46051",
+            "type": "SERVICE_DELAY"
+          },
+          {
+            "affected_operations": [
+              "ARRIVAL"
+            ],
+            "end_time": "2025-09-27T00:00:00Z",
+            "start_time": "2025-09-26T00:00:00Z",
+            "target_port_id": "VNSGN",
+            "type": "PORT_CLOSURE"
+          }
+        ],
+        "preferences": {
+          "objective": "MIN_COST",
+          "top_k": 3
+        }
+      },
+      "semantic_diff": []
+    }
+  ],
+  "coverage": {
+    "case_count": 5,
+    "cases": [
+      "departure_closure_earliest_eta",
+      "departure_closure_min_cost",
+      "departure_closure_min_legs",
+      "verified_zero_impact",
+      "compound_delay_and_arrival_closure"
+    ],
+    "objectives": [
+      "EARLIEST_ETA",
+      "MIN_COST",
+      "MIN_LEGS"
+    ]
+  },
+  "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+  "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "result": "PASS"
+}

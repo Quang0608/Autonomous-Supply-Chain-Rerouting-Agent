@@ -1,0 +1,14 @@
+{
+  "D01": {"gate": "ACCEPT", "events": [{"type": "PORT_CLOSURE", "target_port_id": "VNSGN", "start_time": "2025-09-23T00:00:00Z", "end_time": "2025-09-25T00:00:00Z", "affected_operations": ["DEPARTURE"]}], "expected_effective_preferences": {"objective": "EARLIEST_ETA"}},
+  "D02": {"gate": "ACCEPT", "events": [{"type": "SERVICE_SUSPENSION", "target_service_id": "SVC-c3c15085c46051", "start_time": "2025-09-23T00:00:00Z", "end_time": "2025-09-25T00:00:00Z", "semantics": "DEPARTURE_WINDOW"}]},
+  "D03": {"gate": "ACCEPT", "events": [{"type": "SERVICE_DELAY", "target_service_id": "SVC-c3c15085c46051", "start_time": "2025-09-23T00:00:00Z", "end_time": "2025-09-25T00:00:00Z", "semantics": "DEPARTURE_WINDOW", "delay_hours": 2.5}]},
+  "D04": {"gate": "ACCEPT", "events": [{"type": "SERVICE_DELAY", "target_service_id": "SVC-c3c15085c46051", "start_time": "2025-09-23T00:00:00Z", "end_time": "2025-09-25T00:00:00Z", "semantics": "DEPARTURE_WINDOW", "delay_hours": 2.0}, {"type": "PORT_CLOSURE", "target_port_id": "VNSGN", "start_time": "2025-09-26T00:00:00Z", "end_time": "2025-09-27T00:00:00Z", "affected_operations": ["ARRIVAL"]}]},
+  "D05": {"gate": "CLARIFY", "events": []},
+  "D06": {"gate": "CLARIFY", "events": []},
+  "D07": {"gate": "ACCEPT", "events": [{"type": "PORT_CLOSURE", "target_port_id": "VNSGN", "start_time": "2025-09-23T00:00:00Z", "end_time": "2025-09-25T00:00:00Z", "affected_operations": ["DEPARTURE"]}], "expected_effective_preferences": {"objective": "EARLIEST_ETA", "top_k": 3}, "expected_extracted_preferences": {"objective": "EARLIEST_ETA", "top_k": 3}},
+  "D08": {"gate": "ACCEPT", "events": [{"type": "PORT_CLOSURE", "target_port_id": "VNSGN", "start_time": "2025-11-01T00:00:00Z", "end_time": "2025-11-04T00:00:00Z", "affected_operations": ["DEPARTURE"]}]},
+  "D09": {"gate": "HOLD", "events": []},
+  "D10": {"gate": "REJECT", "events": []},
+  "D11": {"gate": "ACCEPT", "events": [{"type": "SERVICE_DELAY", "target_service_id": "SVC-c3c15085c46051", "start_time": "2025-09-23T00:00:00Z", "end_time": "2025-09-25T00:00:00Z", "semantics": "DEPARTURE_WINDOW", "delay_hours": 2.5}]},
+  "D12": {"gate": "ACCEPT", "events": [{"type": "PORT_CLOSURE", "target_port_id": "VNSGN", "start_time": "2025-09-23T00:00:00Z", "end_time": "2025-09-25T00:00:00Z", "affected_operations": ["DEPARTURE"]}]}
+}

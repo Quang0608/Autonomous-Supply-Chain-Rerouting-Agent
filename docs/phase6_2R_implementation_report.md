@@ -1,5 +1,7 @@
 # Phase 6.2-R Implementation Report
 
+> Historical Phase 6.2-R status. The final hardening, benchmark diagnosis and current readiness decision are superseded by [Phase 6.2-F final verification](phase6_2_final_verification_report.md).
+
 ## A. Baseline
 
 - Branch: `phase6-agent-dev`

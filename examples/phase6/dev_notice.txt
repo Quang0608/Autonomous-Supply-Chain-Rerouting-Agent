@@ -1,1 +1,1 @@
-Independent development notice. The port of P-A is closed to departures from 00:00 UTC through 12:00 UTC on January 2, 2025. Please minimize modeled additional cost.
+Independent development notice. Port VNSGN is closed to departures from 2025-09-23T00:00:00Z until 2025-09-25T00:00:00Z. Please minimize modeled additional cost.

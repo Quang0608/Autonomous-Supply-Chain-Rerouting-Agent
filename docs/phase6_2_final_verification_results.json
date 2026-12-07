@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "milestone": "Phase 6.2-F",
+  "repository": "Quang0608/Autonomous-Supply-Chain-Rerouting-Agent",
+  "branch": "phase6-agent-dev",
+  "starting_head": "a8bf00d8f550544c4b1221e236e1d1e3482f7247",
+  "ending_head": "a8bf00d8f550544c4b1221e236e1d1e3482f7247",
+  "python": "3.12.1",
+  "dependencies": {
+    "langgraph": "1.2.25",
+    "langchain_core": "1.9.1",
+    "langchain_openai": "1.8.7",
+    "pydantic": "2.14.4",
+    "openai": "3.65.0",
+    "neo4j": "5.28.8",
+    "pytest": "9.2.0",
+    "python_dotenv": "1.2.4"
+  },
+  "llm_configuration": {
+    "provider": "openai",
+    "requested_model": "gpt-5.4-mini",
+    "credential_available": true,
+    "credential_value_recorded": false,
+    "timeout_seconds": 60,
+    "max_output_tokens": 4000,
+    "temperature": 0,
+    "configured_provider_retries": 1,
+    "configured_interpretation_attempts": 1,
+    "external_tracing": false,
+    "prompt_version": "maritime-notice-interpreter-v2r-semantic-evidence",
+    "prompt_sha256": "c8d6bd8380899096b73e01410bf59d623b5a892054f3fdc9abfa56cd7e6ca531",
+    "structured_schema_version": "3.0",
+    "chat_model_factory_and_json_schema_chain_constructed_offline": true,
+    "live_provider_invocation": "NOT_RUN_NO_AUTHORIZED_REQUEST_BUDGET",
+    "live_requests_attempted": 0,
+    "live_provider_reliability": null,
+    "live_interpretation_quality": null,
+    "live_latency_seconds": null,
+    "live_tokens": null,
+    "live_cost_usd": null
+  },
+  "tests": {
+    "phase6_targeted": {"passed": 125, "failed": 0},
+    "phase3_phase4_production_subset": {"passed": 30, "subtests_passed": 6, "failed": 0},
+    "benchmark_v2": {"passed": 60, "failed": 0, "errors": 0},
+    "full_repository": {"passed": 275, "subtests_passed": 25, "failed": 0, "errors": 0},
+    "pip_check": "PASS",
+    "git_diff_check": "PASS_WITH_GIT_EOL_ADVISORY_WARNINGS"
+  },
+  "neo4j_parity": {
+    "existing_service_reused": true,
+    "live_neo4j_matrix": "PASS",
+    "paired_scenarios": 5,
+    "semantic_differences": 0,
+    "ranking_objectives": ["EARLIEST_ETA", "MIN_COST", "MIN_LEGS"],
+    "natural_language_llm_to_neo4j": "NOT_RUN_NO_AUTHORIZED_REQUEST_BUDGET",
+    "compound_case_phase4": "SKIPPED_VERIFIED_ZERO_IMPACT"
+  },
+  "benchmark_integrity": {
+    "baseline_failures_reproduced": 7,
+    "baseline_errors_reproduced": 11,
+    "root_cause": "MIXED_LF_CRLF_CHECKOUT_TRANSLATION_AND_HISTORICAL_WORKSPACE_COMMIT_COMPARISON",
+    "post_remediation_tests": "PASS_60_OF_60",
+    "scratch_checkout_core_autocrlf": true,
+    "historical_pins_checked": 24,
+    "b1_1_pins_checked": 11,
+    "scratch_mismatches": 0,
+    "staging_manifest_regenerated": false,
+    "freeze_eligible": false,
+    "approval_blockers": 15,
+    "sc005_disposition": "INCONCLUSIVE",
+    "human_approval_or_freeze_performed": false
+  },
+  "preservation": {
+    "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+    "dataset_manifest_hash_verified": true,
+    "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+    "recovery_policy_hash_verified": true,
+    "phase3_phase4_algorithms_modified": false,
+    "benchmark_semantic_content_modified": false,
+    "human_dispositions_modified": false,
+    "sc005_diagnostic_content_modified": false
+  },
+  "readiness": {
+    "agent": "NOT_READY_FOR_PHASE_6_3",
+    "reason": "Real LLM invocation and end-to-end natural-language integration remain unverified.",
+    "benchmark": "BENCHMARK_GOVERNANCE_PENDING",
+    "integrity_verified": true,
+    "formal_evaluation_ready": false,
+    "phase_6_3_started": false
+  }
+}

@@ -12,6 +12,7 @@ from src.maritime.agent.interpretation import (
 )
 from src.maritime.agent.llm import (
     InterpreterInvocationError, LLMConfig, LangChainNoticeInterpreter, PROMPT_SHA256, SYSTEM_PROMPT,
+    build_chat_model, interpreter_from_environment,
 )
 from src.maritime.agent.models import NoticeInterpretation, PartialEvent, PreferenceEvidence
 from src.maritime.agent.semantic import parse_duration_hours, parse_temporal_evidence
@@ -484,3 +485,33 @@ def test_notice_prompt_is_untrusted_content_not_runtime_instructions(monkeypatch
     assert instruction not in SYSTEM_PROMPT
     assert result.unsupported_conditions == [instruction]
     assert chain.calls[0][1].content == '{"notice": "' + instruction + '"}'
+
+
+def test_gpt54_provider_configuration_uses_supported_structured_output_without_network():
+    from langchain_core.messages import HumanMessage
+
+    model = build_chat_model(config(), "test-only-never-used")
+    assert model.model_name == "gpt-5.4-mini"
+    assert model.temperature == 0
+    assert model.max_tokens == 4000
+    assert model.reasoning_effort == "none"
+    assert model.request_timeout == 60
+    assert model.max_retries == 1
+    payload = model._get_request_payload([HumanMessage(content="offline provider compatibility check")])
+    assert payload["max_completion_tokens"] == 4000
+    assert payload["reasoning_effort"] == "none"
+    chain = model.with_structured_output(NoticeInterpretation, method="json_schema", include_raw=True)
+    assert chain is not None
+
+
+def test_environment_interpreter_retry_overrides_are_explicit_and_bounded(monkeypatch):
+    monkeypatch.setenv("AGENT_LLM_PROVIDER", "openai")
+    monkeypatch.setenv("AGENT_LLM_MODEL", "gpt-5.4-mini")
+    monkeypatch.setenv("AGENT_LLM_API_KEY_ENV", "PHASE62_TEST_KEY")
+    monkeypatch.setenv("PHASE62_TEST_KEY", "test-only")
+    monkeypatch.setenv("AGENT_LLM_MAX_RETRIES", "2")
+    monkeypatch.setenv("AGENT_LLM_MAX_ATTEMPTS", "2")
+    bounded = interpreter_from_environment(max_retries=0, max_attempts=1)
+    assert bounded.config.max_retries == 0
+    assert bounded.config.max_attempts == 1
+    assert bounded.config.model == "gpt-5.4-mini"
