@@ -21,7 +21,7 @@ from ..recovery_preferences import RecoveryPreferences
 from .evidence import Artifact, RunEvidence, sha256, utc_now
 from .interpretation import (
     CanonicalDataError, CanonicalEntities, EntityResolutionIssue, EventValidationError,
-    NoticeInterpreter, prepare_events,
+    NoticeInterpreter, prepare_events, unexplained_conditions, is_negated_delay_condition,
     validate_extracted_preferences,
 )
 from .models import (
@@ -249,16 +249,6 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             entities=entities, verification_sink=verifications,
         )
         result["unresolved_fields"] = unresolved
-        if interpretation.unsupported_conditions:
-            result["errors"] = [run.error(
-                "validate_event", "UNSUPPORTED_EVENT_TYPE", "The notice includes unsupported operational conditions.",
-                EventValidationError("; ".join(interpretation.unsupported_conditions)),
-            )]
-            run.store.write(Artifact.SEMANTIC_VALIDATION, {
-                "schema_version": "1.0", "checks": [item.model_dump(mode="json") for item in verifications],
-                "unresolved_fields": [item.model_dump(mode="json") for item in unresolved],
-            })
-            return result
         if interpretation.extracted_preferences or run.interpreter.mode == "LLM_STRUCTURED_OUTPUT":
             try:
                 extracted = interpretation.extracted_preferences
@@ -292,6 +282,34 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 result["errors"] = [run.error(
                     "validate_event", "INVALID_PREFERENCE", "The notice contains an unsupported recovery preference.", exc,
                 )]
+                run.store.write(Artifact.SEMANTIC_VALIDATION, {
+                    "schema_version": "1.0", "checks": [item.model_dump(mode="json") for item in verifications],
+                    "unresolved_fields": [item.model_dump(mode="json") for item in unresolved],
+                })
+                return result
+        unsupported_conditions = unexplained_conditions(interpretation)
+        if unsupported_conditions:
+            negated_only = (any(item.code == "NEGATED_EVENT" for item in unresolved)
+                            and all(is_negated_delay_condition(value) for value in unsupported_conditions))
+            if negated_only:
+                if not any(item.code == "NEGATED_EVENT" for item in unresolved):
+                    unresolved.append(UnresolvedField(
+                        field="event", code="NEGATED_EVENT",
+                        question="The notice states that the service is not delayed. Confirm whether any separate disruption should be analyzed.",
+                    ))
+                result["unresolved_fields"] = unresolved
+            else:
+                if unsupported_conditions:
+                    result["errors"] = [run.error(
+                        "validate_event", "UNSUPPORTED_EVENT_TYPE", "The notice includes unsupported operational conditions.",
+                        EventValidationError("; ".join(unsupported_conditions)),
+                    )]
+                    run.store.write(Artifact.SEMANTIC_VALIDATION, {
+                        "schema_version": "1.0", "checks": [item.model_dump(mode="json") for item in verifications],
+                        "unresolved_fields": [item.model_dump(mode="json") for item in unresolved],
+                    })
+                    return result
+            if negated_only:
                 run.store.write(Artifact.SEMANTIC_VALIDATION, {
                     "schema_version": "1.0", "checks": [item.model_dump(mode="json") for item in verifications],
                     "unresolved_fields": [item.model_dump(mode="json") for item in unresolved],

@@ -212,6 +212,12 @@ def _verify_event_type(candidate: PartialEvent, event_index: int, notice: str) -
     text = " ".join(evidence_contexts(evid, notice))
     kinds = _event_kind(text)
     if candidate.type not in kinds:
+        if (candidate.type == "SERVICE_DELAY"
+                and re.search(r"\b(?:is|was|will be)?\s*(?:not|never|no longer)\s+(?:be\s+)?delayed\b", text, re.I)):
+            raise SemanticClarification(
+                "type", "The notice explicitly negates a service delay. Confirm whether any separate disruption should be analyzed.",
+                "NEGATED_EVENT",
+            )
         raise SemanticVerificationError(
             f"Event {event_index + 1} type {candidate.type!r} is not supported by its type evidence."
         )

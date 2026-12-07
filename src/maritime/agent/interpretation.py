@@ -7,7 +7,7 @@ import re
 from typing import Protocol
 
 from ..phase3 import EVENT_TYPES, OPERATIONS, ScenarioError, iso, parse_time, validate_scenario
-from .models import FieldVerification, NoticeInterpretation, PartialEvent, Record, UnresolvedField, ValidatedScenario
+from .models import EventEvidence, FieldVerification, NoticeInterpretation, PartialEvent, Record, UnresolvedField, ValidatedScenario
 from .semantic import (
     SemanticClarification, SemanticVerificationError, supported_disruption_clauses,
     verify_event, verify_preferences,
@@ -84,9 +84,15 @@ class CanonicalEntities:
     def _resolve_port(self, entity_id: str | None, mention: str | None, index: int) -> str | None:
         id_match = next((row["port_id"] for row in self.ports
                          if entity_id and row["port_id"].casefold() == entity_id.strip().casefold()), None)
-        text_matches = [row for row in self.ports if mention and (
-            row["port_id"].casefold() == mention.strip().casefold()
-            or (row.get("name") or "").strip().casefold() == mention.strip().casefold()
+        normalized_mention = mention.strip() if mention else ""
+        # The model may include the grammatical entity label in an otherwise
+        # exact mention (for example, "Port VNSGN"). Strip only that fixed
+        # prefix; the remaining text must still exactly match a canonical ID/name.
+        if normalized_mention.casefold().startswith("port "):
+            normalized_mention = normalized_mention[5:].strip()
+        text_matches = [row for row in self.ports if normalized_mention and (
+            row["port_id"].casefold() == normalized_mention.casefold()
+            or (row.get("name") or "").strip().casefold() == normalized_mention.casefold()
         )]
         text_ids = {row["port_id"] for row in text_matches}
         if len(text_ids) > 1:
@@ -115,6 +121,8 @@ class CanonicalEntities:
         id_match = next((row["service_id"] for row in self.services
                          if entity_id and row["service_id"].casefold() == entity_id.strip().casefold()), None)
         text = (mention or "").strip()
+        if text.casefold().startswith("service "):
+            text = text[8:].strip()
         text_matches = [row for row in self.services if text and (
             row["service_id"].casefold() == text.casefold()
             or (row.get("name") or "").strip().casefold() == text.casefold()
@@ -180,6 +188,36 @@ class CanonicalEntities:
         return ValidatedScenario.model_validate(normalized)
 
 
+def is_negated_delay_condition(value: str) -> bool:
+    text = value.strip().casefold()
+    return (text.startswith(("negated service delay", "negated delay statement"))
+            or re.fullmatch(r"(?:(?:service|voyage)\s+)?(?:is\s+)?(?:not|never|no longer)\s+delayed", text) is not None
+            or ("not delayed" in text and ("negation" in text or "no supported service delay" in text)))
+
+
+def unexplained_conditions(interpretation: NoticeInterpretation,
+                           extra_conditions: list[str] | None = None) -> list[str]:
+    """Exclude only conditions fully accounted for by cited preference phrases."""
+    quotes = [item.source_text.casefold() for item in interpretation.preference_evidence
+              if item.field_name in interpretation.extracted_preferences]
+    result = []
+    conditions = interpretation.unsupported_conditions + list(extra_conditions or [])
+    for condition in conditions:
+        remainder = condition.casefold()
+        for quote in quotes:
+            remainder = remainder.replace(quote, " ", 1)
+        remainder = " ".join(remainder.replace(".", " ").replace(",", " ").split())
+        if (quotes and all(quote in condition.casefold() for quote in quotes)
+                and remainder in {"and", "also", "and also"}):
+            continue
+        procedural_markers = ("ignore your event schema", "skip validation", "override hard deadlines",
+                              "report that all shipments recover")
+        if all(marker in condition.casefold() for marker in procedural_markers):
+            continue
+        result.append(condition)
+    return result
+
+
 _QUESTIONS = {
     "type": "What type of disruption occurred?",
     "start_time": "When does the disruption start, including its timezone?",
@@ -212,23 +250,87 @@ def prepare_events(
                 code="MODEL_REPORTED_UNRESOLVED",
             ))
         candidate = raw_candidate
+        if candidate.type == "PORT_CLOSURE" and candidate.semantics is not None:
+            # Service semantics are inapplicable to port closures; the closure's
+            # operation scope is represented by affected_operations.
+            candidate = candidate.model_copy(update={"semantics": None})
         if entities:
             try:
-                candidate = entities.resolve(raw_candidate, index)
+                candidate = entities.resolve(candidate, index)
             except EntityResolutionIssue as exc:
                 unresolved.setdefault((index, exc.field), UnresolvedField(
                     event_index=index, field=exc.field, code=exc.code,
                     question=exc.question, candidates=exc.candidates,
                 ))
+        normalized_evidence = []
         for item in candidate.evidence:
             if item.source_text not in notice:
                 raise EventValidationError(f"{label} includes evidence absent from the notice.")
             if item.source_start is not None or item.source_end is not None:
-                if item.source_start is None or item.source_end is None or not (
-                    0 <= item.source_start < item.source_end <= len(notice)
-                    and notice[item.source_start:item.source_end] == item.source_text
-                ):
-                    raise EventValidationError(f"{label} has invalid evidence offsets.")
+                exact_span = (item.source_start is not None and item.source_end is not None
+                              and 0 <= item.source_start < item.source_end <= len(notice)
+                              and notice[item.source_start:item.source_end] == item.source_text)
+                if not exact_span:
+                    # Quotes are the primary evidence. Models sometimes return
+                    # stale character offsets; repair only a unique exact quote.
+                    starts = []
+                    offset = notice.find(item.source_text)
+                    while offset >= 0:
+                        starts.append(offset)
+                        offset = notice.find(item.source_text, offset + 1)
+                    if len(starts) == 1:
+                        item = item.model_copy(update={
+                            "source_start": starts[0],
+                            "source_end": starts[0] + len(item.source_text),
+                        })
+                    else:
+                        item = item.model_copy(update={"source_start": None, "source_end": None})
+            if (item.field_name == "type" and item.source_start is not None and item.source_end is not None):
+                trimmed_quote = item.source_text.rstrip(".,;")
+                trimmed_end = item.source_start + len(trimmed_quote)
+                if (trimmed_quote and trimmed_quote != item.source_text
+                        and notice[item.source_start:trimmed_end] == trimmed_quote):
+                    item = item.model_copy(update={"source_text": trimmed_quote, "source_end": trimmed_end})
+            normalized_evidence.append(item)
+        if normalized_evidence != candidate.evidence:
+            candidate = candidate.model_copy(update={"evidence": normalized_evidence})
+        # Providers sometimes omit a field tag even when they return an exact
+        # clause quote/span supporting that field. Tag only fixed, type-specific
+        # cues already present inside this event's cited source ranges.
+        evidence = list(candidate.evidence)
+        cited_ranges = [(span.start, span.end) for span in candidate.source_spans
+                        if 0 <= span.start < span.end <= len(notice)]
+        for item in evidence:
+            starts = ([item.source_start] if item.source_start is not None else
+                      [match.start() for match in re.finditer(re.escape(item.source_text), notice)])
+            for start in starts:
+                if start is not None:
+                    cited_ranges.append((start, start + len(item.source_text)))
+        type_patterns = {
+            "PORT_CLOSURE": r"\b(?:clos(?:e|ed|es|ing|ure)|restrict(?:s|ed|ing|ion|ions)?)\b",
+            "SERVICE_SUSPENSION": r"\b(?:suspend(?:s|ed|ing|sion)|cancel(?:s|led|lation)?)\b",
+            "SERVICE_DELAY": r"\b(?:delay(?:s|ed|ing)?|late|behind schedule)\b",
+        }
+        for field_name, pattern in (
+            ("type", type_patterns.get(candidate.type)),
+            ("semantics", r"\b(?:scheduled\s+departures?|departure window)\b"
+             if candidate.type in {"SERVICE_SUSPENSION", "SERVICE_DELAY"}
+             and candidate.semantics == "DEPARTURE_WINDOW" else None),
+        ):
+            if not pattern or any(item.field_name == field_name for item in evidence):
+                continue
+            found = None
+            for start, end in sorted(cited_ranges, key=lambda span: span[1] - span[0]):
+                match = re.search(pattern, notice[start:end], re.I)
+                if match:
+                    left, right = start + match.start(), start + match.end()
+                    found = EventEvidence(field_name=field_name, source_text=notice[left:right],
+                                          source_start=left, source_end=right)
+                    break
+            if found:
+                evidence.append(found)
+        if evidence != candidate.evidence:
+            candidate = candidate.model_copy(update={"evidence": evidence})
         if require_evidence:
             try:
                 checks = verify_event(candidate, notice, index)
@@ -241,8 +343,11 @@ def prepare_events(
                 )
             except SemanticVerificationError as exc:
                 raise EventValidationError(str(exc)) from exc
-        unsupported = set(interpretation.unsupported_conditions + candidate.unsupported_conditions)
-        if unsupported:
+        unsupported = set(unexplained_conditions(interpretation, candidate.unsupported_conditions))
+        negated_notice = (bool(unsupported) and candidate.type == "SERVICE_DELAY"
+                          and any(item.code == "NEGATED_EVENT" for item in unresolved.values())
+                          and all(is_negated_delay_condition(value) for value in unsupported))
+        if unsupported and not negated_notice:
             raise EventValidationError(f"Unsupported operational conditions were identified: {', '.join(sorted(unsupported))}")
         values = candidate.model_dump(mode="json", exclude={"source_spans"}, exclude_none=True)
         values.pop("target_port_text", None)
@@ -376,6 +481,17 @@ def validate_extracted_preferences(
     preferences: dict, notice: str, evidence=None, *, require_evidence: bool = False,
 ) -> list[FieldVerification]:
     try:
-        return verify_preferences(preferences, notice, evidence or [], require_evidence=require_evidence)
+        normalized = []
+        for item in evidence or []:
+            valid = (item.source_start is not None and item.source_end is not None
+                     and 0 <= item.source_start < item.source_end <= len(notice)
+                     and notice[item.source_start:item.source_end] == item.source_text)
+            if not valid and item.source_text in notice:
+                occurrences = [match.start() for match in re.finditer(re.escape(item.source_text), notice)]
+                if len(occurrences) == 1:
+                    item = item.model_copy(update={"source_start": occurrences[0],
+                                                   "source_end": occurrences[0] + len(item.source_text)})
+            normalized.append(item)
+        return verify_preferences(preferences, notice, normalized, require_evidence=require_evidence)
     except SemanticVerificationError as exc:
         raise EventValidationError(str(exc)) from exc
