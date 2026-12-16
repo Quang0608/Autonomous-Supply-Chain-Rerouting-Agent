@@ -1,115 +1,340 @@
-"""Offline metrics for replayed structured extraction and gate observations."""
+"""Order-independent ingestion metrics for saved or newly captured observations."""
 from __future__ import annotations
 
-from collections import defaultdict
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+import re
+import statistics
+
+EVENT_FIELDS = ("type", "target_port_text", "target_port_id", "target_service_text",
+                "target_service_id", "start_time", "end_time", "duration_hours",
+                "affected_operations", "semantics", "delay_hours")
 
 
-def _ratio(numerator: int, denominator: int) -> dict:
-    return {"correct": numerator, "total": denominator,
-            "accuracy": numerator / denominator if denominator else None}
+def _ratio(correct: int, total: int) -> dict:
+    return {"correct": correct, "total": total, "accuracy": correct / total if total else None}
+
+
+def _timestamp(value):
+    if not isinstance(value, str): return value
+    try:
+        parsed=datetime.fromisoformat(value.replace("Z","+00:00"))
+        if parsed.tzinfo is None: return value
+        return parsed.astimezone(timezone.utc).isoformat().replace("+00:00","Z")
+    except ValueError: return value
+
+
+_NUMBER_WORDS={"zero":0,"one":1,"two":2,"three":3,"four":4,"five":5,"six":6,
+              "seven":7,"eight":8,"nine":9,"ten":10,"eleven":11,"twelve":12,
+              "thirteen":13,"fourteen":14,"fifteen":15,"sixteen":16,"seventeen":17,
+              "eighteen":18,"nineteen":19,"twenty":20}
+
+
+def _hours(value):
+    if isinstance(value, (int,float,Decimal)):
+        try:return Decimal(str(value)).normalize()
+        except InvalidOperation:return value
+    if not isinstance(value,str):return value
+    match=re.fullmatch(r"\s*(\d+(?:\.\d+)?|"+"|".join(_NUMBER_WORDS)+
+                       r")\s*(h|hr|hrs|hours?|m|min|mins|minutes?|d|days?)\s*",value,re.I)
+    if not match:return value
+    raw=match.group(1).casefold()
+    amount=Decimal(str(_NUMBER_WORDS[raw])) if raw in _NUMBER_WORDS else Decimal(raw)
+    unit=match.group(2).casefold()
+    if unit.startswith("m"):amount/=60
+    elif unit.startswith("d"):amount*=24
+    return amount.normalize()
+
+
+def _money(value):
+    if isinstance(value,(int,float,Decimal)):
+        try:return Decimal(str(value)).normalize()
+        except InvalidOperation:return value
+    if isinstance(value,str):
+        match=re.fullmatch(r"\s*(?:USD\s*)?\$?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:USD|dollars?)?\s*",value,re.I)
+        if match:
+            try:return Decimal(match.group(1).replace(",","")).normalize()
+            except InvalidOperation:pass
+    return value
+
+
+def _field_value(event: dict, key: str):
+    if key=="target_port_text":return event.get("target_port_id") or event.get(key)
+    if key=="target_service_text":return event.get("target_service_id") or event.get(key)
+    if key=="affected_operations":return tuple(sorted(set(event.get(key) or [])))
+    if key in {"start_time","end_time"}:return _timestamp(event.get(key))
+    if key in {"duration_hours","delay_hours"}:return _hours(event.get(key))
+    if key=="max_additional_cost_usd":return _money(event.get(key))
+    return event.get(key)
+
+
+def _known_fields(expected: dict) -> list[str]:
+    return [field for field in EVENT_FIELDS if field in expected and expected[field] is not None]
+
+
+def _alignment(expected: list[dict], actual: list[dict], fields=EVENT_FIELDS):
+    """Maximum-score one-to-one pairing. The small event sets make enumeration safe."""
+    if not expected:return [],0
+    best_pairs=[]; best_score=-1
+    actual_count=len(actual)
+    def visit(index, used, pairs, score):
+        nonlocal best_pairs,best_score
+        if index==len(expected):
+            if score>best_score:best_pairs,best_score=list(pairs),score
+            return
+        visit(index+1,used,pairs+[(index,None)],score)
+        for j in range(actual_count):
+            if j in used:continue
+            keys=[field for field in fields if field in expected[index] and expected[index][field] is not None]
+            matches=sum(_field_value(expected[index],key)==_field_value(actual[j],key) for key in keys)
+            visit(index+1,used|{j},pairs+[(index,j)],score+matches)
+    visit(0,set(),[],0)
+    return best_pairs,best_score
+
+
+def _event_exact(expected: list[dict], actual: list[dict], *, canonical: bool = False) -> bool:
+    if len(expected)!=len(actual):return False
+    pairs,_=_alignment(expected,actual)
+    for i,j in pairs:
+        if j is None:return False
+        expected_fields=set(_known_fields(expected[i]))
+        actual_fields={field for field in EVENT_FIELDS if field in actual[j] and actual[j][field] is not None}
+        allowed_extra=set()
+        if canonical:
+            if expected[i].get("target_port_id"):allowed_extra.add("target_port_text")
+            if expected[i].get("target_service_id"):allowed_extra.add("target_service_text")
+        else:
+            if (expected[i].get("target_port_text") and
+                    actual[j].get("target_port_id")==expected[i].get("target_port_text")):
+                allowed_extra.add("target_port_id")
+            if (expected[i].get("target_service_text") and
+                    actual[j].get("target_service_id")==expected[i].get("target_service_text")):
+                allowed_extra.add("target_service_id")
+        if actual_fields-expected_fields-allowed_extra:return False
+        if not all(_field_value(expected[i],key)==_field_value(actual[j],key)
+                   for key in expected_fields):return False
+    return True
+
+
+def _normalized_events(pred: dict, mode: str):
+    if mode=="canonical":
+        norm=pred.get("normalized_interpretation") or {}
+        return norm.get("events",pred.get("canonical_events",[])) or []
+    raw=pred.get("raw_extraction") or {}
+    return raw.get("events",[]) or []
+
+
+def _unresolved_set(items):
+    result=set()
+    for item in items or []:
+        if isinstance(item,str):result.add(item)
+        elif isinstance(item,dict):
+            result.add(item.get("field") or item.get("code") or "")
+    return {value for value in result if value}
+
+
+def _meaning_signature(pred):
+    events=_normalized_events(pred,"canonical") or _normalized_events(pred,"raw")
+    event_rows=[]
+    for event in events:
+        event_rows.append(tuple((field,_field_value(event,field)) for field in EVENT_FIELDS
+                                if field in event and event[field] is not None))
+    raw=pred.get("raw_extraction") or {}
+    unresolved=pred.get("unresolved_fields") or (pred.get("normalized_interpretation") or {}).get("unresolved_fields") or raw.get("unresolved_fields",[])
+    unsupported=pred.get("unsupported_conditions") or (pred.get("normalized_interpretation") or {}).get("unsupported_conditions") or raw.get("unsupported_conditions",[])
+    prefs=raw.get("extracted_preferences") or pred.get("recovery_preferences") or {}
+    return (tuple(sorted(event_rows,key=repr)),tuple(sorted(prefs.items())),
+            tuple(sorted(_unresolved_set(unresolved))),tuple(sorted(str(v).casefold() for v in unsupported)),
+            pred.get("execution_decision"))
 
 
 def score(cases: list[dict], predictions: dict[str, dict]) -> dict:
-    rows = []
-    by_category: dict[str, list[dict]] = defaultdict(list)
-    paraphrases: dict[str, list[dict]] = defaultdict(list)
-    field_correct = field_total = entity_correct = entity_total = 0
-    missing_correct = missing_total = 0
-    normalized_correct = normalized_total = 0
-    exact_event_correct = exact_event_total = 0
-    counts = defaultdict(int)
+    by_id={case["case_id"]:case for case in cases}
+    unknown=set(predictions)-set(by_id)
+    if unknown:raise ValueError(f"Predictions contain unknown case IDs: {sorted(unknown)}")
+    rows=[]; category= {}; confusion={"READY":{},"CLARIFY":{},"REJECT":{}}
+    provider_failures=parse_failures=0
+    event_exact_correct=event_exact_total=0
+    field_correct=field_total=entity_correct=entity_total=0
+    preference_correct=preference_total=missing_correct=missing_total=0
+    normalized_correct=normalized_total=readiness_correct=clarify_correct=clarify_total=0
+    unsupported_correct=unsupported_total=0
+    false_accept=false_accept_total=false_reject=false_reject_total=ready_total=task_success=0
+    group_rows={}
     for case in cases:
-        pred = predictions.get(case["case_id"])
+        case_id=case["case_id"]; expected=case["expected"]; pred=predictions.get(case_id)
         if pred is None:
-            counts["missing_prediction"] += 1
+            missing_row={"case_id":case_id,"category":case["category"],"status":"MISSING_PREDICTION",
+                         "provider_status":None,"parse_status":None,"field_correct":0,"field_total":0,
+                         "entity_correct":0,"entity_total":0,"preference_correct":False,
+                         "missing_information_correct":False,"normalized_interpretation_exact":False,
+                         "gate_correct":False,"clarification_correct":False,"unsupported_correct":False,
+                         "false_acceptance":False,"false_rejection":False,"false_rejection_trial":False,
+                         "task_success":False}
+            rows.append(missing_row)
+            category.setdefault(case["category"],[]).append(missing_row)
+            if expected["execution_decision"]=="READY":ready_total+=1
             continue
-        expected = case["expected"]
-        raw = pred.get("raw_extraction", {})
-        actual_types = sorted(event.get("type") for event in raw.get("events", []) if event.get("type"))
-        expected_types = sorted(expected.get("event_types", []))
-        exact_events = actual_types == expected_types
-        if "events" in expected:
-            exact_event_total += 1
-            exact_event_correct += _stable(expected["events"]) == _stable(raw.get("events", []))
-        decision = pred.get("execution_decision")
-        gate_correct = decision == expected["execution_decision"]
-        clarification_expected = expected["execution_decision"] == "CLARIFY"
-        unsupported_expected = expected["execution_decision"] == "REJECT"
-        row = {"case_id":case["case_id"],"category":case["category"],
-               "provider_status":pred.get("provider_status", "UNKNOWN"),
-               "parse_status":pred.get("parse_status", "UNKNOWN"),
-               "raw_event_exact":exact_events,"gate_correct":gate_correct,
-               "false_acceptance":unsupported_expected and decision == "READY",
-               "false_rejection":expected["execution_decision"] == "READY" and decision in {"REJECT","CLARIFY"},
-               "clarification_correct":clarification_expected and decision == "CLARIFY",
-               "unsupported_handling_correct":unsupported_expected and decision == "REJECT"}
-        rows.append(row); by_category[case["category"]].append(row)
-        for item in expected.get("field_values", []):
-            field_total += 1
-            event_rows = raw.get("events", [])
-            if item.get("event_index", 0) < len(event_rows) and event_rows[item.get("event_index", 0)].get(item["field"]) == item.get("value"):
-                field_correct += 1
-        canonical = expected.get("canonical_entities", [])
-        normalized = pred.get("normalized_interpretation", {})
-        for item in canonical:
-            entity_total += 1
-            event_rows = normalized.get("events", [])
-            if item.get("event_index", 0) < len(event_rows) and event_rows[item.get("event_index", 0)].get(item["field"]) == item.get("value"):
-                entity_correct += 1
-        unresolved_expected = expected.get("unresolved_codes", [])
-        if unresolved_expected:
-            actual_codes = {item.get("code") for item in raw.get("unresolved_fields", [])}
-            missing_total += len(unresolved_expected)
-            missing_correct += sum(code in actual_codes for code in unresolved_expected)
-        normalized_expected = expected.get("normalized_event_types")
-        if normalized_expected is not None:
-            actual_normalized = sorted(event.get("type") for event in normalized.get("events", []) if event.get("type"))
-            normalized_total += 1
-            normalized_correct += actual_normalized == sorted(normalized_expected)
-        if case.get("paraphrase_group_id"):
-            paraphrases[case["paraphrase_group_id"]].append({"expected":expected_types,"actual":actual_types,
-                "valid":row["provider_status"] == "SUCCEEDED" and row["parse_status"] == "SUCCEEDED"})
-    evaluated = [r for r in rows if r["provider_status"] == "SUCCEEDED" and r["parse_status"] == "SUCCEEDED"]
-    def n(key): return sum(bool(row[key]) for row in evaluated)
-    def eligible_expected(gate):
-        return sum(1 for case in cases if case["expected"]["execution_decision"] == gate
-                   and predictions.get(case["case_id"], {}).get("provider_status") == "SUCCEEDED"
-                   and predictions.get(case["case_id"], {}).get("parse_status") == "SUCCEEDED")
-    category_metrics = {}
-    for category, values in sorted(by_category.items()):
-        valid = [r for r in values if r["provider_status"] == "SUCCEEDED" and r["parse_status"] == "SUCCEEDED"]
-        category_metrics[category] = {"cases":len(values),"evaluated":len(valid),
-            "event_type_accuracy":_ratio(sum(r["raw_event_exact"] for r in valid),len(valid)),
-            "gate_accuracy":_ratio(sum(r["gate_correct"] for r in valid),len(valid))}
-    consistent_groups=[items for items in paraphrases.values() if len(items)>1 and all(x["valid"] for x in items)]
-    consistent=sum(len({tuple(x["actual"]) for x in items})==1 for items in consistent_groups)
-    return {"cases_expected":len(cases),"predictions_received":len(predictions),
-            "provider_failures":sum(p.get("provider_status") == "FAILED" for p in predictions.values()),
-            "parse_failures":sum(p.get("parse_status") == "FAILED" for p in predictions.values()),
-            "evaluated_denominator":len(evaluated),
-            "exact_event_extraction_accuracy":_ratio(exact_event_correct,exact_event_total),
-            "event_type_accuracy":_ratio(n("raw_event_exact"),len(evaluated)),
-            "raw_field_accuracy":_ratio(field_correct,field_total),
-            "normalized_interpretation_accuracy":_ratio(normalized_correct,normalized_total),
-            "canonical_entity_accuracy":_ratio(entity_correct,entity_total),
-            "missing_information_identification_accuracy":_ratio(missing_correct,missing_total),
-            "downstream_execution_readiness_accuracy":_ratio(n("gate_correct"),len(evaluated)),
-            "paraphrase_consistency":_ratio(consistent,len(consistent_groups)),
-            "gate_accuracy":_ratio(n("gate_correct"),len(evaluated)),
-            "clarification_accuracy":_ratio(n("clarification_correct"),eligible_expected("CLARIFY")),
-            "false_acceptances":n("false_acceptance"),"false_rejections":n("false_rejection"),
-            "unsupported_handling_accuracy":_ratio(n("unsupported_handling_correct"),eligible_expected("REJECT")),
-            "mean_latency_seconds":_mean(predictions.values(),"latency_seconds"),
-            "input_tokens":sum(p.get("input_tokens",0) or 0 for p in predictions.values()),
-            "output_tokens":sum(p.get("output_tokens",0) or 0 for p in predictions.values()),
-            "per_category":category_metrics,"case_rows":rows}
-
-
-def _mean(rows, key):
-    values=[row[key] for row in rows if isinstance(row.get(key),(int,float))]
-    return sum(values)/len(values) if values else None
-
-
-def _stable(value):
-    import json
-    return json.dumps(value, sort_keys=True, ensure_ascii=False)
+        provider_ok=pred.get("provider_status")=="SUCCEEDED"
+        parse_ok=pred.get("parse_status")=="SUCCEEDED"
+        provider_failures+=not provider_ok
+        parse_failures+=provider_ok and not parse_ok
+        eligible=provider_ok and parse_ok
+        decision=pred.get("execution_decision")
+        expected_gate=expected["execution_decision"]
+        raw_events=_normalized_events(pred,"raw")
+        norm_events=_normalized_events(pred,"canonical")
+        expected_events=expected.get("events",[])
+        expected_canonical=expected.get("canonical_events",[])
+        raw_exact=_event_exact(expected_events,raw_events)
+        normalized_exact=_event_exact(expected_canonical,norm_events,canonical=True)
+        case_field_correct=case_field_total=case_entity_correct=case_entity_total=0
+        if "events" in expected:event_exact_total+=eligible;event_exact_correct+=eligible and raw_exact
+        pairs,_=_alignment(expected_events,raw_events)
+        for i,j in pairs:
+            known=_known_fields(expected_events[i]);field_total+=eligible*len(known)
+            case_field_total+=eligible*len(known)
+            if j is not None:
+                matched=sum(_field_value(expected_events[i],f)==_field_value(raw_events[j],f) for f in known)
+                field_correct+=eligible*matched
+                case_field_correct+=eligible*matched
+        canonical_pairs,_=_alignment(expected_canonical,norm_events)
+        for i,event in enumerate(expected_canonical):
+            for field in ("target_port_id","target_service_id"):
+                if field not in event:continue
+                entity_total+=eligible
+                case_entity_total+=eligible
+                matches=[j for pi,j in canonical_pairs if pi==i and j is not None]
+                if matches and matches[0]<len(norm_events) and _field_value(event,field)==_field_value(norm_events[matches[0]],field):
+                    entity_correct+=eligible
+                    case_entity_correct+=eligible
+        expected_prefs=expected.get("preferences",{})
+        actual_prefs=(pred.get("raw_extraction") or {}).get("extracted_preferences") or {}
+        preference_exact=(all(actual_prefs.get(key)==value for key,value in expected_prefs.items())
+                          and all(key in expected_prefs for key in actual_prefs))
+        preference_total+=eligible
+        preference_correct+=eligible and preference_exact
+        expected_missing=set(expected.get("missing_fields",[]))
+        actual_missing=_unresolved_set(pred.get("unresolved_fields") or (pred.get("normalized_interpretation") or {}).get("unresolved_fields") or (pred.get("raw_extraction") or {}).get("unresolved_fields",[]))
+        missing_exact=expected_missing==actual_missing
+        missing_total+=eligible
+        missing_correct+=eligible and missing_exact
+        expected_unsupported=bool(expected.get("unsupported_conditions"))
+        actual_unsupported=bool(pred.get("unsupported_conditions") or (pred.get("normalized_interpretation") or {}).get("unsupported_conditions")
+                                 or (pred.get("raw_extraction") or {}).get("unsupported_conditions"))
+        unsupported_exact=(expected_unsupported==actual_unsupported and
+                           (not expected_unsupported or decision=="REJECT"))
+        unsupported_total+=eligible
+        unsupported_correct+=eligible and unsupported_exact
+        normalized_full_exact=(normalized_exact and preference_exact and missing_exact and unsupported_exact)
+        normalized_total+=eligible
+        normalized_correct+=eligible and normalized_full_exact
+        gate_correct=decision==expected_gate
+        readiness_total_case=eligible
+        readiness_case_correct=bool(readiness_total_case and gate_correct and
+                                    (decision!="READY" or (raw_exact and normalized_full_exact)))
+        readiness_correct+=readiness_case_correct
+        if expected_gate=="CLARIFY":
+            clarification_case_correct=bool(eligible and decision=="CLARIFY")
+            clarify_total+=eligible;clarify_correct+=clarification_case_correct
+        else:
+            clarification_case_correct=False
+        predicted_unresolved=bool(pred.get("unresolved_fields") or
+            (pred.get("normalized_interpretation") or {}).get("unresolved_fields") or
+            (pred.get("raw_extraction") or {}).get("unresolved_fields"))
+        interpretation_correct=(raw_exact and normalized_full_exact and not predicted_unresolved and not actual_unsupported)
+        if expected_gate=="READY":
+            ready_total+=1
+            false_reject_total+=bool(eligible and interpretation_correct)
+            is_false_reject=bool(eligible and interpretation_correct and decision!="READY")
+            false_reject+=is_false_reject
+        else:
+            is_false_reject=False
+        false_accept_total+=bool(eligible)
+        is_false_accept=eligible and decision=="READY" and (
+            expected_gate!="READY" or not interpretation_correct)
+        false_accept+=bool(is_false_accept)
+        success=bool(eligible and gate_correct and raw_exact and normalized_full_exact)
+        task_success+=bool(success)
+        confusion[expected_gate][decision or "MISSING"] = confusion[expected_gate].get(decision or "MISSING",0)+1
+        row={"case_id":case_id,"category":case["category"],"provider_status":pred.get("provider_status"),
+             "parse_status":pred.get("parse_status"),"raw_event_exact":raw_exact,
+             "normalized_event_exact":normalized_exact,"normalized_interpretation_exact":normalized_full_exact,
+             "execution_decision":decision,
+             "expected_decision":expected_gate,"gate_correct":gate_correct,
+             "false_acceptance":bool(is_false_accept),
+             "false_rejection":bool(is_false_reject) if expected_gate=="READY" else False,
+             "false_rejection_trial":bool(eligible and expected_gate=="READY" and interpretation_correct),
+             "field_correct":case_field_correct,"field_total":case_field_total,
+             "entity_correct":case_entity_correct,"entity_total":case_entity_total,
+             "preference_correct":bool(eligible and preference_exact),
+             "missing_information_correct":bool(eligible and missing_exact),
+             "normalized_interpretation_exact":bool(eligible and normalized_full_exact),
+             "clarification_correct":clarification_case_correct,
+             "unsupported_correct":bool(eligible and unsupported_exact),"task_success":success}
+        rows.append(row);category.setdefault(case["category"],[]).append(row)
+        group=case.get("paraphrase_group_id")
+        if group:group_rows.setdefault(group,[]).append((eligible,_meaning_signature(pred)))
+    valid_rows=[row for row in rows if row.get("provider_status")=="SUCCEEDED" and row.get("parse_status")=="SUCCEEDED"]
+    valid_count=len(valid_rows)
+    expected_groups={case.get("paraphrase_group_id") for case in cases if case.get("paraphrase_group_id")}
+    consistency_values=[]
+    for group in expected_groups:
+        expected_members=[case["case_id"] for case in cases if case.get("paraphrase_group_id")==group]
+        values=group_rows.get(group,[])
+        consistency_values.append(bool(len(values)==len(expected_members) and all(ok for ok,_ in values)
+                                       and len({signature for _,signature in values})==1))
+    consistent=sum(consistency_values)
+    cat_metrics={}
+    for name,items in category.items():
+        eligible_items=[item for item in items if item.get("provider_status")=="SUCCEEDED" and item.get("parse_status")=="SUCCEEDED"]
+        clarification_items=[item for item in eligible_items if item.get("expected_decision")=="CLARIFY"]
+        false_rejection_trials=[item for item in eligible_items if item.get("false_rejection_trial")]
+        cat_predictions=[predictions[item["case_id"]] for item in items if item["case_id"] in predictions]
+        cat_latencies=[p["latency_seconds"] for p in cat_predictions
+                       if isinstance(p.get("latency_seconds"),(int,float))]
+        cat_metrics[name]={
+            "cases":len(items),"evaluated":len(eligible_items),
+            "event_set_accuracy":_ratio(sum(item["raw_event_exact"] for item in eligible_items),len(eligible_items)),
+            "field_accuracy":_ratio(sum(item["field_correct"] for item in eligible_items),
+                                     sum(item["field_total"] for item in eligible_items)),
+            "canonical_entity_accuracy":_ratio(sum(item["entity_correct"] for item in eligible_items),
+                                                sum(item["entity_total"] for item in eligible_items)),
+            "recovery_preference_accuracy":_ratio(sum(item["preference_correct"] for item in eligible_items),len(eligible_items)),
+            "missing_information_accuracy":_ratio(sum(item["missing_information_correct"] for item in eligible_items),len(eligible_items)),
+            "normalized_interpretation_accuracy":_ratio(sum(item["normalized_interpretation_exact"] for item in eligible_items),len(eligible_items)),
+            "readiness_accuracy":_ratio(sum(item["gate_correct"] for item in eligible_items),len(eligible_items)),
+            "clarification_accuracy":_ratio(sum(item["clarification_correct"] for item in clarification_items),len(clarification_items)),
+            "false_acceptance_rate":_ratio(sum(item["false_acceptance"] for item in eligible_items),len(eligible_items)),
+            "false_rejection_rate":_ratio(sum(item["false_rejection"] for item in false_rejection_trials),
+                                           len(false_rejection_trials)),
+            "unsupported_condition_handling":_ratio(sum(item["unsupported_correct"] for item in eligible_items),len(eligible_items)),
+            "overall_task_success_rate":_ratio(sum(item["task_success"] for item in items),len(items)),
+            "token_usage":{"input":sum(p.get("input_tokens",0) or 0 for p in cat_predictions),
+                           "output":sum(p.get("output_tokens",0) or 0 for p in cat_predictions)},
+            "latency_seconds":{"count":len(cat_latencies),
+                                "mean":statistics.mean(cat_latencies) if cat_latencies else None,
+                                "median":statistics.median(cat_latencies) if cat_latencies else None},
+        }
+    latencies=[p["latency_seconds"] for p in predictions.values() if isinstance(p.get("latency_seconds"),(int,float))]
+    input_tokens=sum(p.get("input_tokens",0) or 0 for p in predictions.values())
+    output_tokens=sum(p.get("output_tokens",0) or 0 for p in predictions.values())
+    return {"cases_expected":len(cases),"predictions_received":len(predictions),"missing_predictions":len(cases)-len(predictions),
+            "provider_failures":provider_failures,"parse_failures":parse_failures,"successfully_parsed_denominator":valid_count,
+            "conditional_event_set_accuracy":_ratio(event_exact_correct,event_exact_total),
+            "conditional_field_accuracy":_ratio(field_correct,field_total),
+            "conditional_canonical_entity_accuracy":_ratio(entity_correct,entity_total),
+            "conditional_recovery_preference_accuracy":_ratio(preference_correct,preference_total),
+            "conditional_missing_information_accuracy":_ratio(missing_correct,missing_total),
+            "conditional_normalized_interpretation_accuracy":_ratio(normalized_correct,normalized_total),
+            "conditional_execution_readiness_accuracy":_ratio(readiness_correct,valid_count),
+            "conditional_clarification_accuracy":_ratio(clarify_correct,clarify_total),
+            "conditional_unsupported_condition_accuracy":_ratio(unsupported_correct,unsupported_total),
+            "false_acceptance_rate":_ratio(false_accept,false_accept_total),
+            "false_rejection_rate":_ratio(false_reject,false_reject_total),
+            "overall_task_success_rate":_ratio(task_success,len(cases)),
+            "paraphrase_consistency":_ratio(consistent,len(expected_groups)),"confusion_matrix":confusion,
+            "token_usage":{"input":input_tokens,"output":output_tokens,"total":input_tokens+output_tokens},
+            "latency_seconds":{"count":len(latencies),"mean":statistics.mean(latencies) if latencies else None,
+                                "median":statistics.median(latencies) if latencies else None},
+            "per_category":cat_metrics,"case_rows":rows}

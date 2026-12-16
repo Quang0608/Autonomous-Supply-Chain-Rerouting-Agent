@@ -47,23 +47,8 @@ class Clause:
     text: str
 
 
-_COORDINATED_EVENT = re.compile(
-    r"\band\s+(?=(?:the\s+)?(?:port|service)\s+[A-Za-z0-9][\w.'-]*(?:\s+[A-Za-z0-9][\w.'-]*){0,2}\s+"
-    r"(?:(?:is|was|will\s+be)\s+)?(?:closed|closes?|closure|suspended|suspends?|suspension|"
-    r"delayed|delays?|delay|restricted|restricts?|restriction)\b)"
-    r"|\band\s+(?=[A-Z][\w.'-]*(?:\s+[A-Z][\w.'-]*){0,2}\s+"
-    r"(?:(?:is|was|will\s+be)\s+)?(?:closed|closes?|closure|suspended|suspends?|suspension|"
-    r"delayed|delays?|delay|restricted|restricts?|restriction)\b)", re.I,
-)
-
-
 def segment_notice(text: str) -> list[Clause]:
-    """One clause splitter for evidence, negation scope, and completeness checks.
-
-    Decimal points and ISO fractional-second dots are retained. Supported event
-    coordination splits only when the conjunction introduces a new named target
-    followed by another disruption predicate; operation lists remain together.
-    """
+    """Split only at hard punctuation boundaries; event semantics stay with the LLM."""
     delimiters: list[tuple[int, int]] = []
     for match in re.finditer(r";|\bthen\b", text, re.I):
         delimiters.append((match.start(), match.end()))
@@ -73,14 +58,6 @@ def segment_notice(text: str) -> list[Clause]:
         if before.isdigit() and after.isdigit():
             continue
         if not after or after.isspace():
-            delimiters.append((match.start(), match.end()))
-    for match in _COORDINATED_EVENT.finditer(text):
-        left_is_event = bool(_event_kind(text[:match.start()]))
-        right_is_event = bool(_event_kind(text[match.end():]))
-        # ``Singapore and Rotterdam close...`` coordinates targets for one
-        # predicate; ``Singapore closes... and Rotterdam closes...`` repeats
-        # the predicate and forms two event clauses.
-        if left_is_event and right_is_event:
             delimiters.append((match.start(), match.end()))
     delimiters.sort()
     merged: list[tuple[int, int]] = []
@@ -162,8 +139,7 @@ def validate_evidence(candidate: PartialEvent, notice: str, event_index: int) ->
             raise SemanticClarification("evidence", f"Event {event_index + 1} needs event-specific evidence.",
                                         "CROSS_EVENT_EVIDENCE")
         clause_index = next(i for i, clause in enumerate(clauses) if clause.start <= start and end <= clause.end)
-        if _event_kind(clauses[clause_index].text):
-            event_clause_ids.add(clause_index)
+        event_clause_ids.add(clause_index)
     if len(event_clause_ids) > 1:
         raise SemanticVerificationError(f"Event {event_index + 1} evidence is associated with multiple disruption clauses.")
     # A source span records a clause association; it does not substitute for field evidence.
@@ -188,26 +164,14 @@ def _require_evidence(candidate: PartialEvent, field: str, aliases: set[str], va
 
 
 def _event_kind(text: str) -> set[str]:
+    """Return only obvious lexical contradiction cues; this is not a classifier."""
     kinds = set()
-    def positive(pattern: str) -> bool:
-        for match in re.finditer(pattern, text, re.I):
-            prefix = text[max(0, match.start() - 80):match.start()].casefold()
-            suffix = text[match.end():match.end() + 60].casefold()
-            # Only local clause scope is considered. Unsupported constructions
-            # remain unresolved rather than being treated as affirmative facts.
-            if re.search(r"\b(?:not|never|without|isn't|wasn't|won't|doesn't|don't|no longer)\b"
-                         r"(?:\s+\w+){0,5}\s*$", prefix):
-                continue
-            if re.match(r"\s*(?:(?:is|was|will be|are|were)\s+)?(?:not|unlikely|cancelled|canceled)\b", suffix):
-                continue
-            return True
-        return False
-    if positive(r"\b(?:clos(?:e|ed|es|ing|ure)|shut(?:s|ting)?|restrict(?:s|ed|ing|ion|ions)?)\b"):
-        kinds.add("PORT_CLOSURE")
-    if positive(r"\b(?:suspend(?:s|ed|ing|sion)|cancel(?:s|led|lation)?)\b"):
-        kinds.add("SERVICE_SUSPENSION")
-    if positive(r"\b(?:delay(?:s|ed|ing)?|late|behind schedule)\b"):
-        kinds.add("SERVICE_DELAY")
+    patterns={"PORT_CLOSURE":r"\b(?:closed|closure|shut|restricted)\b",
+              "SERVICE_SUSPENSION":r"\b(?:suspended|suspension|cancelled|canceled)\b",
+              "SERVICE_DELAY":r"\b(?:delayed|delay|late|behind schedule)\b"}
+    for kind,pattern in patterns.items():
+        if any(not _negated_before(text,match.start()) for match in re.finditer(pattern,text,re.I)):
+            kinds.add(kind)
     return kinds
 
 
@@ -217,50 +181,46 @@ def _verify_event_type(candidate: PartialEvent, event_index: int, notice: str) -
     kinds = _event_kind(text)
     if candidate.type not in {"PORT_CLOSURE", "SERVICE_SUSPENSION", "SERVICE_DELAY"}:
         raise SemanticVerificationError(f"Event {event_index + 1} has an unsupported event type.")
-    if candidate.type not in kinds:
-        if not kinds:
-            if (candidate.type == "SERVICE_DELAY" and re.search(
-                    r"\b(?:not|never|no longer)\s+(?:be\s+)?delayed\b", text, re.I)):
-                raise SemanticClarification(
-                    "type", "The notice negates a service delay; confirm whether another disruption should be analyzed.",
-                    "NEGATED_EVENT",
-                )
-            # Keep unfamiliar wording available for a typed verification hold.
-            raise SemanticClarification("type", "Verify the event type against the cited notice passage.",
-                                        "EVENT_TYPE_REQUIRES_VERIFICATION")
+    negation_patterns = {
+        "PORT_CLOSURE": r"\b(?:not|never|no longer)\b.{0,32}\b(?:closed|closure|shut|restricted)\b",
+        "SERVICE_SUSPENSION": r"\b(?:not|never|no longer|did not)\b.{0,32}\b(?:suspended|cancelled|canceled)\b",
+        "SERVICE_DELAY": r"\b(?:not|never|no longer|did not)\b.{0,32}\b(?:delayed|late)\b",
+    }
+    if re.search(negation_patterns[candidate.type], text, re.I):
+        raise SemanticClarification("type", "The cited passage negates this disruption; confirm its status.",
+                                    "NEGATED_EVENT")
+    conflict = kinds - {candidate.type}
+    # A service suspension word can describe port operations; the explicit
+    # target type and scope disambiguate that established port-level use.
+    if candidate.type == "PORT_CLOSURE" and candidate.target_port_text and candidate.affected_operations:
+        conflict.discard("SERVICE_SUSPENSION")
+    if conflict:
         raise SemanticVerificationError(
-            f"Event {event_index + 1} type {candidate.type!r} is not supported by its type evidence."
+            f"Event {event_index + 1} type {candidate.type!r} conflicts with explicit source cues {sorted(conflict)}."
         )
     return FieldVerification(field_name="type", proposed_value=candidate.type,
                              evidence=evid, status="VERIFIED")
 
 
 def _operation_set(text: str) -> set[str]:
+    """Extract only explicit operation nouns; callers use this for contradiction checks."""
     s = text.casefold()
     result = set()
-    if re.search(r"\b(?:all operations|all port operations|all vessel movements|fully closed|complete closure)\b", s):
-        result.update({"ARRIVAL", "DEPARTURE", "TRANSSHIPMENT"})
-    specs = ((r"arriv(?:al|als)", "ARRIVAL"), (r"depart(?:ure|ures)", "DEPARTURE"),
-             (r"transship(?:ment|ments)", "TRANSSHIPMENT"))
-    for pattern, operation in specs:
-        for match in re.finditer(rf"\b{pattern}\b", s):
-            before = s[max(0, match.start() - 90):match.start()]
-            after = s[match.end():match.end() + 60]
-            negative_scope = re.search(
-                rf"\b(?:not|never|no|without)\b(?:\s+\w+){{0,6}}\s+(?:closed|restricted|affected|blocked)?\s*"
-                rf"(?:to\s+)?{pattern}\s*$", before
-            )
-            open_scope = re.match(r"\s+(?:(?:remain|remains|stay|stays|are|is)\s+)?open\b", after)
-            unaffected_scope = re.match(r"\s+(?:remain|remains|are|is)\s+unaffected\b", after)
-            if negative_scope or open_scope or unaffected_scope:
-                result.discard(operation)
-            else:
-                result.add(operation)
-    # An explicit open operation is excluded even when the clause lists a
-    # different closed operation first.
-    for word, operation in (("arrival", "ARRIVAL"), ("departure", "DEPARTURE"),
-                            ("transshipment", "TRANSSHIPMENT")):
-        if re.search(rf"\b{word}s?\s+(?:remain|remains|stay|stays|are|is)\s+open\b", s):
+    for pattern, operation in ((r"\barrivals?\b", "ARRIVAL"),
+                               (r"\bdepartures?\b", "DEPARTURE"),
+                               (r"\btransshipments?\b", "TRANSSHIPMENT")):
+        if re.search(pattern, s):
+            result.add(operation)
+    for pattern, operation in ((r"\barrivals?\b", "ARRIVAL"),
+                               (r"\bdepartures?\b", "DEPARTURE"),
+                               (r"\btransshipments?\b", "TRANSSHIPMENT")):
+        open_or_excluded = re.search(
+            rf"\b{pattern}\b.{{0,28}}\b(?:remain|remains|stay|stays|are|is)\s+open\b|"
+            rf"\b(?:not|never|no longer)\b.{{0,28}}\b(?:closed|restricted|blocked)\b.{{0,20}}{pattern}|"
+            rf"\b{pattern}\b.{{0,18}}\b(?:are|is)?\s*(?:not|never)\s+(?:closed|restricted|blocked)\b",
+            s,
+        )
+        if open_or_excluded:
             result.discard(operation)
     return result
 
@@ -272,12 +232,8 @@ def _verify_operations(candidate: PartialEvent, event_index: int, notice: str) -
                              candidate.affected_operations)
     text = " ".join(evidence_contexts(evid, notice))
     established = _operation_set(text)
-    if not established:
-        raise SemanticClarification("affected_operations",
-                                    f"Event {event_index + 1}: specify which port operations are affected.",
-                                    "MISSING_OPERATION_SCOPE")
     proposed = set(candidate.affected_operations)
-    if proposed != established:
+    if established and proposed != established:
         raise SemanticVerificationError(
             f"Event {event_index + 1} operation scope {sorted(proposed)} contradicts source scope {sorted(established)}."
         )
@@ -342,7 +298,9 @@ def _duration_seconds(text: str, *, role: str | None = None) -> Decimal:
             after = text[match.end():match.end() + 55].casefold()
             if role == "delay":
                 supported = bool(re.search(r"(?:delay(?:ed)?|voyage)\s+(?:is\s+)?(?:by\s+)?$", before)
-                                 or re.match(r"\s+(?:of\s+)?(?:voyage\s+)?delay\b", after))
+                                 or re.match(r"\s+(?:of\s+)?(?:voyage\s+)?delay\b", after)
+                                 or re.search(r"\b(?:late|behind schedule)\s+(?:by\s+)?$", before)
+                                 or re.match(r"\s+(?:late|behind schedule)\b", after))
             else:
                 supported = bool(re.search(r"(?:window|closure|suspension|restriction)\s+(?:lasts|is|of|for)?\s*$", before)
                                  or re.match(r"\s+(?:window|period)\b", after)
@@ -545,7 +503,9 @@ def parse_temporal_evidence(text: str, field: str) -> datetime:
     aware = _aware_points(points, text, field)
     if len(aware) == 1:
         chosen, date_only = aware[0]
-        if field == "end_time" and date_only and re.search(r"\b(?:throughout|all day|entire day)\b", text, re.I):
+        if field == "end_time" and date_only:
+            # A single explicit timezone-qualified calendar day is the full
+            # half-open operational day, even without the words “all day”.
             chosen += timedelta(days=1)
         return chosen.astimezone(timezone.utc)
     first, last = aware[0], aware[-1]
@@ -621,12 +581,6 @@ def verify_event(candidate: PartialEvent, notice: str, event_index: int) -> list
         checks.append(operation_check)
     if candidate.type in {"SERVICE_SUSPENSION", "SERVICE_DELAY"}:
         evid = _require_evidence(candidate, "semantics", {"semantics"}, candidate.semantics)
-        text = " ".join(evidence_contexts(evid, notice)).casefold()
-        departure = re.search(r"\b(?:scheduled\s+)?departures?\b|\bdeparture window\b", text)
-        if not departure or re.search(r"\b(?:not|never|no longer|unaffected)\b(?:\s+\w+){0,4}\s*$",
-                                      text[:departure.start()]):
-            raise SemanticClarification("semantics", "Confirm that this interval identifies scheduled service departures.",
-                                        "MISSING_DEPARTURE_WINDOW_SEMANTICS")
         if candidate.semantics != "DEPARTURE_WINDOW":
             raise SemanticVerificationError("Service event semantics do not match the supported departure window.")
         checks.append(FieldVerification(field_name="semantics", proposed_value=candidate.semantics,
@@ -693,34 +647,62 @@ def verify_preferences(preferences: dict, notice: str, evidence: list[Preference
         source_fold = source.casefold()
         normalized = value
         if key == "objective":
-            pattern = objective_terms.get(str(value))
-            if not pattern or not re.search(pattern, source, re.I):
-                raise SemanticVerificationError(f"Preference {key} is not supported by its cited phrase.")
-            if re.search(r"\b(?:not|never|don't|do not|avoid|without)\b.{0,28}" + pattern, source, re.I):
+            if value not in objective_terms:
+                raise SemanticVerificationError(f"Unsupported objective {value!r}.")
+            objective_matches = [match for pattern in objective_terms.values()
+                                 for match in re.finditer(pattern, source, re.I)]
+            if any(_negated_before(source, match.start()) for match in objective_matches):
                 raise SemanticVerificationError(f"Preference {key} is negated in its cited phrase.")
+            recognized = {objective for objective, pattern in objective_terms.items()
+                          if any(not _negated_before(source, match.start())
+                                 for match in re.finditer(pattern, source, re.I))}
+            if len(recognized) > 1:
+                raise SemanticClarification("preferences.objective", "The cited preference evidence contains conflicting objectives.",
+                                            "CONFLICTING_OBJECTIVES")
+            if recognized and value not in recognized:
+                raise SemanticVerificationError(f"Preference {key} conflicts with its explicit source wording.")
         elif key == "top_k":
-            match = re.search(
-                r"\b(?:show|list|provide|give|return)\s+(\d+(?:\.\d+)?|" +
-                "|".join(_NUMBER_WORDS) + r")\s+(?:route\s+)?(?:alternatives|options|routes)\b", source, re.I,
-            )
-            if match and _negated_before(source, match.start()):
-                raise SemanticVerificationError("top_k request is explicitly negated.")
-            parsed = number_value(match.group(1)) if match else None
-            if parsed is None or parsed != Decimal(str(value)) or parsed != parsed.to_integral_value():
-                raise SemanticVerificationError("top_k is not supported by a count of requested alternatives.")
+            number_words = "|".join(re.escape(word) for word in _NUMBER_WORDS if word not in {"a", "an"})
+            matches = list(re.finditer(r"\b(\d+(?:\.\d+)?|" + number_words +
+                                      r")\s+(?:route\s+)?(?:alternatives|options|routes)\b", source, re.I))
+            if any(_negated_before(source, match.start()) for match in matches):
+                raise SemanticClarification("preferences.top_k", "The cited evidence negates the alternatives request.",
+                                            "NEGATED_PREFERENCE")
+            values = {number_value(match.group(1)) for match in matches}
+            if not values or None in values:
+                raise SemanticClarification("preferences.top_k", "Clarify the exact number of alternatives.",
+                                            "UNVERIFIED_PREFERENCE_QUANTITY")
+            if len(values) > 1:
+                raise SemanticClarification("preferences.top_k", "The cited preference contains conflicting counts.",
+                                            "CONFLICTING_PREFERENCE")
+            parsed = next(iter(values))
+            if parsed != Decimal(str(value)) or parsed != parsed.to_integral_value():
+                raise SemanticVerificationError("top_k contradicts the count in its source evidence.")
             normalized = int(parsed)
         elif key == "max_transfers":
-            match = re.search(r"\b(?:at most|no more than|maximum of|max)\s+(\d+|" +
-                              "|".join(_NUMBER_WORDS) + r")\s+transfers?\b", source, re.I)
-            parsed = number_value(match.group(1)) if match else None
-            if parsed is None or parsed != Decimal(str(value)) or parsed != parsed.to_integral_value():
-                raise SemanticVerificationError("max_transfers lacks a matching transfer-limit phrase.")
+            number_words = "|".join(re.escape(word) for word in _NUMBER_WORDS if word not in {"a", "an"})
+            if not re.search(r"\btransfers?\b", source, re.I):
+                raise SemanticClarification("preferences.max_transfers", "Clarify which quantity limits transfers.",
+                                            "UNVERIFIED_PREFERENCE_QUANTITY")
+            matches = list(re.finditer(r"\b(\d+(?:\.\d+)?|" + number_words + r")\b", source, re.I))
+            if any(_negated_before(source, match.start()) for match in matches):
+                raise SemanticClarification("preferences.max_transfers", "The cited evidence negates the transfer limit.",
+                                            "NEGATED_PREFERENCE")
+            values = {number_value(match.group(1)) for match in matches}
+            if len(values) != 1 or None in values:
+                raise SemanticClarification("preferences.max_transfers", "Clarify the transfer limit.",
+                                            "UNVERIFIED_PREFERENCE_QUANTITY")
+            parsed = next(iter(values))
+            if parsed != Decimal(str(value)) or parsed != parsed.to_integral_value():
+                raise SemanticVerificationError("max_transfers contradicts its source quantity.")
             normalized = int(parsed)
         elif key == "max_additional_cost_usd":
             match = re.search(r"(?:\$\s*|\bUSD\s*)(\d[\d,]*(?:\.\d+)?)|"
                               r"(\d[\d,]*(?:\.\d+)?)\s*(?:USD|dollars?)\b", source, re.I)
-            if not match or not re.search(r"additional cost|extra cost|cost limit|budget|cost must not exceed|cost cap", source, re.I):
-                raise SemanticVerificationError("Additional-cost preference lacks a scoped currency amount.")
+            if not match:
+                raise SemanticClarification("preferences.max_additional_cost_usd",
+                                            "Clarify the currency amount for the additional-cost limit.",
+                                            "UNVERIFIED_PREFERENCE_QUANTITY")
             raw = next(group for group in match.groups() if group is not None)
             parsed = Decimal(raw.replace(",", ""))
             if parsed != Decimal(str(value)):
@@ -736,35 +718,18 @@ def verify_preferences(preferences: dict, notice: str, evidence: list[Preference
                 raise SemanticVerificationError("latest_arrival contradicts its cited timestamp.")
             normalized = iso(established)
         elif key == "diversity_mode":
-            if value == "ROUTE":
-                supported = bool(re.search(r"different routes|diverse routes|different route options", source, re.I))
-            elif value == "NONE":
-                supported = bool(re.search(r"no route diversity|do not diversify|same route type", source, re.I))
-            else:
-                supported = False
-            if not supported:
-                raise SemanticVerificationError("Diversity preference is not supported by its cited phrase.")
+            if value not in {"ROUTE", "NONE"}:
+                raise SemanticVerificationError("Unsupported diversity preference.")
+            conflict=(value=="ROUTE" and re.search(r"\b(?:same route|no route diversity|do not diversify)\b",source,re.I)) or (
+                value=="NONE" and re.search(r"\b(?:different|diverse) routes?\b",source,re.I))
+            if conflict:
+                raise SemanticVerificationError("Diversity preference conflicts with its cited source wording.")
         else:
             raise SemanticVerificationError(f"Unsupported preference {key!r}.")
         converted = [EventEvidence(field_name=item.field_name, source_text=item.source_text,
                                    source_start=item.source_start, source_end=item.source_end) for item in entries]
         checks.append(FieldVerification(field_name=f"preferences.{key}", proposed_value=value,
                                         derived_value=normalized, evidence=converted, status="VERIFIED"))
-    detected = detect_preference_phrases(notice)
-    for key, value in detected.items():
-        if key not in preferences:
-            raise SemanticClarification(f"preferences.{key}",
-                                        f"The notice specifies {key}; confirm that preference before analysis.",
-                                        "OMITTED_EXPLICIT_PREFERENCE")
-        current = preferences[key]
-        if key in {"top_k", "max_transfers"}:
-            equal = Decimal(str(current)) == Decimal(str(value))
-        elif key == "max_additional_cost_usd":
-            equal = Decimal(str(current)) == Decimal(str(value))
-        else:
-            equal = current == value
-        if not equal:
-            raise SemanticVerificationError(f"Extracted preference {key!r} contradicts the explicit notice request.")
     return checks
 
 
@@ -774,95 +739,3 @@ def _negated_before(text: str, position: int) -> bool:
         r"\b(?:not|never|don't|do not|doesn't|does not|avoid|without|no longer)\b"
         r"(?:\s+\w+){0,6}\s*$", prefix
     ))
-
-
-def detect_preference_phrases(notice: str) -> dict:
-    """Recognize a narrow set of explicit preference expressions for omission checks."""
-    found: dict[str, object] = {}
-    objectives = {
-        "MIN_COST": r"\b(?:cheapest|lowest cost|minimi[sz]e cost|least cost)\b",
-        "EARLIEST_ETA": r"\b(?:fastest|soonest|earliest arrival|arrive as early|earliest delivery)\b",
-        "MIN_LEGS": r"\b(?:fewest legs|minimi[sz]e legs|minimum legs|fewest sailings)\b",
-    }
-    objective_matches = []
-    for value, pattern in objectives.items():
-        for match in re.finditer(pattern, notice, re.I):
-            clause = _clause_for_span(notice, match.start(), match.end())
-            if not _negated_before(clause.text, match.start() - clause.start):
-                objective_matches.append(value)
-    unique_objectives = set(objective_matches)
-    if len(unique_objectives) > 1:
-        raise SemanticClarification("preferences.objective", "Which recovery objective should take priority?",
-                                    "CONFLICTING_OBJECTIVES")
-    if unique_objectives:
-        found["objective"] = next(iter(unique_objectives))
-
-    number_words = "|".join(re.escape(word) for word in _NUMBER_WORDS if word not in {"a", "an", "zero"})
-    top_k = re.compile(r"\b(?:show|list|provide|give|return)\s+(\d+|" + number_words +
-                       r")\s+(?:route\s+)?(?:alternatives|options|routes)\b", re.I)
-    for match in top_k.finditer(notice):
-        clause = _clause_for_span(notice, match.start(), match.end())
-        if _negated_before(clause.text, match.start() - clause.start):
-            continue
-        raw = match.group(1).casefold()
-        value = int(_NUMBER_WORDS[raw]) if raw in _NUMBER_WORDS else int(raw)
-        if "top_k" in found and found["top_k"] != value:
-            raise SemanticClarification("preferences.top_k", "How many alternatives should be shown?",
-                                        "CONFLICTING_PREFERENCE")
-        found["top_k"] = value
-
-    transfer = re.compile(r"\b(?:at most|no more than|maximum of|max)\s+(\d+|" + number_words +
-                          r")\s+transfers?\b", re.I)
-    for match in transfer.finditer(notice):
-        clause = _clause_for_span(notice, match.start(), match.end())
-        if _negated_before(clause.text, match.start() - clause.start):
-            continue
-        raw = match.group(1).casefold()
-        found["max_transfers"] = int(_NUMBER_WORDS[raw]) if raw in _NUMBER_WORDS else int(raw)
-
-    amount = re.compile(r"(?:\$\s*|\bUSD\s*)(\d[\d,]*(?:\.\d+)?)|"
-                        r"(\d[\d,]*(?:\.\d+)?)\s*(?:USD|dollars?)\b", re.I)
-    for match in amount.finditer(notice):
-        clause = _clause_for_span(notice, match.start(), match.end()).text
-        ceiling = re.search(r"(?:must|should|may)\s+not\s+exceed|(?:at most|no more than|maximum|max|limit|cap)",
-                            clause, re.I)
-        explicit_bound = bool(ceiling and not re.search(
-            r"\b(?:do not|don't|does not|not)\b(?:\s+\w+){0,3}\s*$",
-            clause[:ceiling.start()], re.I,
-        ))
-        if (explicit_bound and re.search(r"additional cost|extra cost|cost limit|budget|cost cap", clause, re.I)):
-            raw = next(group for group in match.groups() if group is not None)
-            found["max_additional_cost_usd"] = format(Decimal(raw.replace(",", "")), "f")
-
-    latest = re.search(
-        r"\b(?:arrive|arrival|delivery)\s+(?:no later than|by|before)\s+"
-        r"(?:\d{4}-\d{2}-\d{2}(?:T|\s+)\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?\s*(?:Z|UTC|GMT|[+-]\d{2}:?\d{2})?|"
-        rf"(?:{_MONTH_PATTERN})\s+\d{{1,2}},?\s+\d{{4}}(?:\s+\d{{1,2}}:\d{{2}}\s*(?:AM|PM))?\s*(?:UTC|GMT|[+-]\d{{2}}:?\d{{2}})?)",
-        notice, re.I,
-    )
-    if latest:
-        latest_clause = _clause_for_span(notice, latest.start(), latest.end())
-    else:
-        latest_clause = None
-    if latest and latest_clause and not _negated_before(latest_clause.text, latest.start() - latest_clause.start):
-        found["latest_arrival"] = iso(parse_temporal_evidence(latest.group(0), "latest_arrival"))
-
-    diversity = re.search(r"\b(?:different routes|diverse routes|different route options)\b", notice, re.I)
-    if diversity and not _negated_before(notice, diversity.start()):
-        found["diversity_mode"] = "ROUTE"
-    return found
-
-
-def supported_disruption_clauses(notice: str) -> list[str]:
-    """Conservatively count explicit disruption clauses and coordinated targets."""
-    clauses = [clause.text for clause in segment_notice(notice) if _event_kind(clause.text)]
-    target_coordination = re.compile(
-        r"\b(?P<first>[A-Z][A-Za-z0-9.'-]*(?:\s+[A-Z][A-Za-z0-9.'-]*){0,2})\s+and\s+"
-        r"(?P<second>[A-Z][A-Za-z0-9.'-]*(?:\s+[A-Z][A-Za-z0-9.'-]*){0,2})\s+"
-        r"(?:(?:are|were|will\s+be)\s+)?(?:closed|close|closes|restricted|restricts|suspended|"
-        r"suspends|delayed|delays)\b"
-    )
-    for clause in tuple(clauses):
-        if target_coordination.search(clause):
-            clauses.append(clause)
-    return clauses

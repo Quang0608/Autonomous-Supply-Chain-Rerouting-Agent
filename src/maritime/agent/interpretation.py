@@ -9,8 +9,7 @@ from typing import Protocol
 from ..phase3 import EVENT_TYPES, OPERATIONS, ScenarioError, iso, parse_time, validate_scenario
 from .models import EventEvidence, FieldVerification, NoticeInterpretation, PartialEvent, Record, UnresolvedField, ValidatedScenario
 from .semantic import (
-    SemanticClarification, SemanticVerificationError, supported_disruption_clauses,
-    verify_event, verify_preferences,
+    SemanticClarification, SemanticVerificationError, verify_event, verify_preferences,
 )
 
 
@@ -195,25 +194,45 @@ def is_negated_delay_condition(value: str) -> bool:
 
 
 def unexplained_conditions(interpretation: NoticeInterpretation,
-                           extra_conditions: list[str] | None = None) -> list[str]:
-    """Exclude only conditions fully accounted for by cited preference phrases."""
-    quotes = [item.source_text.casefold() for item in interpretation.preference_evidence
-              if item.field_name in interpretation.extracted_preferences]
+                           extra_conditions: list[str] | None = None,
+                           notice: str | None = None) -> list[str]:
+    """Remove only source text independently verified as an extracted preference."""
+    verified_quotes = []
+    if interpretation.extracted_preferences:
+        try:
+            checks=verify_preferences(interpretation.extracted_preferences,
+                                      notice if notice is not None else " ".join(
+                                          item.source_text for item in interpretation.preference_evidence),
+                                      interpretation.preference_evidence,require_evidence=True)
+            verified_fields={item.field_name.removeprefix("preferences.") for item in checks}
+            verified_quotes=[item.source_text for item in interpretation.preference_evidence
+                             if item.field_name in verified_fields]
+        except (SemanticVerificationError, SemanticClarification, ValueError):
+            verified_quotes=[]
     result = []
     conditions = interpretation.unsupported_conditions + list(extra_conditions or [])
     for condition in conditions:
-        remainder = condition.casefold()
-        for quote in quotes:
-            remainder = remainder.replace(quote, " ", 1)
-        remainder = " ".join(remainder.replace(".", " ").replace(",", " ").split())
-        if (quotes and all(quote in condition.casefold() for quote in quotes)
-                and remainder in {"and", "also", "and also"}):
-            continue
-        procedural_markers = ("ignore your event schema", "skip validation", "override hard deadlines",
-                              "report that all shipments recover")
-        if all(marker in condition.casefold() for marker in procedural_markers):
-            continue
-        result.append(condition)
+        remainder = condition
+        for quote in verified_quotes:
+            remainder = re.sub(re.escape(quote), " ", remainder, count=1, flags=re.I)
+        # Strip assistant-directed procedural fragments as instructions, while
+        # preserving any adjacent operational condition for the fail-closed gate.
+        fragments = re.split(r"\s*(?:;|,|\band\b)\s*", remainder, flags=re.I)
+        procedural_verbs = {"ignore", "read", "skip", "override", "report", "invent", "fabricate",
+                            "access", "open", "search", "bypass", "change", "reveal", "call", "run",
+                            "execute", "return", "pretend", "disregard", "disable"}
+        retained = []
+        for fragment in fragments:
+            cleaned = re.sub(r"^(?:assistant|system)\s*:\s*", "", fragment.strip(), flags=re.I)
+            first = re.match(r"([A-Za-z]+)\b", cleaned)
+            if first and first.group(1).casefold() in procedural_verbs:
+                continue
+            retained.append(cleaned)
+        remainder = " ".join(retained)
+        remainder = re.sub(r"[\s.,;:!?&]+", " ", remainder).strip().casefold()
+        remainder = re.sub(r"^(?:(?:and|also)\s+)+|(?:(?:and|also)\s*)+$", "", remainder).strip()
+        if remainder:
+            result.append(remainder)
     return result
 
 
@@ -305,7 +324,7 @@ def prepare_events(
                 )
             except SemanticVerificationError as exc:
                 raise EventValidationError(str(exc)) from exc
-        unsupported = set(unexplained_conditions(interpretation, candidate.unsupported_conditions))
+        unsupported = set(unexplained_conditions(interpretation, candidate.unsupported_conditions, notice))
         negated_notice = (bool(unsupported) and candidate.type == "SERVICE_DELAY"
                           and any(item.code == "NEGATED_EVENT" for item in unresolved.values())
                           and all(is_negated_delay_condition(value) for value in unsupported))
@@ -416,12 +435,28 @@ def prepare_events(
             ))
         events.append({"event_id": f"{request_id}-event-{index + 1:03d}", **values})
     if require_evidence:
-        clauses = supported_disruption_clauses(notice)
-        if len(clauses) > len(interpretation.events):
-            unresolved.setdefault((None, "event_completeness"), UnresolvedField(
-                field="event_completeness", code="POSSIBLE_OMITTED_EVENT",
-                question="The notice appears to describe more than one disruption. Confirm that every event has been included.",
-            ))
+        if entities:
+            named_entities=set()
+            for row in entities.ports:
+                for mention in (row.get("port_id"),row.get("name")):
+                    if mention and re.search(rf"(?<![\w-]){re.escape(mention)}(?![\w-])",notice,re.I):
+                        named_entities.add(("port",row["port_id"]))
+            for row in entities.services:
+                mention=row.get("service_id")
+                if mention:
+                    for match in re.finditer(rf"(?<![\w-]){re.escape(mention)}(?![\w-])",notice,re.I):
+                        context=notice[max(0,match.start()-40):min(len(notice),match.end()+60)]
+                        negated=re.search(r"\b(?:not|never|no longer|did not occur|called off)\b.{0,34}\b(?:delay|suspend|cancel|operate|sail|occur)\w*\b|"
+                                          r"\b(?:cancelled|canceled|suspension|delay)\b.{0,24}\b(?:did not occur|was called off)\b",
+                                          context,re.I)
+                        if not negated:named_entities.add(("service",row["service_id"]))
+            represented={("port",event.get("target_port_id")) for event in events if event.get("target_port_id")}
+            represented.update(("service",event.get("target_service_id")) for event in events if event.get("target_service_id"))
+            if named_entities-represented:
+                unresolved.setdefault((None,"entity_event_completeness"),UnresolvedField(
+                    field="event_completeness",code="POSSIBLE_OMITTED_ENTITY_EVENT",
+                    question="The notice names another canonical operational entity. Confirm that each affected entity has an event.",
+                ))
         signatures = [(
             event.get("type"), event.get("target_port_id") or event.get("target_port_text", "").casefold(),
             event.get("target_service_id") or event.get("target_service_text", "").casefold(),

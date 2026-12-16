@@ -235,6 +235,11 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     result = run.enter("validate_event")
     if state["errors"]:
         return result
+    interpretation = None
+    events = []
+    unresolved = []
+    verifications: list[FieldVerification] = []
+    unsupported_conditions: list[str] = []
     try:
         interpretation = state["interpretation"]
         needs_entities = any(event.target_port_text or event.target_service_text for event in interpretation.events)
@@ -242,7 +247,6 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
         if needs_entities:
             tools = run.open_tools()
             entities = CanonicalEntities(tools.repository)
-        verifications: list[FieldVerification] = []
         events, unresolved = prepare_events(
             interpretation, state["request_id"], state["notice"],
             require_evidence=run.interpreter.mode == "LLM_STRUCTURED_OUTPUT",
@@ -287,7 +291,7 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                     "unresolved_fields": [item.model_dump(mode="json") for item in unresolved],
                 })
                 return result
-        unsupported_conditions = unexplained_conditions(interpretation)
+        unsupported_conditions = unexplained_conditions(interpretation, notice=state["notice"])
         if unsupported_conditions:
             negated_only = (any(item.code == "NEGATED_EVENT" for item in unresolved)
                             and all(is_negated_delay_condition(value) for value in unsupported_conditions))
@@ -342,6 +346,37 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     except Exception as exc:
         result["errors"] = [run.error("validate_event", "CANONICAL_VALIDATION_FAILURE",
                                      "Canonical validation failed. Check the operational repository.", exc)]
+    finally:
+        if interpretation is not None:
+            normalized_events = []
+            for index, event in enumerate(events):
+                row = dict(event)
+                if index < len(interpretation.events):
+                    original = interpretation.events[index]
+                    row["target_port_text"] = original.target_port_text
+                    row["target_service_text"] = original.target_service_text
+                normalized_events.append(row)
+            unresolved_rows = result.get("unresolved_fields", unresolved)
+            canonical = result.get("validated_scenario")
+            if result.get("errors"):
+                readiness = "REJECT"
+            elif unresolved_rows:
+                readiness = "CLARIFY"
+            elif canonical is not None:
+                readiness = "READY"
+            else:
+                readiness = "VERIFICATION_REQUIRED"
+            run.store.write(Artifact.NORMALIZED_INTERPRETATION, {
+                "schema_version": "1.0", "events": normalized_events,
+                "canonical_events": ([item.model_dump(mode="json") for item in canonical.events]
+                                     if canonical is not None else []),
+                "extracted_preferences": interpretation.extracted_preferences,
+                "effective_preferences": result.get("preferences", state["preferences"]).as_dict(),
+                "unresolved_fields": [item.model_dump(mode="json") for item in unresolved_rows],
+                "unsupported_conditions": unsupported_conditions,
+                "semantic_verification": [item.model_dump(mode="json") for item in verifications],
+                "execution_readiness": readiness,
+            })
     return result
 
 

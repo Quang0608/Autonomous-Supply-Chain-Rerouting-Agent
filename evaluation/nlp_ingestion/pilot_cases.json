@@ -1,0 +1,11 @@
+{
+  "purpose": "12 development notices plus four historical regression notices; held-out cases are excluded",
+  "development_case_ids": ["S01", "S02", "S03", "P01", "P02", "M01", "M04", "C01", "N01", "R01", "U01", "U02"],
+  "prompt_calls": {
+    "original": 12,
+    "revised": 12,
+    "historical_regression_revised": ["D02", "D03", "D07", "D11"],
+    "total": 28
+  },
+  "coverage": ["standard", "service suspension", "service delay", "paraphrases", "missing facts", "compound events", "negation", "recovery preferences", "unsupported operational conditions"]
+}

@@ -15,7 +15,7 @@ from src.maritime.agent.llm import (
     build_chat_model, interpreter_from_environment,
 )
 from src.maritime.agent.models import NoticeInterpretation, NoticeSpan, PartialEvent, PreferenceEvidence
-from src.maritime.agent.semantic import parse_duration_hours, parse_temporal_evidence
+from src.maritime.agent.semantic import SemanticClarification, parse_duration_hours, parse_temporal_evidence
 from src.maritime.repository import JsonMaritimeRepository
 
 NOTICE = (
@@ -278,7 +278,7 @@ def test_suspension_evidence_cannot_be_relabelled_as_delay():
             {"field_name": "delay_hours", "source_text": "2 hours"},
         ],
     })
-    with pytest.raises(EventValidationError, match="type.*not supported"):
+    with pytest.raises(EventValidationError, match="type.*conflicts with explicit source cues"):
         prepare_events(NoticeInterpretation(events=[event]), "id", notice, require_evidence=True)
 
 
@@ -473,7 +473,7 @@ def test_explanatory_negation_condition_from_live_model_is_recognized():
 
 def test_preference_evidence_rejects_unrelated_date_number_and_supports_field_merge_inputs():
     notice = "Notice applies 2025-03-01 UTC. Show three alternatives and prioritize earliest delivery."
-    with pytest.raises(EventValidationError, match="count of requested alternatives"):
+    with pytest.raises(SemanticClarification, match="number of alternatives"):
         validate_extracted_preferences({"top_k": 3}, "Notice applies 2025-03-03 UTC.")
     checks = validate_extracted_preferences(
         {"top_k": 3, "objective": "EARLIEST_ETA"}, notice,
@@ -491,11 +491,12 @@ def test_model_reported_candidate_unresolved_fields_are_retained():
     assert any(item.field == "delay_hours" for item in unresolved)
 
 
-def test_compound_notice_with_omitted_event_is_held_for_clarification():
+def test_compound_notice_with_omitted_canonical_entity_event_is_held_for_clarification():
     notice = "Service S-1 is delayed by 2 hours for scheduled departures from 2025-01-02 00:00 UTC until 2025-01-03 00:00 UTC. Alpha port closes to arrivals from 2025-01-04T00:00:00Z until 2025-01-05T00:00:00Z."
     event = _verified_delay()[1]
-    _, unresolved = prepare_events(NoticeInterpretation(events=[event]), "id", notice, require_evidence=True)
-    assert any(item.code == "POSSIBLE_OMITTED_EVENT" for item in unresolved)
+    _, unresolved = prepare_events(NoticeInterpretation(events=[event]), "id", notice, require_evidence=True,
+                                  entities=CanonicalEntities(Repository()))
+    assert any(item.code == "POSSIBLE_OMITTED_ENTITY_EVENT" for item in unresolved)
 
 
 def test_compound_events_keep_independent_targets_and_time_windows():
@@ -593,8 +594,13 @@ def test_naive_timestamp_requests_timezone_clarification_without_executable_time
 def test_extracted_preferences_need_supported_text():
     validate_extracted_preferences({"objective": "MIN_COST", "top_k": 3},
                                    "Find the cheapest route and show 3 alternatives.")
-    with pytest.raises(EventValidationError, match="not supported"):
-        validate_extracted_preferences({"diversity_mode": "NONE"}, "Show some options.")
+    # An unfamiliar preference phrase is interpreted by the LLM. Python
+    # checks the enum and exact evidence and rejects only clear contradictions.
+    assert validate_extracted_preferences(
+        {"diversity_mode": "NONE"}, "Show some options.",
+        [PreferenceEvidence(field_name="diversity_mode", proposed_value="NONE", source_text="Show some options")],
+        require_evidence=True,
+    )
 
 
 def test_notice_prompt_is_untrusted_content_not_runtime_instructions(monkeypatch):

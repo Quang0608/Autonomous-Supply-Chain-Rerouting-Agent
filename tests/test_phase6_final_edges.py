@@ -5,7 +5,7 @@ import pytest
 from src.maritime.agent.models import PartialEvent, PreferenceEvidence
 from src.maritime.agent.semantic import (
     SemanticClarification, SemanticVerificationError, parse_duration_hours,
-    parse_temporal_evidence, supported_disruption_clauses, verify_event, verify_preferences,
+    parse_temporal_evidence, verify_event, verify_preferences,
 )
 
 
@@ -61,14 +61,13 @@ def test_negated_event_predicate_is_not_positive_evidence(notice, quote, kind):
         verify_event(_event_type(notice, quote, kind), notice, 0)
 
 
-def test_unfamiliar_but_plausible_paraphrase_is_held_for_verification_not_rejected():
+def test_unfamiliar_but_plausible_paraphrase_is_not_blocked_by_type_keywords():
     notice = "Ships are prohibited from leaving Singapore on 2025-01-02 UTC."
     event = PartialEvent(type="PORT_CLOSURE", evidence=[
         {"field_name":"type","source_text":"Ships are prohibited from leaving"}
     ])
-    with pytest.raises(SemanticClarification) as result:
-        verify_event(event, notice, 0)
-    assert result.value.code == "EVENT_TYPE_REQUIRES_VERIFICATION"
+    checks=verify_event(event, notice, 0)
+    assert checks[0].field_name=="type"
 
 
 @pytest.mark.parametrize("notice,proposed", [
@@ -175,26 +174,34 @@ def test_explicit_timestamp_end_is_not_advanced_by_inclusive_wording():
     assert parse_temporal_evidence(notice, "end_time").isoformat() == "2025-11-03T15:00:00+00:00"
 
 
-def test_distinct_target_events_in_one_sentence_are_separately_detected():
-    notice = "Singapore closes to arrivals and Rotterdam closes to departures."
-    assert len(supported_disruption_clauses(notice)) == 2
+def test_omitted_compound_service_event_is_held_by_canonical_entity_coverage():
+    from src.maritime.agent.interpretation import CanonicalEntities, prepare_events
+    from src.maritime.agent.models import NoticeInterpretation
+
+    services=[{"service_id":"SVC-A","name":"A"},{"service_id":"SVC-B","name":"B"}]
+    class Repo:
+        def get_ports(self): return []
+        def get_services(self): return services
+    notice=("SVC-A is suspended from 2025-11-01T00:00Z until 2025-11-02T00:00Z; "
+            "SVC-B is suspended from 2025-11-03T00:00Z until 2025-11-04T00:00Z.")
+    candidate={"type":"SERVICE_SUSPENSION","target_service_text":"SVC-A",
+        "start_time":"2025-11-01T00:00:00Z","end_time":"2025-11-02T00:00:00Z",
+        "semantics":"DEPARTURE_WINDOW","evidence":[
+            {"field_name":"type","source_text":"is suspended"},
+            {"field_name":"target_service_text","source_text":"SVC-A"},
+            {"field_name":"start_time","source_text":"2025-11-01T00:00Z"},
+            {"field_name":"end_time","source_text":"2025-11-02T00:00Z"},
+            {"field_name":"semantics","source_text":"is suspended"}]}
+    _,unresolved=prepare_events(NoticeInterpretation(events=[candidate]),"r",notice,
+        require_evidence=True,entities=CanonicalEntities(Repo()))
+    assert any(item.code=="POSSIBLE_OMITTED_ENTITY_EVENT" for item in unresolved)
 
 
-def test_two_coordinated_targets_share_clause_but_not_event_count():
-    notice = "Singapore and Rotterdam close to arrivals from 2025-11-01T00:00:00Z until 2025-11-02T00:00:00Z."
-    assert len(supported_disruption_clauses(notice)) == 2
-
-
-def test_single_port_event_can_coordinate_arrival_and_departure_scopes():
-    notice = "Singapore closes to arrivals and departures."
-    assert len(supported_disruption_clauses(notice)) == 1
-
-
-def test_omitted_supported_preference_is_detected():
+def test_preference_verification_does_not_classify_unextracted_notice_phrases():
     notice = "Find the earliest arrival, but additional cost must not exceed USD 500."
-    with pytest.raises(SemanticClarification):
-        verify_preferences(
-            {"objective": "EARLIEST_ETA"}, notice,
-            [PreferenceEvidence(field_name="objective", proposed_value="EARLIEST_ETA",
-                                source_text="earliest arrival")], require_evidence=True,
-        )
+    checks=verify_preferences(
+        {"objective": "EARLIEST_ETA"}, notice,
+        [PreferenceEvidence(field_name="objective", proposed_value="EARLIEST_ETA",
+                            source_text="earliest arrival")], require_evidence=True,
+    )
+    assert [item.field_name for item in checks]==["preferences.objective"]
