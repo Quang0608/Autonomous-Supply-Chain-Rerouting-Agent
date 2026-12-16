@@ -145,3 +145,8 @@ Phase 6.2-R adds field-specific source/value verification, independently resolve
 ## Runtime and evaluator boundary
 
 Runtime input path checks reject evaluator and historical fixture directories, and output path checks protect operational datasets, policy, checkpoints, and references. The runtime import test checks source imports and a clean Python process. These checks do not provide OS-level filesystem isolation. Keep evaluator processes and hidden inputs separate from runtime permissions. Mock and LLM runs are labeled separately. No formal benchmark evaluation or release approval is implied. [Phase 6.1 report](phase6_1_implementation_report.md) · [Phase 6.2 report](phase6_2_implementation_report.md)
+# Natural-language ingestion notes (Phase 6.2-N)
+
+The notice interpreter produces structured candidate events and preserves original entity mentions. Pydantic validates candidate shape; lightweight checks validate exact quotations, objective numeric/temporal facts and explicit contradictions. The repository resolves names and IDs against canonical data. Missing, ambiguous, or unfamiliar but plausible facts are held as unresolved fields. Only a validated canonical scenario can reach Phase 3 impact analysis and Phase 4 recovery.
+
+The system prompt version and hash are captured with invocation telemetry. Extraction must not calculate impacts, routes, costs, ETAs, shipment membership, or canonical IDs. Embedded procedural text in a notice is untrusted content. See [Phase 6.2-N ingestion optimization report](phase6_2N_ingestion_optimization_report.md) and the replay-only suite in `evaluation/nlp_ingestion/`.

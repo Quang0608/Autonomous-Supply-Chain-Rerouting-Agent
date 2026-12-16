@@ -178,6 +178,10 @@ def _evidence(candidate: PartialEvent, *fields: str) -> list[EventEvidence]:
 
 def _require_evidence(candidate: PartialEvent, field: str, aliases: set[str], value) -> list[EventEvidence]:
     sources = _evidence(candidate, *aliases)
+    # One event-scoped quotation may support related facts; the schema does not
+    # need to repeat it under every field label.
+    if not sources and value is not None:
+        sources = list(candidate.evidence)
     if value is not None and not sources:
         raise SemanticVerificationError(f"Field {field} lacks field-specific source evidence.")
     return sources
@@ -211,13 +215,19 @@ def _verify_event_type(candidate: PartialEvent, event_index: int, notice: str) -
     evid = _require_evidence(candidate, "type", {"type"}, candidate.type)
     text = " ".join(evidence_contexts(evid, notice))
     kinds = _event_kind(text)
+    if candidate.type not in {"PORT_CLOSURE", "SERVICE_SUSPENSION", "SERVICE_DELAY"}:
+        raise SemanticVerificationError(f"Event {event_index + 1} has an unsupported event type.")
     if candidate.type not in kinds:
-        if (candidate.type == "SERVICE_DELAY"
-                and re.search(r"\b(?:is|was|will be)?\s*(?:not|never|no longer)\s+(?:be\s+)?delayed\b", text, re.I)):
-            raise SemanticClarification(
-                "type", "The notice explicitly negates a service delay. Confirm whether any separate disruption should be analyzed.",
-                "NEGATED_EVENT",
-            )
+        if not kinds:
+            if (candidate.type == "SERVICE_DELAY" and re.search(
+                    r"\b(?:not|never|no longer)\s+(?:be\s+)?delayed\b", text, re.I)):
+                raise SemanticClarification(
+                    "type", "The notice negates a service delay; confirm whether another disruption should be analyzed.",
+                    "NEGATED_EVENT",
+                )
+            # Keep unfamiliar wording available for a typed verification hold.
+            raise SemanticClarification("type", "Verify the event type against the cited notice passage.",
+                                        "EVENT_TYPE_REQUIRES_VERIFICATION")
         raise SemanticVerificationError(
             f"Event {event_index + 1} type {candidate.type!r} is not supported by its type evidence."
         )

@@ -39,7 +39,9 @@ def test_rejected_llm_candidate_never_calls_phase3_or_phase4(tmp_path):
     response = MaritimeAgent(config, InjectedLLMProposal()).run({
         "notice": "P-A departures are not closed from 2025-01-02T00:00:00Z until 2025-01-02T12:00:00Z."
     })
-    assert response.status == "FAILED"
+    # The cited notice negates the proposed closure, so the gate should hold
+    # for clarification instead of treating the candidate as an executable event.
+    assert response.status == "CLARIFICATION_REQUIRED"
     assert response.affected_shipment_ids is None
     assert not any(call.tool in {"analyze_impact", "compute_recovery", "phase3", "phase4"}
                    for call in response.execution.tool_calls)
@@ -57,6 +59,16 @@ def _event_type(notice: str, quote: str, kind: str) -> PartialEvent:
 def test_negated_event_predicate_is_not_positive_evidence(notice, quote, kind):
     with pytest.raises((SemanticClarification, SemanticVerificationError)):
         verify_event(_event_type(notice, quote, kind), notice, 0)
+
+
+def test_unfamiliar_but_plausible_paraphrase_is_held_for_verification_not_rejected():
+    notice = "Ships are prohibited from leaving Singapore on 2025-01-02 UTC."
+    event = PartialEvent(type="PORT_CLOSURE", evidence=[
+        {"field_name":"type","source_text":"Ships are prohibited from leaving"}
+    ])
+    with pytest.raises(SemanticClarification) as result:
+        verify_event(event, notice, 0)
+    assert result.value.code == "EVENT_TYPE_REQUIRES_VERIFICATION"
 
 
 @pytest.mark.parametrize("notice,proposed", [

@@ -190,9 +190,8 @@ class CanonicalEntities:
 
 def is_negated_delay_condition(value: str) -> bool:
     text = value.strip().casefold()
-    return (text.startswith(("negated service delay", "negated delay statement"))
-            or re.fullmatch(r"(?:(?:service|voyage)\s+)?(?:is\s+)?(?:not|never|no longer)\s+delayed", text) is not None
-            or ("not delayed" in text and ("negation" in text or "no supported service delay" in text)))
+    return bool(("delay" in text or "delayed" in text)
+                and ("negat" in text or re.search(r"\b(?:not|never|no longer)\s+(?:be\s+)?delayed\b", text)))
 
 
 def unexplained_conditions(interpretation: NoticeInterpretation,
@@ -294,43 +293,6 @@ def prepare_events(
             normalized_evidence.append(item)
         if normalized_evidence != candidate.evidence:
             candidate = candidate.model_copy(update={"evidence": normalized_evidence})
-        # Providers sometimes omit a field tag even when they return an exact
-        # clause quote/span supporting that field. Tag only fixed, type-specific
-        # cues already present inside this event's cited source ranges.
-        evidence = list(candidate.evidence)
-        cited_ranges = [(span.start, span.end) for span in candidate.source_spans
-                        if 0 <= span.start < span.end <= len(notice)]
-        for item in evidence:
-            starts = ([item.source_start] if item.source_start is not None else
-                      [match.start() for match in re.finditer(re.escape(item.source_text), notice)])
-            for start in starts:
-                if start is not None:
-                    cited_ranges.append((start, start + len(item.source_text)))
-        type_patterns = {
-            "PORT_CLOSURE": r"\b(?:clos(?:e|ed|es|ing|ure)|restrict(?:s|ed|ing|ion|ions)?)\b",
-            "SERVICE_SUSPENSION": r"\b(?:suspend(?:s|ed|ing|sion)|cancel(?:s|led|lation)?)\b",
-            "SERVICE_DELAY": r"\b(?:delay(?:s|ed|ing)?|late|behind schedule)\b",
-        }
-        for field_name, pattern in (
-            ("type", type_patterns.get(candidate.type)),
-            ("semantics", r"\b(?:scheduled\s+departures?|departure window)\b"
-             if candidate.type in {"SERVICE_SUSPENSION", "SERVICE_DELAY"}
-             and candidate.semantics == "DEPARTURE_WINDOW" else None),
-        ):
-            if not pattern or any(item.field_name == field_name for item in evidence):
-                continue
-            found = None
-            for start, end in sorted(cited_ranges, key=lambda span: span[1] - span[0]):
-                match = re.search(pattern, notice[start:end], re.I)
-                if match:
-                    left, right = start + match.start(), start + match.end()
-                    found = EventEvidence(field_name=field_name, source_text=notice[left:right],
-                                          source_start=left, source_end=right)
-                    break
-            if found:
-                evidence.append(found)
-        if evidence != candidate.evidence:
-            candidate = candidate.model_copy(update={"evidence": evidence})
         if require_evidence:
             try:
                 checks = verify_event(candidate, notice, index)
@@ -406,14 +368,7 @@ def prepare_events(
             ("end_time", candidate.end_time or (iso(end) if end else None)),
             ("affected_operations", candidate.affected_operations), ("delay_hours", candidate.delay_hours),
         ):
-            evidence_names = {
-                "target_port_id": {"target_port_id", "target_port_text"},
-                "target_service_id": {"target_service_id", "target_service_text"},
-                "start_time": {"start_time", "start_time_text"},
-                "end_time": {"end_time", "end_time_text", "duration_hours"},
-            }.get(field_name, {field_name})
-            if (require_evidence and field_value is not None
-                    and not any(item.field_name in evidence_names for item in candidate.evidence)):
+            if require_evidence and field_value is not None and not candidate.evidence:
                 raise EventValidationError(f"{label} field {field_name} lacks notice evidence.")
         operations = candidate.affected_operations
         if operations is not None and (

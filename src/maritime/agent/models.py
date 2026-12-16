@@ -114,23 +114,23 @@ class FieldVerification(Schema):
 
 
 class PartialEvent(Schema):
-    type: str | None = None
-    target_port_id: str | None = None
-    target_service_id: str | None = None
-    target_port_text: str | None = None
-    target_service_text: str | None = None
-    start_time: str | None = None
-    end_time: str | None = None
-    duration_hours: Annotated[StrictFloat, Field(gt=0, allow_inf_nan=False)] | None = None
-    start_time_text: str | None = None
-    end_time_text: str | None = None
-    affected_operations: list[str] | None = None
-    semantics: str | None = None
-    delay_hours: StrictFloat | StrictInt | None = None
+    type: str | None = Field(default=None, description="Candidate supported event type, only when established by this notice.")
+    target_port_id: str | None = Field(default=None, description="Canonical port ID only if explicitly written; otherwise leave unset and provide target_port_text.")
+    target_service_id: str | None = Field(default=None, description="Canonical service ID only if explicitly written; otherwise leave unset and provide target_service_text.")
+    target_port_text: str | None = Field(default=None, description="Original port mention from the notice, including useful grammatical context.")
+    target_service_text: str | None = Field(default=None, description="Original service mention from the notice.")
+    start_time: str | None = Field(default=None, description="Normalized ISO-8601 start only when date, time and timezone are established.")
+    end_time: str | None = Field(default=None, description="Normalized ISO-8601 exclusive end only when established; incomplete intervals remain unresolved.")
+    duration_hours: Annotated[StrictFloat, Field(gt=0, allow_inf_nan=False, description="Explicit duration of the disruption; distinct from additional service delay.")] | None = None
+    start_time_text: str | None = Field(default=None, description="Exact temporal expression for the start, when normalization is not yet possible.")
+    end_time_text: str | None = Field(default=None, description="Exact temporal expression for the end, when normalization is not yet possible.")
+    affected_operations: list[str] | None = Field(default=None, description="Established port operation scope: ARRIVAL, DEPARTURE and/or TRANSSHIPMENT; preserve exclusions.")
+    semantics: str | None = Field(default=None, description="For service suspension/delay, DEPARTURE_WINDOW means the interval applies to scheduled departure times.")
+    delay_hours: StrictFloat | StrictInt | None = Field(default=None, description="Explicit additional service lateness in hours, separate from the affected departure interval.")
     source_spans: list[NoticeSpan] = Field(default_factory=list)
     evidence: list[EventEvidence] = Field(default_factory=list)
-    unresolved_fields: list[str] = Field(default_factory=list)
-    unsupported_conditions: list[str] = Field(default_factory=list)
+    unresolved_fields: list[str] = Field(default_factory=list, description="Required event facts that are missing or ambiguous; do not fill them with placeholders.")
+    unsupported_conditions: list[str] = Field(default_factory=list, description="Real operational conditions present in the notice that the supported event schema cannot represent.")
 
     @model_validator(mode="after")
     def duration_must_not_conflict_with_end(self):
