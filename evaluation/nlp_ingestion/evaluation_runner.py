@@ -23,6 +23,7 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 BASELINE = "dc595c0339ee58651182929837f0ebd25a4e956a"
+LIGHTWEIGHT_VALIDATOR = "3a554478472f5468f75ebb0a7e045bffb70f7df2"
 PILOT_BUDGET = 28
 PILOT_START_RESERVED = 32
 LEDGER = REPO / "data/agent-runs/phase6_live_dev/live_dev_invocation_budget.json"
@@ -267,9 +268,9 @@ def _run_revised(capture_row: dict) -> dict:
         workflow._analyze_impact = original_node
 
 
-def _run_baseline(capture_row: dict) -> dict:
-    """Replay through the baseline Git tree in a temporary isolated source archive."""
-    archive = subprocess.run(["git", "archive", BASELINE], cwd=REPO, capture_output=True, check=True).stdout
+def _run_revision(capture_row: dict, revision: str) -> dict:
+    """Replay through a historical Git tree in a temporary isolated source archive."""
+    archive = subprocess.run(["git", "archive", revision], cwd=REPO, capture_output=True, check=True).stdout
     with tempfile.TemporaryDirectory(prefix="nlp-baseline-") as temp:
         root = Path(temp)
         with tarfile.open(fileobj=__import__("io").BytesIO(archive), mode="r:") as tar:
@@ -288,8 +289,16 @@ def _run_baseline(capture_row: dict) -> dict:
                     "execution_decision": "REJECT", "parse_status": "FAILED",
                     "replay_error": process.stderr[-2000:], "validator_revision": BASELINE}
         result = json.loads(process.stdout)
-        result["validator_revision"] = BASELINE
+        result["validator_revision"] = revision
         return result
+
+
+def _run_baseline(capture_row: dict) -> dict:
+    return _run_revision(capture_row, BASELINE)
+
+
+def _run_lightweight(capture_row: dict) -> dict:
+    return _run_revision(capture_row, LIGHTWEIGHT_VALIDATOR)
 
 
 def replay(observations_file: Path, output: Path) -> None:
@@ -299,7 +308,16 @@ def replay(observations_file: Path, output: Path) -> None:
         raise ValueError("Capture file contains duplicate case/prompt outputs.")
     results = []
     for item in captures:
-        for validator_name in ("original", "revised"):
+        if item.get("prompt_name") == "original":
+            validator_runs = (("original", "A", _run_baseline), ("lightweight", "C", _run_lightweight))
+        elif item.get("prompt_name") == "revised":
+            validator_runs = (("original", "B", _run_baseline), ("lightweight", "D", _run_lightweight),
+                              ("simplified", "E", _run_revised))
+        elif item.get("prompt_name") in {"final", "held_out"}:
+            validator_runs = (("simplified", "F", _run_revised),)
+        else:
+            raise ValueError(f"Unknown prompt label: {item.get('prompt_name')}")
+        for validator_name, config_name, runner in validator_runs:
             if item.get("parse_status") != "SUCCEEDED" or item.get("raw_extraction") is None:
                 result = {"parsed_extraction": None, "normalized_interpretation": None,
                           "semantic_verification": None, "canonical_events": [],
@@ -307,12 +325,10 @@ def replay(observations_file: Path, output: Path) -> None:
                           "semantic_validation_status": "NOT_RUN",
                           "replay_error": "No valid structured extraction was captured."}
             else:
-                result = (_run_baseline(item) if validator_name == "original" else _run_revised(item))
-            config_name={("original","original"):"A",("revised","original"):"B",
-                         ("original","revised"):"C",("revised","revised"):"D"}[
-                             (item["prompt_name"],validator_name)]
+                result = runner(item)
             row = {**item, **result, "validator_name": validator_name,"configuration":config_name,
                    "validator_revision": BASELINE if validator_name == "original" else
+                   LIGHTWEIGHT_VALIDATOR if validator_name == "lightweight" else
                    subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO,
                                   capture_output=True, text=True, check=True).stdout.strip()}
             if item.get("provider_status") == "FAILED":
@@ -370,6 +386,56 @@ def score_historical(replay_file: Path, output: Path) -> dict:
     return result
 
 
+def score_historical_final(replay_file: Path, output: Path) -> dict:
+    """Score all D01-D12 final-prompt observations separately from development."""
+    expectations = json.loads((REPO / "examples/phase6/live_dev/expected_interpretations/expectations.json").read_text(encoding="utf-8"))
+    observations = [json.loads(line) for line in replay_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+    selected = {row["case_id"]: row for row in observations
+                if row.get("configuration") == "F" and row.get("prompt_name") == "final"}
+    rows = []
+    for case_id in (f"D{index:02d}" for index in range(1, 13)):
+        expected = expectations[case_id]
+        pred = selected.get(case_id)
+        if pred is None:
+            rows.append({"case_id": case_id, "passed": False, "status": "MISSING_REPLAY"})
+            continue
+        normalized = pred.get("normalized_interpretation") or {}
+        actual_events = normalized.get("canonical_events", []) or []
+        expected_gate = {"ACCEPT": "READY", "HOLD": "CLARIFY"}.get(expected["gate"], expected["gate"])
+        try:
+            from .metrics import _event_exact
+        except ImportError:
+            from metrics import _event_exact
+        events_match = _event_exact(expected.get("events", []), actual_events, canonical=True)
+        effective_expected = expected.get("expected_effective_preferences", {})
+        effective_actual = normalized.get("effective_preferences", {})
+        preferences_match = all(effective_actual.get(key) == value for key, value in effective_expected.items())
+        gate_match = normalized.get("execution_readiness", pred.get("execution_decision")) == expected_gate
+        passed = bool(pred.get("provider_status") == "SUCCEEDED"
+                      and pred.get("parse_status") == "SUCCEEDED" and gate_match
+                      and events_match and preferences_match)
+        errors = pred.get("execution_errors") or []
+        rows.append({"case_id": case_id, "passed": passed, "expected_gate": expected_gate,
+                     "actual_gate": normalized.get("execution_readiness", pred.get("execution_decision")),
+                     "gate_match": gate_match, "canonical_events_match": events_match,
+                     "effective_preferences_match": preferences_match,
+                     "provider_status": pred.get("provider_status"), "parse_status": pred.get("parse_status"),
+                     "failure_stage": (errors[0].get("stage") if errors else
+                         "structured_parse" if pred.get("parse_status") != "SUCCEEDED" else None),
+                     "failure_code": (errors[0].get("code") if errors else None)})
+    result = {"suite": "phase6-historical-ingestion-final-v1", "prompt_version": "final",
+              "method": "captured output replay; no provider calls", "cases_expected": 12,
+              "cases_passed": sum(bool(row.get("passed")) for row in rows),
+              "gate_accuracy": {"correct": sum(bool(row.get("gate_match")) for row in rows), "total": 12},
+              "canonical_event_accuracy": {"correct": sum(bool(row.get("canonical_events_match")) for row in rows), "total": 12},
+              "critical_cases": {case: next(row for row in rows if row["case_id"] == case)
+                                 for case in ("D02", "D03", "D07", "D09", "D11", "D12")},
+              "cases": rows}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -382,13 +448,16 @@ def main() -> int:
     replay_parser.add_argument("--output", type=Path, required=True)
     score_parser = sub.add_parser("score", help="Score a selected development/held-out split.")
     score_parser.add_argument("--split", choices=("development", "held_out"), required=True)
-    score_parser.add_argument("--configuration", choices=("A","B","C","D"), default="D")
+    score_parser.add_argument("--configuration", choices=("A","B","C","D","E","F"), default="F")
     score_parser.add_argument("--pilot", action="store_true", help="Score only the 12 preselected development cases.")
     score_parser.add_argument("--replay", type=Path, required=True)
     score_parser.add_argument("--output", type=Path, required=True)
     historical_parser=sub.add_parser("score-historical",help="Score the four historical regressions separately.")
     historical_parser.add_argument("--replay",type=Path,required=True)
     historical_parser.add_argument("--output",type=Path,required=True)
+    final_historical_parser=sub.add_parser("score-historical-final",help="Score all 12 final historical regressions.")
+    final_historical_parser.add_argument("--replay",type=Path,required=True)
+    final_historical_parser.add_argument("--output",type=Path,required=True)
     args = parser.parse_args()
     if args.command == "capture":
         capture(args.output, execute_live=args.execute_live, authorized_calls=args.authorized_calls)
@@ -396,6 +465,8 @@ def main() -> int:
         replay(args.observations, args.output)
     elif args.command == "score-historical":
         score_historical(args.replay,args.output)
+    elif args.command == "score-historical-final":
+        score_historical_final(args.replay,args.output)
     else:
         cases = load_cases(args.split)
         if args.pilot:

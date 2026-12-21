@@ -1,7 +1,7 @@
 """Order-independent ingestion metrics for saved or newly captured observations."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from decimal import Decimal, InvalidOperation
 import re
 import statistics
@@ -121,7 +121,20 @@ def _normalized_events(pred: dict, mode: str):
         norm=pred.get("normalized_interpretation") or {}
         return norm.get("events",pred.get("canonical_events",[])) or []
     raw=pred.get("raw_extraction") or {}
-    return raw.get("events",[]) or []
+    events=[]
+    for source in raw.get("events",[]) or []:
+        event=dict(source)
+        if event.get("end_time") is None and isinstance(event.get("start_time"),str):
+            hours=event.get("duration_hours")
+            if isinstance(hours,(int,float)) and not isinstance(hours,bool):
+                try:
+                    start=datetime.fromisoformat(event["start_time"].replace("Z","+00:00"))
+                    if start.tzinfo is not None and start.utcoffset() is not None:
+                        event["end_time"]=(start+timedelta(hours=hours)).astimezone(timezone.utc).isoformat().replace("+00:00","Z")
+                except (OverflowError,ValueError):
+                    pass
+        events.append(event)
+    return events
 
 
 def _unresolved_set(items):
@@ -158,8 +171,10 @@ def score(cases: list[dict], predictions: dict[str, dict]) -> dict:
     field_correct=field_total=entity_correct=entity_total=0
     preference_correct=preference_total=missing_correct=missing_total=0
     normalized_correct=normalized_total=readiness_correct=clarify_correct=clarify_total=0
+    clarification_content_correct=clarification_content_total=0
     unsupported_correct=unsupported_total=0
     false_accept=false_accept_total=false_reject=false_reject_total=ready_total=task_success=0
+    false_reject_exact=false_reject_exact_total=extra_field_cases=0
     group_rows={}
     for case in cases:
         case_id=case["case_id"]; expected=case["expected"]; pred=predictions.get(case_id)
@@ -237,6 +252,9 @@ def score(cases: list[dict], predictions: dict[str, dict]) -> dict:
         if expected_gate=="CLARIFY":
             clarification_case_correct=bool(eligible and decision=="CLARIFY")
             clarify_total+=eligible;clarify_correct+=clarification_case_correct
+            clarification_content_correct+=bool(eligible and decision=="CLARIFY" and
+                                                  set(expected.get("missing_fields", []))==actual_missing)
+            clarification_content_total+=eligible
         else:
             clarification_case_correct=False
         predicted_unresolved=bool(pred.get("unresolved_fields") or
@@ -245,15 +263,32 @@ def score(cases: list[dict], predictions: dict[str, dict]) -> dict:
         interpretation_correct=(raw_exact and normalized_full_exact and not predicted_unresolved and not actual_unsupported)
         if expected_gate=="READY":
             ready_total+=1
-            false_reject_total+=bool(eligible and interpretation_correct)
-            is_false_reject=bool(eligible and interpretation_correct and decision!="READY")
+            false_reject_total+=bool(eligible)
+            is_false_reject=bool(eligible and decision!="READY")
             false_reject+=is_false_reject
+            if eligible and raw_exact:
+                false_reject_exact_total+=1
+                false_reject_exact+=decision!="READY"
         else:
             is_false_reject=False
-        false_accept_total+=bool(eligible)
-        is_false_accept=eligible and decision=="READY" and (
-            expected_gate!="READY" or not interpretation_correct)
+        expected_fields_match = len(expected_canonical)==len(norm_events)
+        if expected_fields_match:
+            canonical_pairs,_=_alignment(expected_canonical,norm_events)
+            expected_fields_match=all(j is not None and all(
+                _field_value(expected_canonical[i],field)==_field_value(norm_events[j],field)
+                for field in _known_fields(expected_canonical[i])) for i,j in canonical_pairs)
+        unsafe_acceptance = bool(eligible and decision=="READY" and (
+            expected_gate!="READY" or not expected_fields_match or predicted_unresolved or actual_unsupported))
+        false_accept_total+=bool(eligible and decision=="READY")
+        is_false_accept=unsafe_acceptance
         false_accept+=bool(is_false_accept)
+        if eligible:
+            for i,j in _alignment(expected_events,raw_events)[0]:
+                if j is not None:
+                    actual_fields={field for field in EVENT_FIELDS if field in raw_events[j] and raw_events[j][field] is not None}
+                    if actual_fields-set(_known_fields(expected_events[i])):
+                        extra_field_cases+=1
+                        break
         success=bool(eligible and gate_correct and raw_exact and normalized_full_exact)
         task_success+=bool(success)
         confusion[expected_gate][decision or "MISSING"] = confusion[expected_gate].get(decision or "MISSING",0)+1
@@ -263,14 +298,23 @@ def score(cases: list[dict], predictions: dict[str, dict]) -> dict:
              "execution_decision":decision,
              "expected_decision":expected_gate,"gate_correct":gate_correct,
              "false_acceptance":bool(is_false_accept),
+             "unsafe_acceptance":bool(unsafe_acceptance),
+             "harmless_extra_fields":bool(eligible and decision=="READY" and expected_gate=="READY"
+                 and expected_fields_match and (not raw_exact or not normalized_exact)),
              "false_rejection":bool(is_false_reject) if expected_gate=="READY" else False,
-             "false_rejection_trial":bool(eligible and expected_gate=="READY" and interpretation_correct),
+             "false_rejection_trial":bool(eligible and expected_gate=="READY"),
+             "false_rejection_after_exact_extraction":bool(eligible and expected_gate=="READY" and raw_exact and decision!="READY"),
+             "entity_resolution_failure":any(isinstance(field,dict) and (field.get("code") or "").startswith(
+                 ("UNKNOWN_PORT","UNKNOWN_SERVICE","AMBIGUOUS_PORT","AMBIGUOUS_SERVICE","CONFLICTING_ENTITY"))
+                 for field in (pred.get("unresolved_fields") or (pred.get("normalized_interpretation") or {}).get("unresolved_fields") or [])),
              "field_correct":case_field_correct,"field_total":case_field_total,
              "entity_correct":case_entity_correct,"entity_total":case_entity_total,
              "preference_correct":bool(eligible and preference_exact),
              "missing_information_correct":bool(eligible and missing_exact),
              "normalized_interpretation_exact":bool(eligible and normalized_full_exact),
              "clarification_correct":clarification_case_correct,
+             "clarification_content_correct":bool(eligible and expected_gate=="CLARIFY" and decision=="CLARIFY"
+                                                   and set(expected.get("missing_fields", []))==actual_missing),
              "unsupported_correct":bool(eligible and unsupported_exact),"task_success":success}
         rows.append(row);category.setdefault(case["category"],[]).append(row)
         group=case.get("paraphrase_group_id")
@@ -305,7 +349,10 @@ def score(cases: list[dict], predictions: dict[str, dict]) -> dict:
             "normalized_interpretation_accuracy":_ratio(sum(item["normalized_interpretation_exact"] for item in eligible_items),len(eligible_items)),
             "readiness_accuracy":_ratio(sum(item["gate_correct"] for item in eligible_items),len(eligible_items)),
             "clarification_accuracy":_ratio(sum(item["clarification_correct"] for item in clarification_items),len(clarification_items)),
-            "false_acceptance_rate":_ratio(sum(item["false_acceptance"] for item in eligible_items),len(eligible_items)),
+            "clarification_content_accuracy":_ratio(sum(item.get("clarification_content_correct",False) for item in clarification_items),
+                                                       len(clarification_items)),
+            "false_acceptance_rate":_ratio(sum(item["false_acceptance"] for item in eligible_items),
+                sum(item.get("execution_decision")=="READY" for item in eligible_items)),
             "false_rejection_rate":_ratio(sum(item["false_rejection"] for item in false_rejection_trials),
                                            len(false_rejection_trials)),
             "unsupported_condition_handling":_ratio(sum(item["unsupported_correct"] for item in eligible_items),len(eligible_items)),
@@ -329,8 +376,14 @@ def score(cases: list[dict], predictions: dict[str, dict]) -> dict:
             "conditional_normalized_interpretation_accuracy":_ratio(normalized_correct,normalized_total),
             "conditional_execution_readiness_accuracy":_ratio(readiness_correct,valid_count),
             "conditional_clarification_accuracy":_ratio(clarify_correct,clarify_total),
+            "conditional_clarification_content_accuracy":_ratio(clarification_content_correct,clarification_content_total),
             "conditional_unsupported_condition_accuracy":_ratio(unsupported_correct,unsupported_total),
             "false_acceptance_rate":_ratio(false_accept,false_accept_total),
+            "unsafe_acceptance_rate":_ratio(false_accept,false_accept_total),
+            "false_rejection_after_exact_extraction":_ratio(false_reject_exact,false_reject_exact_total),
+            "expected_ready_evaluated":false_reject_total,
+            "entity_resolution_failures":sum(row.get("entity_resolution_failure",False) for row in rows),
+            "extra_field_case_count":extra_field_cases,
             "false_rejection_rate":_ratio(false_reject,false_reject_total),
             "overall_task_success_rate":_ratio(task_success,len(cases)),
             "paraphrase_consistency":_ratio(consistent,len(expected_groups)),"confusion_matrix":confusion,

@@ -1,0 +1,30 @@
+{
+  "freeze_version": "phase6_2N_final_config_v1",
+  "frozen_at_utc": "2026-12-21T16:28:45.179396+00:00",
+  "prompt_version": "maritime-notice-interpreter-v4-llm-semantics",
+  "prompt_sha256": "a106fd48c0b817243364ff096dae1baded6dd9d9a19616e85069ee0e7d48e18a",
+  "schema_version": "3.0",
+  "schema_sha256": "9c8d7dc12de83f45fac5fa8f2fac34cf2892ea70be9fe33da17f4b204c1559a4",
+  "model": "gpt-5.4-mini",
+  "preferred_snapshot": "gpt-5.4-mini-2026-03-17",
+  "generation_settings": {
+    "temperature": 0,
+    "max_output_tokens": 4000,
+    "reasoning_effort": "none",
+    "provider_retries": 0,
+    "interpretation_attempts": 1,
+    "external_tracing": false
+  },
+  "criteria_sha256": "54273eb58189e3dfdd482452be9d9cbdccb2fa0dd6c8f718b814a6c2b28c3940",
+  "frozen_code_sha256": {
+    "src/maritime/agent/llm.py": "e143412f27d2cf9734cd6984decbe763080c626de6f7ea44a556f5d5d675fd47",
+    "src/maritime/agent/interpretation.py": "c510d12b5cf7f22aa39998792d4f423242168f6126197ea5771a100b0fd95e3a",
+    "src/maritime/agent/workflow.py": "04030d49ae0a47b8a4963684158d2f74c68aa6b7cb37a551740e580b0750c130",
+    "src/maritime/agent/models.py": "afc3b9befad9532c4a58c2df102239f489104e418c72944c4b9c0394b9b8ee67",
+    "evaluation/nlp_ingestion/metrics.py": "0bef005fb4a534efeb6bd95dc42a9de68c6204cfc65258a930d1cb132e8bea83"
+  },
+  "held_out_cases": 36,
+  "held_out_tuning_permitted": false,
+  "selective_retries_permitted": false,
+  "git_base": "3a554478472f5468f75ebb0a7e045bffb70f7df2"
+}

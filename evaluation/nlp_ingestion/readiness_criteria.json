@@ -1,0 +1,33 @@
+{
+  "criteria_version": "phase6_2N_readiness_v1",
+  "frozen_before_final_live_evaluation": true,
+  "development": {
+    "minimum_exact_operational_event_accuracy": 0.90,
+    "minimum_field_level_accuracy": 0.95,
+    "minimum_canonical_entity_resolution_accuracy": 0.95,
+    "minimum_recovery_preference_accuracy": 0.90,
+    "minimum_execution_readiness_accuracy": 0.90,
+    "minimum_clarification_gate_accuracy": 0.90,
+    "minimum_clarification_content_accuracy": 0.90,
+    "minimum_overall_task_success_rate": 0.875,
+    "minimum_paraphrase_consistency": 0.95,
+    "maximum_unsafe_acceptances": 0
+  },
+  "historical": {
+    "cases": ["D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D10", "D11", "D12"],
+    "required_exact_gate_and_canonical_event_accuracy": 1.0,
+    "critical_cases": ["D02", "D03", "D07", "D09", "D11", "D12"]
+  },
+  "held_out": {
+    "same_metric_thresholds_as_development": true,
+    "maximum_unsafe_acceptances": 0,
+    "no_prompt_or_validator_tuning": true,
+    "no_selective_retries": true
+  },
+  "denominators": {
+    "semantic_metrics": "successfully returned and parsed structured captures only",
+    "false_rejection": "successfully returned and parsed expected-READY cases, including pre-canonicalization blocks",
+    "unsafe_acceptance": "successfully parsed executions classified READY; wrong gate or wrong canonical event is unsafe",
+    "provider_and_parse_failures": "reported separately and excluded from semantic accuracy"
+  }
+}

@@ -21,7 +21,7 @@ from ..recovery_preferences import RecoveryPreferences
 from .evidence import Artifact, RunEvidence, sha256, utc_now
 from .interpretation import (
     CanonicalDataError, CanonicalEntities, EntityResolutionIssue, EventValidationError,
-    NoticeInterpreter, prepare_events, unexplained_conditions, is_negated_delay_condition,
+    NoticeInterpreter, prepare_events, unexplained_conditions,
     validate_extracted_preferences,
 )
 from .models import (
@@ -32,7 +32,6 @@ from .models import (
 from .tools import (
     EmbeddedImpactMismatch, MaritimeTools, OperationalRepository, ToolIntegrityError, read_dataset_identity,
 )
-from .semantic import SemanticClarification
 
 
 _ROOT = Path(__file__).resolve().parents[3]
@@ -279,9 +278,6 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                         merged[key] = value
                 result["preferences"] = RecoveryPreferences.from_mapping(merged)
                 result["unresolved_fields"] = unresolved
-            except SemanticClarification as exc:
-                unresolved.append(UnresolvedField(field=exc.field, question=str(exc), code=exc.code))
-                result["unresolved_fields"] = unresolved
             except ValueError as exc:
                 result["errors"] = [run.error(
                     "validate_event", "INVALID_PREFERENCE", "The notice contains an unsupported recovery preference.", exc,
@@ -291,34 +287,21 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                     "unresolved_fields": [item.model_dump(mode="json") for item in unresolved],
                 })
                 return result
-        unsupported_conditions = unexplained_conditions(interpretation, notice=state["notice"])
+        unsupported_conditions = unexplained_conditions(
+            interpretation,
+            [condition for event in interpretation.events for condition in event.unsupported_conditions],
+        )
         if unsupported_conditions:
-            negated_only = (any(item.code == "NEGATED_EVENT" for item in unresolved)
-                            and all(is_negated_delay_condition(value) for value in unsupported_conditions))
-            if negated_only:
-                if not any(item.code == "NEGATED_EVENT" for item in unresolved):
-                    unresolved.append(UnresolvedField(
-                        field="event", code="NEGATED_EVENT",
-                        question="The notice states that the service is not delayed. Confirm whether any separate disruption should be analyzed.",
-                    ))
-                result["unresolved_fields"] = unresolved
-            else:
-                if unsupported_conditions:
-                    result["errors"] = [run.error(
-                        "validate_event", "UNSUPPORTED_EVENT_TYPE", "The notice includes unsupported operational conditions.",
-                        EventValidationError("; ".join(unsupported_conditions)),
-                    )]
-                    run.store.write(Artifact.SEMANTIC_VALIDATION, {
-                        "schema_version": "1.0", "checks": [item.model_dump(mode="json") for item in verifications],
-                        "unresolved_fields": [item.model_dump(mode="json") for item in unresolved],
-                    })
-                    return result
-            if negated_only:
-                run.store.write(Artifact.SEMANTIC_VALIDATION, {
-                    "schema_version": "1.0", "checks": [item.model_dump(mode="json") for item in verifications],
-                    "unresolved_fields": [item.model_dump(mode="json") for item in unresolved],
-                })
-                return result
+            result["errors"] = [run.error(
+                "validate_event", "UNSUPPORTED_EVENT_TYPE", "The notice includes unsupported operational conditions.",
+                EventValidationError("; ".join(unsupported_conditions)),
+            )]
+            result["unresolved_fields"] = unresolved
+            run.store.write(Artifact.SEMANTIC_VALIDATION, {
+                "schema_version": "1.0", "checks": [item.model_dump(mode="json") for item in verifications],
+                "unresolved_fields": [item.model_dump(mode="json") for item in unresolved],
+            })
+            return result
         if not unresolved:
             try:
                 tools = run.open_tools()

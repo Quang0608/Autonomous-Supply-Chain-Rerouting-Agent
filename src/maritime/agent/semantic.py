@@ -1,7 +1,7 @@
-"""Conservative, field-specific verification for LLM-proposed notice facts.
+"""Historical semantic validators retained for reproducible research tests.
 
-This is a bounded grammar for operational notices, not a general entailment engine.
-Values outside the supported grammar are held for clarification.
+The production ingestion workflow does not import this module. Natural-language
+interpretation and evidence matching are delegated to the configured LLM.
 """
 from __future__ import annotations
 

@@ -171,7 +171,7 @@ def test_captured_output_replays_through_real_ingestion_and_scores_offline(tmp_p
     finally:
         input_file.unlink(missing_ok=True)
         output_file.unlink(missing_ok=True)
-    assert {row["configuration"] for row in rows}=={"A","B","C","D"}
+    assert {row["configuration"] for row in rows}=={"A","B","C","D","E"}
     prediction=next(row for row in rows if row["configuration"]=="D")
     report=score([case],{"S01":prediction})
     assert prediction["execution_decision"]=="READY"

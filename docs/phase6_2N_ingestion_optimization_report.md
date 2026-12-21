@@ -1,3 +1,9 @@
+# Final architecture and evaluation addendum (2026-12-21)
+
+The final simplified implementation, development and historical results, frozen 36-case evaluation, API usage, and readiness decision are in [the final evaluation report](../reports/nlp_ingestion_final_evaluation.md). This addendum supersedes the earlier implementation status and readiness conclusion below; the prior sections are retained as the historical pilot record.
+
+---
+
 # Phase 6.2-N — Final Ingestion Optimization and Evaluation Preparation
 
 ## 1. Baseline and implementation status

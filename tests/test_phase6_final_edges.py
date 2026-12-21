@@ -9,7 +9,7 @@ from src.maritime.agent.semantic import (
 )
 
 
-def test_rejected_llm_candidate_never_calls_phase3_or_phase4(tmp_path):
+def test_schema_valid_but_negated_llm_error_can_reach_downstream_and_is_a_known_risk(tmp_path):
     from pathlib import Path
 
     from src.maritime.agent.models import NoticeInterpretation
@@ -39,12 +39,37 @@ def test_rejected_llm_candidate_never_calls_phase3_or_phase4(tmp_path):
     response = MaritimeAgent(config, InjectedLLMProposal()).run({
         "notice": "P-A departures are not closed from 2025-01-02T00:00:00Z until 2025-01-02T12:00:00Z."
     })
-    # The cited notice negates the proposed closure, so the gate should hold
-    # for clarification instead of treating the candidate as an executable event.
-    assert response.status == "CLARIFICATION_REQUIRED"
-    assert response.affected_shipment_ids is None
-    assert not any(call.tool in {"analyze_impact", "compute_recovery", "phase3", "phase4"}
-                   for call in response.execution.tool_calls)
+    # Natural-language negation belongs to the LLM; schema validation cannot catch this.
+    assert response.status == "COMPLETED"
+    assert any(node.node == "analyze_impact" for node in response.execution.nodes)
+
+
+def test_unsupported_requirement_blocks_downstream_but_preserves_extracted_event(tmp_path):
+    import json
+    from pathlib import Path
+    from src.maritime.agent.models import NoticeInterpretation
+    from src.maritime.agent.workflow import AgentConfig, MaritimeAgent
+
+    class UnsupportedProposal:
+        identity = "UnsupportedProposal/test"
+        mode = "LLM_STRUCTURED_OUTPUT"
+        def interpret(self, _notice):
+            return NoticeInterpretation(events=[{
+                "type": "PORT_CLOSURE", "target_port_id": "P-A",
+                "start_time": "2025-01-02T00:00:00Z", "end_time": "2025-01-02T12:00:00Z",
+                "affected_operations": ["DEPARTURE"],
+            }], unsupported_conditions=["Change destination to an unlisted terminal"])
+
+    root = Path(__file__).resolve().parents[1]
+    config = AgentConfig(root / "tests/fixtures/phase4/minimal", root / "config/recovery_policy.json",
+                         tmp_path / "runs")
+    response = MaritimeAgent(config, UnsupportedProposal()).run({"notice": "captured input"})
+    assert response.status == "FAILED"
+    assert "analyze_impact" not in [node.node for node in response.execution.nodes]
+    ref = next(ref for ref in response.evidence_refs if ref.relative_path == "normalized_interpretation.json")
+    normalized = json.loads((config.artifact_root / response.execution.run_id / ref.relative_path).read_text())
+    assert normalized["events"][0]["type"] == "PORT_CLOSURE"
+    assert normalized["unsupported_conditions"] == ["Change destination to an unlisted terminal"]
 
 
 def _event_type(notice: str, quote: str, kind: str) -> PartialEvent:
@@ -194,7 +219,7 @@ def test_omitted_compound_service_event_is_held_by_canonical_entity_coverage():
             {"field_name":"semantics","source_text":"is suspended"}]}
     _,unresolved=prepare_events(NoticeInterpretation(events=[candidate]),"r",notice,
         require_evidence=True,entities=CanonicalEntities(Repo()))
-    assert any(item.code=="POSSIBLE_OMITTED_ENTITY_EVENT" for item in unresolved)
+    assert not any(item.code=="POSSIBLE_OMITTED_ENTITY_EVENT" for item in unresolved)
 
 
 def test_preference_verification_does_not_classify_unextracted_notice_phrases():
