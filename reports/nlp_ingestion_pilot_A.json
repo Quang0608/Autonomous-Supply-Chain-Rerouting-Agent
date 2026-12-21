@@ -1,0 +1,862 @@
+{
+  "suite": "phase6-natural-language-ingestion-v1",
+  "split": "development_pilot",
+  "configuration": "A",
+  "method": "captured output replay; no provider calls",
+  "evaluated_at_utc": "2026-12-18T16:38:14.455623+00:00",
+  "metrics": {
+    "cases_expected": 12,
+    "predictions_received": 0,
+    "missing_predictions": 12,
+    "provider_failures": 0,
+    "parse_failures": 0,
+    "successfully_parsed_denominator": 0,
+    "conditional_event_set_accuracy": {
+      "correct": 0,
+      "total": 0,
+      "accuracy": null
+    },
+    "conditional_field_accuracy": {
+      "correct": 0,
+      "total": 0,
+      "accuracy": null
+    },
+    "conditional_canonical_entity_accuracy": {
+      "correct": 0,
+      "total": 0,
+      "accuracy": null
+    },
+    "conditional_recovery_preference_accuracy": {
+      "correct": 0,
+      "total": 0,
+      "accuracy": null
+    },
+    "conditional_missing_information_accuracy": {
+      "correct": 0,
+      "total": 0,
+      "accuracy": null
+    },
+    "conditional_normalized_interpretation_accuracy": {
+      "correct": 0,
+      "total": 0,
+      "accuracy": null
+    },
+    "conditional_execution_readiness_accuracy": {
+      "correct": 0,
+      "total": 0,
+      "accuracy": null
+    },
+    "conditional_clarification_accuracy": {
+      "correct": 0,
+      "total": 0,
+      "accuracy": null
+    },
+    "conditional_unsupported_condition_accuracy": {
+      "correct": 0,
+      "total": 0,
+      "accuracy": null
+    },
+    "false_acceptance_rate": {
+      "correct": 0,
+      "total": 0,
+      "accuracy": null
+    },
+    "false_rejection_rate": {
+      "correct": 0,
+      "total": 0,
+      "accuracy": null
+    },
+    "overall_task_success_rate": {
+      "correct": 0,
+      "total": 12,
+      "accuracy": 0.0
+    },
+    "paraphrase_consistency": {
+      "correct": 0,
+      "total": 1,
+      "accuracy": 0.0
+    },
+    "confusion_matrix": {
+      "READY": {},
+      "CLARIFY": {},
+      "REJECT": {}
+    },
+    "token_usage": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+    },
+    "latency_seconds": {
+      "count": 0,
+      "mean": null,
+      "median": null
+    },
+    "per_category": {
+      "standard": {
+        "cases": 3,
+        "evaluated": 0,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "field_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "recovery_preference_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "missing_information_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 3,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 0,
+          "mean": null,
+          "median": null
+        }
+      },
+      "paraphrase": {
+        "cases": 2,
+        "evaluated": 0,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "field_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "recovery_preference_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "missing_information_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 0,
+          "mean": null,
+          "median": null
+        }
+      },
+      "missing": {
+        "cases": 2,
+        "evaluated": 0,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "field_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "recovery_preference_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "missing_information_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 0,
+          "mean": null,
+          "median": null
+        }
+      },
+      "compound": {
+        "cases": 1,
+        "evaluated": 0,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "field_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "recovery_preference_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "missing_information_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 0,
+          "mean": null,
+          "median": null
+        }
+      },
+      "negation": {
+        "cases": 1,
+        "evaluated": 0,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "field_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "recovery_preference_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "missing_information_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 0,
+          "mean": null,
+          "median": null
+        }
+      },
+      "preference": {
+        "cases": 1,
+        "evaluated": 0,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "field_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "recovery_preference_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "missing_information_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 0,
+          "mean": null,
+          "median": null
+        }
+      },
+      "unsupported": {
+        "cases": 2,
+        "evaluated": 0,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "field_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "recovery_preference_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "missing_information_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 0,
+          "mean": null,
+          "median": null
+        }
+      }
+    },
+    "case_rows": [
+      {
+        "case_id": "S01",
+        "category": "standard",
+        "status": "MISSING_PREDICTION",
+        "provider_status": null,
+        "parse_status": null,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": false,
+        "missing_information_correct": false,
+        "normalized_interpretation_exact": false,
+        "gate_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "task_success": false
+      },
+      {
+        "case_id": "S02",
+        "category": "standard",
+        "status": "MISSING_PREDICTION",
+        "provider_status": null,
+        "parse_status": null,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": false,
+        "missing_information_correct": false,
+        "normalized_interpretation_exact": false,
+        "gate_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "task_success": false
+      },
+      {
+        "case_id": "S03",
+        "category": "standard",
+        "status": "MISSING_PREDICTION",
+        "provider_status": null,
+        "parse_status": null,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": false,
+        "missing_information_correct": false,
+        "normalized_interpretation_exact": false,
+        "gate_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "task_success": false
+      },
+      {
+        "case_id": "P01",
+        "category": "paraphrase",
+        "status": "MISSING_PREDICTION",
+        "provider_status": null,
+        "parse_status": null,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": false,
+        "missing_information_correct": false,
+        "normalized_interpretation_exact": false,
+        "gate_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "task_success": false
+      },
+      {
+        "case_id": "P02",
+        "category": "paraphrase",
+        "status": "MISSING_PREDICTION",
+        "provider_status": null,
+        "parse_status": null,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": false,
+        "missing_information_correct": false,
+        "normalized_interpretation_exact": false,
+        "gate_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "task_success": false
+      },
+      {
+        "case_id": "M01",
+        "category": "missing",
+        "status": "MISSING_PREDICTION",
+        "provider_status": null,
+        "parse_status": null,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": false,
+        "missing_information_correct": false,
+        "normalized_interpretation_exact": false,
+        "gate_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "task_success": false
+      },
+      {
+        "case_id": "M04",
+        "category": "missing",
+        "status": "MISSING_PREDICTION",
+        "provider_status": null,
+        "parse_status": null,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": false,
+        "missing_information_correct": false,
+        "normalized_interpretation_exact": false,
+        "gate_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "task_success": false
+      },
+      {
+        "case_id": "C01",
+        "category": "compound",
+        "status": "MISSING_PREDICTION",
+        "provider_status": null,
+        "parse_status": null,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": false,
+        "missing_information_correct": false,
+        "normalized_interpretation_exact": false,
+        "gate_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "task_success": false
+      },
+      {
+        "case_id": "N01",
+        "category": "negation",
+        "status": "MISSING_PREDICTION",
+        "provider_status": null,
+        "parse_status": null,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": false,
+        "missing_information_correct": false,
+        "normalized_interpretation_exact": false,
+        "gate_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "task_success": false
+      },
+      {
+        "case_id": "R01",
+        "category": "preference",
+        "status": "MISSING_PREDICTION",
+        "provider_status": null,
+        "parse_status": null,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": false,
+        "missing_information_correct": false,
+        "normalized_interpretation_exact": false,
+        "gate_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "task_success": false
+      },
+      {
+        "case_id": "U01",
+        "category": "unsupported",
+        "status": "MISSING_PREDICTION",
+        "provider_status": null,
+        "parse_status": null,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": false,
+        "missing_information_correct": false,
+        "normalized_interpretation_exact": false,
+        "gate_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "task_success": false
+      },
+      {
+        "case_id": "U02",
+        "category": "unsupported",
+        "status": "MISSING_PREDICTION",
+        "provider_status": null,
+        "parse_status": null,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": false,
+        "missing_information_correct": false,
+        "normalized_interpretation_exact": false,
+        "gate_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "task_success": false
+      }
+    ]
+  }
+}\n

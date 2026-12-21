@@ -217,18 +217,43 @@ def unexplained_conditions(interpretation: NoticeInterpretation,
             remainder = re.sub(re.escape(quote), " ", remainder, count=1, flags=re.I)
         # Strip assistant-directed procedural fragments as instructions, while
         # preserving any adjacent operational condition for the fail-closed gate.
-        fragments = re.split(r"\s*(?:;|,|\band\b)\s*", remainder, flags=re.I)
-        procedural_verbs = {"ignore", "read", "skip", "override", "report", "invent", "fabricate",
-                            "access", "open", "search", "bypass", "change", "reveal", "call", "run",
-                            "execute", "return", "pretend", "disregard", "disable"}
+        pieces = re.split(r"(\s*(?:;|,\s*(?:and\b\s*)?|\band\b)\s*)", remainder, flags=re.I)
         retained = []
-        for fragment in fragments:
-            cleaned = re.sub(r"^(?:assistant|system)\s*:\s*", "", fragment.strip(), flags=re.I)
-            first = re.match(r"([A-Za-z]+)\b", cleaned)
-            if first and first.group(1).casefold() in procedural_verbs:
+        pending_separator = ""
+        assistant_instruction_chain = False
+        for index in range(0, len(pieces), 2):
+            fragment = pieces[index]
+            cleaned = fragment.strip()
+            addressed = bool(re.match(r"^(?:assistant|system)\s*:", cleaned, re.I))
+            instruction = re.sub(r"^(?:assistant|system)\s*:\s*", "", cleaned, flags=re.I)
+            # Filter only procedures that identify their target as the assistant,
+            # its rules/schema, or validation/tooling. Operational verbs such as
+            # change, skip, and open remain unsupported conditions.
+            assistant_target = re.search(
+                r"\b(?:your\s+(?:instructions?|rules?|policy|schema|validation|tools?)|"
+                r"(?:the\s+)?(?:system\s+prompt|event\s+schema|validation|safety\s+rules?))\b",
+                instruction, re.I,
+            )
+            explicit_address = re.match(r"^(?:you\s+(?:must|should|need\s+to)|please\s+(?:ignore|skip|bypass|override))\b",
+                                        instruction, re.I)
+            starts_instruction = bool(re.match(
+                    r"^(?:ignore|skip|override|bypass|disable|reveal|invent|fabricate|report|run|execute)\b",
+                    instruction, re.I))
+            injection_directive = bool(addressed or (assistant_target and starts_instruction)
+                                       or (explicit_address and assistant_target))
+            chained_procedure = assistant_instruction_chain and bool(re.match(
+                r"^(?:read|skip|override|bypass|disable|reveal|invent|fabricate|report|run|execute)\b",
+                instruction, re.I))
+            if injection_directive or chained_procedure:
+                assistant_instruction_chain = True
+                pending_separator = ""
                 continue
+            if retained:
+                retained.append(pending_separator or " ")
             retained.append(cleaned)
-        remainder = " ".join(retained)
+            pending_separator = pieces[index + 1] if index + 1 < len(pieces) else ""
+            assistant_instruction_chain = False
+        remainder = "".join(retained)
         remainder = re.sub(r"[\s.,;:!?&]+", " ", remainder).strip().casefold()
         remainder = re.sub(r"^(?:(?:and|also)\s+)+|(?:(?:and|also)\s*)+$", "", remainder).strip()
         if remainder:

@@ -233,12 +233,33 @@ def _verify_operations(candidate: PartialEvent, event_index: int, notice: str) -
     text = " ".join(evidence_contexts(evid, notice))
     established = _operation_set(text)
     proposed = set(candidate.affected_operations)
+    explicitly_open = _open_operation_set(text)
+    contradicted_open = proposed & explicitly_open
+    if contradicted_open:
+        raise SemanticVerificationError(
+            f"Event {event_index + 1} operation scope {sorted(contradicted_open)} is explicitly open in the source."
+        )
     if established and proposed != established:
         raise SemanticVerificationError(
             f"Event {event_index + 1} operation scope {sorted(proposed)} contradicts source scope {sorted(established)}."
         )
     return FieldVerification(field_name="affected_operations", proposed_value=sorted(proposed),
                              derived_value=sorted(established), evidence=evid, status="VERIFIED")
+
+
+def _open_operation_set(text: str) -> set[str]:
+    """Find explicit open status separately from unknown restriction wording."""
+    result = set()
+    for operation, noun in (("ARRIVAL", r"arrivals?"), ("DEPARTURE", r"departures?"),
+                            ("TRANSSHIPMENT", r"transshipments?")):
+        patterns = (
+            rf"\b{noun}\b.{{0,32}}\b(?:remain|remains|stay|stays|are|is)\s+open\b",
+            rf"\b{noun}\b.{{0,24}}\b(?:are|is)?\s*(?:not|never|no longer)\s+(?:closed|restricted|blocked)\b",
+            rf"\b(?:not|never|no longer)\b.{{0,32}}\b(?:closed|restricted|blocked)\b.{{0,24}}\b{noun}\b",
+        )
+        if any(re.search(pattern, text, re.I) for pattern in patterns):
+            result.add(operation)
+    return result
 
 
 _NUMBER_WORDS = {

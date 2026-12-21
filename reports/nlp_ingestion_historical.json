@@ -1,0 +1,53 @@
+{
+  "suite": "phase6-historical-ingestion-regressions-v1",
+  "split": "historical_regressions",
+  "method": "captured output replay; no provider calls",
+  "cases_expected": 4,
+  "cases_passed": 0,
+  "cases": [
+    {
+      "case_id": "D02",
+      "passed": false,
+      "expected_gate": "READY",
+      "actual_gate": "REJECT",
+      "events_match": false,
+      "preferences_match": true,
+      "provider_status": "FAILED",
+      "parse_status": "PROVIDER_FAILED",
+      "execution_decision": "REJECT"
+    },
+    {
+      "case_id": "D03",
+      "passed": false,
+      "expected_gate": "READY",
+      "actual_gate": "REJECT",
+      "events_match": false,
+      "preferences_match": true,
+      "provider_status": "FAILED",
+      "parse_status": "PROVIDER_FAILED",
+      "execution_decision": "REJECT"
+    },
+    {
+      "case_id": "D07",
+      "passed": false,
+      "expected_gate": "READY",
+      "actual_gate": "REJECT",
+      "events_match": false,
+      "preferences_match": false,
+      "provider_status": "FAILED",
+      "parse_status": "PROVIDER_FAILED",
+      "execution_decision": "REJECT"
+    },
+    {
+      "case_id": "D11",
+      "passed": false,
+      "expected_gate": "READY",
+      "actual_gate": "REJECT",
+      "events_match": false,
+      "preferences_match": true,
+      "provider_status": "FAILED",
+      "parse_status": "PROVIDER_FAILED",
+      "execution_decision": "REJECT"
+    }
+  ]
+}

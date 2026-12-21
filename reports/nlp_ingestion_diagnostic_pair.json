@@ -1,0 +1,187 @@
+{
+  "notice_case_id": "S01",
+  "notice": "Port Singapore is closed to arrivals from 2027-01-04T00:00Z until 2027-01-05T00:00Z.",
+  "historical_ledger_value_preserved": 60,
+  "calls": [
+    {
+      "call_number": 1,
+      "case_id": "S01",
+      "prompt_name": "original",
+      "reserved_at_utc": "2026-12-18T16:59:13.783776Z",
+      "provider_status": "SUCCEEDED",
+      "parse_status": "SUCCEEDED",
+      "actual_model": "gpt-5.4-mini-2026-03-17",
+      "model_usage": {
+        "input_tokens": 1267,
+        "output_tokens": 283,
+        "total_tokens": 1550,
+        "observed_attempts": 1
+      },
+      "latency_seconds": 3.891239600001427,
+      "prompt_sha256": "72fffc4c49fffe8c3828aadc6b29bc58c17a4062dfe343962d80a6a4baada8bf",
+      "schema_version": "3.0",
+      "generation_settings": {
+        "temperature": 0.0,
+        "timeout_seconds": 60.0,
+        "max_output_tokens": 4000,
+        "reasoning_effort": "none",
+        "provider_retries": 0,
+        "interpretation_attempts": 1,
+        "external_tracing": false
+      },
+      "offline_replay": {
+        "prompt_name": "original",
+        "configuration": "A",
+        "replay_status": "READY",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "semantic_validation_status": "PASSED",
+        "task_success": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "event_extraction_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "field_accuracy": {
+          "correct": 5,
+          "total": 5,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "tokens": {
+          "input": 1267,
+          "output": 283,
+          "total": 1550
+        },
+        "latency": {
+          "count": 1,
+          "mean": 3.891239600001427,
+          "median": 3.891239600001427
+        },
+        "case_row": {
+          "case_id": "S01",
+          "category": "standard",
+          "provider_status": "SUCCEEDED",
+          "parse_status": "SUCCEEDED",
+          "raw_event_exact": false,
+          "normalized_event_exact": true,
+          "normalized_interpretation_exact": true,
+          "execution_decision": "READY",
+          "expected_decision": "READY",
+          "gate_correct": true,
+          "false_acceptance": true,
+          "false_rejection": false,
+          "false_rejection_trial": false,
+          "field_correct": 5,
+          "field_total": 5,
+          "entity_correct": 1,
+          "entity_total": 1,
+          "preference_correct": true,
+          "missing_information_correct": true,
+          "clarification_correct": false,
+          "unsupported_correct": true,
+          "task_success": false
+        }
+      },
+      "status": "FAIL_EXACT_EXTRACTION"
+    },
+    {
+      "call_number": 2,
+      "case_id": "S01",
+      "prompt_name": "revised",
+      "reserved_at_utc": "2026-12-18T17:09:13.073147Z",
+      "provider_status": "SUCCEEDED",
+      "parse_status": "SUCCEEDED",
+      "actual_model": "gpt-5.4-mini-2026-03-17",
+      "model_usage": {
+        "input_tokens": 3837,
+        "output_tokens": 170,
+        "total_tokens": 4007,
+        "observed_attempts": 1
+      },
+      "latency_seconds": 2.3027594999985013,
+      "prompt_sha256": "424325aed066a8189035ec53fb2bcb8f40d49e49969c65a7433fdc54cbe8489f",
+      "schema_version": "3.0",
+      "generation_settings": {
+        "temperature": 0.0,
+        "timeout_seconds": 60.0,
+        "max_output_tokens": 4000,
+        "reasoning_effort": "none",
+        "provider_retries": 0,
+        "interpretation_attempts": 1,
+        "external_tracing": false
+      },
+      "offline_replay": {
+        "prompt_name": "revised",
+        "configuration": "D",
+        "replay_status": "READY",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "semantic_validation_status": "PASSED",
+        "task_success": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "event_extraction_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 5,
+          "total": 5,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "tokens": {
+          "input": 3837,
+          "output": 170,
+          "total": 4007
+        },
+        "latency": {
+          "count": 1,
+          "mean": 2.3027594999985013,
+          "median": 2.3027594999985013
+        },
+        "case_row": {
+          "case_id": "S01",
+          "category": "standard",
+          "provider_status": "SUCCEEDED",
+          "parse_status": "SUCCEEDED",
+          "raw_event_exact": true,
+          "normalized_event_exact": true,
+          "normalized_interpretation_exact": true,
+          "execution_decision": "READY",
+          "expected_decision": "READY",
+          "gate_correct": true,
+          "false_acceptance": false,
+          "false_rejection": false,
+          "false_rejection_trial": true,
+          "field_correct": 5,
+          "field_total": 5,
+          "entity_correct": 1,
+          "entity_total": 1,
+          "preference_correct": true,
+          "missing_information_correct": true,
+          "clarification_correct": false,
+          "unsupported_correct": true,
+          "task_success": true
+        }
+      }
+    }
+  ],
+  "stop_reason": "Diagnostic pair completed; no further cases were sent."
+}

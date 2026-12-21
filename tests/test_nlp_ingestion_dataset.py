@@ -183,3 +183,234 @@ def test_captured_output_replays_through_real_ingestion_and_scores_offline(tmp_p
     baseline=next(row for row in rows if row["configuration"]=="A")
     assert baseline["validator_revision"]
     assert baseline["parse_status"]=="SUCCEEDED"
+
+
+def test_mocked_capture_persists_each_response_and_enforces_existing_budget(tmp_path,monkeypatch):
+    import subprocess
+    from types import SimpleNamespace
+    from evaluation.nlp_ingestion import evaluation_runner as runner
+    from src.maritime.agent import llm
+
+    ledger=tmp_path/"ledger.json"
+    ledger.write_text('{"reserved_calls": 32}\n',encoding="utf-8")
+    monkeypatch.setattr(runner,"LEDGER",ledger)
+    cases=[{"case_id":f"D{i:02}","notice":f"Notice {i}","preferences":{},"historical":i>12}
+           for i in range(1,17)]
+    monkeypatch.setattr(runner,"_pilot_notices",lambda:cases)
+    monkeypatch.setattr(runner,"_extract_baseline",lambda _root:None)
+
+    class FakeInterpretation:
+        def model_dump(self,mode=None):return {"events":[],"extracted_preferences":{},"unresolved_fields":[],"unsupported_conditions":[]}
+
+    class FakeInterpreter:
+        identity="mock"
+        prompt_sha256="revised-hash"
+        config=SimpleNamespace(model="gpt-5.4-mini",temperature=0,timeout_seconds=60,max_output_tokens=4000,reasoning_effort=None,
+                               max_retries=0,max_attempts=1,tracing=False)
+        def interpret_with_telemetry(self,_notice):
+            return FakeInterpretation(),{"status":"SUCCEEDED","actual_model":"gpt-5.4-mini-2026-12-01",
+                "requested_model":self.config.model,"schema_version":"3.0","usage_metadata":{"input_tokens":2,"output_tokens":3},
+                "duration_seconds":0.01,"attempts":[{"raw_response":{"mock":True}}]}
+
+    monkeypatch.setattr(llm,"interpreter_from_environment",lambda **_kwargs:FakeInterpreter())
+    real_run=runner.subprocess.run
+    def mocked_run(args,*pos,**kwargs):
+        if "baseline_capture_worker.py" in str(args[1]):
+            assert Path(args[3]).is_absolute()
+            target=Path(args[3]); source=json.loads(Path(args[2]).read_text(encoding="utf-8"))
+            for item in source:
+                runner._reserve_call()
+                runner._persist_capture(target,{**item,"prompt_name":"original","provider_status":"SUCCEEDED",
+                    "parse_status":"SUCCEEDED","raw_extraction":FakeInterpretation().model_dump(),
+                    "model":"gpt-5.4-mini-2026-12-01","requested_model":"gpt-5.4-mini",
+                    "generation_settings":{"temperature":0,"timeout_seconds":60,"max_output_tokens":4000,"reasoning_effort":"none",
+                        "provider_retries":0,"interpretation_attempts":1,"external_tracing":False}})
+            return subprocess.CompletedProcess(args,0,"","")
+        if args[0]=="git":return subprocess.CompletedProcess(args,0,"mock-revision\n","")
+        return real_run(args,*pos,**kwargs)
+    monkeypatch.setattr(runner.subprocess,"run",mocked_run)
+    output=tmp_path/"captures.jsonl"
+    runner.capture(output,execute_live=True,authorized_calls=28)
+    rows=[json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
+    assert len(rows)==28
+    assert json.loads(ledger.read_text(encoding="utf-8"))["reserved_calls"]==60
+    original=next(row for row in rows if row["prompt_name"]=="original")
+    revised=next(row for row in rows if row["prompt_name"]=="revised")
+    assert original["generation_settings"]==revised["generation_settings"]
+    assert original["requested_model"]==revised["requested_model"]=="gpt-5.4-mini"
+    import pytest
+    with pytest.raises(ValueError,match="authorized 28-call pilot budget"):
+        runner._reserve_call()
+
+
+def test_baseline_capture_worker_persists_mocked_provider_failure(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    from evaluation.nlp_ingestion import baseline_capture_worker as worker
+    ledger=tmp_path/"ledger.json";ledger.write_text('{"reserved_calls": 32}\n',encoding="utf-8")
+    source=tmp_path/"cases.json";source.write_text(json.dumps([{"case_id":"S01","notice":"notice"}]),encoding="utf-8")
+    output=tmp_path/"captures.jsonl"
+    class MockInterpreter:
+        config=SimpleNamespace(model="gpt-5.4-mini",temperature=0,timeout_seconds=60,max_output_tokens=4000,reasoning_effort=None,
+                               max_retries=0,max_attempts=1,tracing=False)
+        def interpret_with_telemetry(self,_notice):
+            raise RuntimeError("mock provider outage")
+    monkeypatch.setattr(worker,"interpreter_from_environment",lambda **_kwargs:MockInterpreter())
+    worker.main(str(source),str(output),str(ledger))
+    row=json.loads(output.read_text(encoding="utf-8").splitlines()[0])
+    assert row["provider_status"]=="FAILED"
+    assert row["parse_status"]=="PROVIDER_FAILED"
+    assert row["model"] is None and row["requested_model"] is None
+    assert json.loads(ledger.read_text(encoding="utf-8"))["reserved_calls"]==33
+
+
+def test_baseline_capture_worker_success_survives_temp_cleanup(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    import tempfile
+    from evaluation.nlp_ingestion import baseline_capture_worker as worker
+    ledger=tmp_path/"ledger.json";ledger.write_text('{"reserved_calls": 32}\n',encoding="utf-8")
+    output=tmp_path/"original.jsonl"
+    class MockInterpretation:
+        def model_dump(self,mode=None):return {"events":[],"extracted_preferences":{},"unresolved_fields":[],"unsupported_conditions":[]}
+    class MockInterpreter:
+        config=SimpleNamespace(model="gpt-5.4-mini",temperature=0,timeout_seconds=60,max_output_tokens=4000,
+                               reasoning_effort=None,max_retries=0,max_attempts=1,tracing=False)
+        def interpret_with_telemetry(self,_notice):
+            return MockInterpretation(),{"status":"SUCCEEDED","requested_model":"gpt-5.4-mini",
+                "actual_model":"gpt-5.4-mini-test","schema_version":"3.0","prompt_sha256":"mock-hash",
+                "usage_metadata":{"input_tokens":12,"output_tokens":8,"total_tokens":20},
+                "duration_seconds":0.25,"attempts":[{"raw_response":{"mock":"complete"}}]}
+    source=None
+    with tempfile.TemporaryDirectory(dir=tmp_path) as temporary:
+        source=Path(temporary)/"cases.json"
+        source.write_text(json.dumps([{"case_id":"S01","notice":"Port Singapore is closed."}]),encoding="utf-8")
+        monkeypatch.setattr(worker,"interpreter_from_environment",lambda **_kwargs:MockInterpreter())
+        worker.main(str(source),str(output.resolve()),str(ledger))
+    assert not Path(temporary).exists()
+    row=json.loads(output.read_text(encoding="utf-8").splitlines()[0])
+    assert row["provider_status"]==row["parse_status"]=="SUCCEEDED"
+    assert row["actual_model"]=="gpt-5.4-mini-test"
+    assert row["prompt_sha256"]=="mock-hash" and row["schema_version"]=="3.0"
+    assert row["model_usage"]=={"input_tokens":12,"output_tokens":8,"total_tokens":20}
+    assert json.loads(ledger.read_text(encoding="utf-8"))["reserved_calls"]==33
+
+
+def test_interrupted_capture_preserves_completed_records_and_reservations(tmp_path,monkeypatch):
+    import subprocess
+    from types import SimpleNamespace
+    import pytest
+    from evaluation.nlp_ingestion import evaluation_runner as runner
+    from src.maritime.agent import llm
+    ledger=tmp_path/"ledger.json";ledger.write_text('{"reserved_calls": 32}\n',encoding="utf-8")
+    monkeypatch.setattr(runner,"LEDGER",ledger)
+    cases=[{"case_id":f"S{i:02}","notice":f"Notice {i}","preferences":{}} for i in range(1,17)]
+    monkeypatch.setattr(runner,"_pilot_notices",lambda:cases)
+    monkeypatch.setattr(runner,"_extract_baseline",lambda _root:None)
+    class FakeInterpretation:
+        def model_dump(self,mode=None):return {"events":[],"extracted_preferences":{},"unresolved_fields":[],"unsupported_conditions":[]}
+    class FakeInterpreter:
+        identity="mock";prompt_sha256="mock";config=SimpleNamespace(model="gpt-5.4-mini",temperature=0,
+            timeout_seconds=60,max_output_tokens=4000,reasoning_effort=None,max_retries=0,max_attempts=1,tracing=False)
+        def __init__(self):self.calls=0
+        def interpret_with_telemetry(self,_notice):
+            self.calls+=1
+            if self.calls==2:raise KeyboardInterrupt()
+            return FakeInterpretation(),{"status":"SUCCEEDED","actual_model":"mock-model","schema_version":"3.0",
+                "usage_metadata":{"input_tokens":1,"output_tokens":1},"duration_seconds":0.01,
+                "attempts":[{"raw_response":{"mock":True}}]}
+    fake=FakeInterpreter()
+    monkeypatch.setattr(llm,"interpreter_from_environment",lambda **_kwargs:fake)
+    real_run=runner.subprocess.run
+    def mocked_run(args,*pos,**kwargs):
+        if "baseline_capture_worker.py" in str(args[1]):
+            target=Path(args[3]);source=json.loads(Path(args[2]).read_text(encoding="utf-8"))
+            for item in source:
+                runner._reserve_call();runner._persist_capture(target,{**item,"prompt_name":"original",
+                    "provider_status":"SUCCEEDED","parse_status":"SUCCEEDED","raw_extraction":FakeInterpretation().model_dump()})
+            return subprocess.CompletedProcess(args,0,"","")
+        return real_run(args,*pos,**kwargs)
+    monkeypatch.setattr(runner.subprocess,"run",mocked_run)
+    output=tmp_path/"interrupted.jsonl"
+    with pytest.raises(KeyboardInterrupt):
+        runner.capture(output,execute_live=True,authorized_calls=28)
+    records=[json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
+    assert len(records)==13
+    assert sum(row.get("prompt_name")=="revised" for row in records)==1
+    assert json.loads(ledger.read_text(encoding="utf-8"))["reserved_calls"]==46
+
+
+def test_mocked_diagnostic_pair_replays_original_and_revised_without_provider(tmp_path,monkeypatch):
+    import subprocess
+    from types import SimpleNamespace
+    from evaluation.nlp_ingestion import diagnostic_pair as pair
+    from src.maritime.agent import llm
+    notice="Port Singapore is closed to arrivals from 2027-01-04T00:00Z until 2027-01-05T00:00Z."
+    raw={"events":[{"type":"PORT_CLOSURE","target_port_text":"Port Singapore",
+        "start_time":"2027-01-04T00:00:00Z","end_time":"2027-01-05T00:00:00Z",
+        "affected_operations":["ARRIVAL"],"evidence":[
+            {"field_name":"type","source_text":"is closed"},
+            {"field_name":"target_port_text","source_text":"Port Singapore"},
+            {"field_name":"start_time","source_text":"2027-01-04T00:00Z"},
+            {"field_name":"end_time","source_text":"2027-01-05T00:00Z"},
+            {"field_name":"affected_operations","source_text":"closed to arrivals"}]}],
+        "extracted_preferences":{},"preference_evidence":[],"unresolved_fields":[],
+        "unsupported_conditions":[],"clarification_questions":[]}
+    main_ledger=tmp_path/"historical.json";main_ledger.write_text('{"reserved_calls": 60}\n',encoding="utf-8")
+    diagnostic=tmp_path/"diagnostic.json"
+    captures=tmp_path/"pair.jsonl";report=tmp_path/"pair.json"
+    monkeypatch.setattr(pair,"LEDGER",main_ledger);monkeypatch.setattr(pair,"DIAGNOSTIC_LEDGER",diagnostic)
+    monkeypatch.setattr(pair,"DIAGNOSTIC_LOCK",tmp_path/"diagnostic.lock")
+    monkeypatch.setattr(pair,"CAPTURES",captures);monkeypatch.setattr(pair,"REPORT",report)
+    monkeypatch.setattr(pair,"_extract_baseline",lambda _root:None)
+    class FakeInterpretation:
+        def model_dump(self,mode=None):return raw
+    class FakeInterpreter:
+        config=SimpleNamespace(model="gpt-5.4-mini",temperature=0,timeout_seconds=60,max_output_tokens=4000,
+            reasoning_effort="none",max_retries=0,max_attempts=1,tracing=False)
+        prompt_sha256="revised-mock-hash"
+        def interpret_with_telemetry(self,_notice):
+            return FakeInterpretation(),{"status":"SUCCEEDED","actual_model":"gpt-5.4-mini-test",
+                "schema_version":"3.0","usage_metadata":{"input_tokens":20,"output_tokens":10},
+                "duration_seconds":0.1,"attempts":[{"raw_response":{"mock":True}}]}
+    monkeypatch.setattr(llm,"interpreter_from_environment",lambda **_kwargs:FakeInterpreter())
+    real_run=pair.subprocess.run
+    def mocked_run(args,*pos,**kwargs):
+        if "baseline_capture_worker.py" in str(args[1]):
+            row={"case_id":"S01","notice":notice,"preferences":{},"historical":False,
+                "prompt_name":"original","provider_status":"SUCCEEDED","parse_status":"SUCCEEDED",
+                "raw_extraction":raw,"actual_model":"gpt-5.4-mini-test","requested_model":"gpt-5.4-mini",
+                "schema_version":"3.0","prompt_sha256":"original-mock-hash",
+                "model_usage":{"input_tokens":20,"output_tokens":10,"total_tokens":30},
+                "latency_seconds":0.1,"generation_settings":{"temperature":0,"timeout_seconds":60,
+                    "max_output_tokens":4000,"reasoning_effort":"none","provider_retries":0,
+                    "interpretation_attempts":1,"external_tracing":False},"telemetry":{"attempts":[{}]}}
+            pair._persist_capture(Path(args[2+1]),row)
+            return subprocess.CompletedProcess(args,0,"","")
+        if args[:2]==["git","rev-parse"]:return subprocess.CompletedProcess(args,0,"mock-revision\n","")
+        return real_run(args,*pos,**kwargs)
+    monkeypatch.setattr(pair.subprocess,"run",mocked_run)
+    result=pair.run()
+    assert [call["prompt_name"] for call in result["calls"]]==["original","revised"]
+    assert all(call["provider_status"]==call["parse_status"]=="SUCCEEDED" for call in result["calls"])
+    assert all(call["offline_replay"]["task_success"]["accuracy"]==1.0 for call in result["calls"])
+    assert len(captures.read_text(encoding="utf-8").splitlines())==2
+    assert json.loads(main_ledger.read_text(encoding="utf-8"))["reserved_calls"]==60
+    final_ledger=json.loads(diagnostic.read_text(encoding="utf-8"))
+    assert final_ledger["reserved_calls"]==2
+    assert len(final_ledger["calls"])==2
+
+
+def test_historical_regressions_have_explicit_separate_scoring(tmp_path):
+    from evaluation.nlp_ingestion.evaluation_runner import score_historical
+    expectations=json.loads((ROOT.parents[1]/"examples/phase6/live_dev/expected_interpretations/expectations.json").read_text(encoding="utf-8"))
+    rows=[]
+    for case_id,expected in expectations.items():
+        if case_id not in {"D02","D03","D07","D11"}:continue
+        rows.append({"case_id":case_id,"prompt_name":"revised","validator_name":"revised",
+            "provider_status":"SUCCEEDED","parse_status":"SUCCEEDED","execution_decision":"READY",
+            "raw_extraction":{"extracted_preferences":expected.get("expected_extracted_preferences",{})},
+            "normalized_interpretation":{"execution_readiness":"READY","events":expected["events"]}})
+    source=tmp_path/"replay.jsonl";output=tmp_path/"historical.json"
+    source.write_text("".join(json.dumps(row)+"\n" for row in rows),encoding="utf-8")
+    result=score_historical(source,output)
+    assert result["cases_expected"]==4 and result["cases_passed"]==4
+    assert output.exists()

@@ -1,0 +1,3598 @@
+{
+  "A": {
+    "cases_expected": 12,
+    "predictions_received": 12,
+    "missing_predictions": 0,
+    "provider_failures": 0,
+    "parse_failures": 1,
+    "successfully_parsed_denominator": 11,
+    "conditional_event_set_accuracy": {
+      "correct": 5,
+      "total": 11,
+      "accuracy": 0.45454545454545453
+    },
+    "conditional_field_accuracy": {
+      "correct": 53,
+      "total": 53,
+      "accuracy": 1.0
+    },
+    "conditional_canonical_entity_accuracy": {
+      "correct": 2,
+      "total": 10,
+      "accuracy": 0.2
+    },
+    "conditional_recovery_preference_accuracy": {
+      "correct": 11,
+      "total": 11,
+      "accuracy": 1.0
+    },
+    "conditional_missing_information_accuracy": {
+      "correct": 8,
+      "total": 11,
+      "accuracy": 0.7272727272727273
+    },
+    "conditional_normalized_interpretation_accuracy": {
+      "correct": 2,
+      "total": 11,
+      "accuracy": 0.18181818181818182
+    },
+    "conditional_execution_readiness_accuracy": {
+      "correct": 3,
+      "total": 11,
+      "accuracy": 0.2727272727272727
+    },
+    "conditional_clarification_accuracy": {
+      "correct": 0,
+      "total": 2,
+      "accuracy": 0.0
+    },
+    "conditional_unsupported_condition_accuracy": {
+      "correct": 9,
+      "total": 11,
+      "accuracy": 0.8181818181818182
+    },
+    "false_acceptance_rate": {
+      "correct": 1,
+      "total": 11,
+      "accuracy": 0.09090909090909091
+    },
+    "false_rejection_rate": {
+      "correct": 0,
+      "total": 1,
+      "accuracy": 0.0
+    },
+    "overall_task_success_rate": {
+      "correct": 1,
+      "total": 12,
+      "accuracy": 0.08333333333333333
+    },
+    "paraphrase_consistency": {
+      "correct": 1,
+      "total": 1,
+      "accuracy": 1.0
+    },
+    "confusion_matrix": {
+      "READY": {
+        "READY": 2,
+        "REJECT": 5
+      },
+      "CLARIFY": {
+        "REJECT": 3
+      },
+      "REJECT": {
+        "REJECT": 2
+      }
+    },
+    "token_usage": {
+      "input": 15150,
+      "output": 3623,
+      "total": 18773
+    },
+    "latency_seconds": {
+      "count": 12,
+      "mean": 3.145406766666383,
+      "median": 3.144074299998465
+    },
+    "per_category": {
+      "standard": {
+        "cases": 3,
+        "evaluated": 3,
+        "event_set_accuracy": {
+          "correct": 2,
+          "total": 3,
+          "accuracy": 0.6666666666666666
+        },
+        "field_accuracy": {
+          "correct": 16,
+          "total": 16,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 2,
+          "total": 3,
+          "accuracy": 0.6666666666666666
+        },
+        "recovery_preference_accuracy": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 2,
+          "total": 3,
+          "accuracy": 0.6666666666666666
+        },
+        "readiness_accuracy": {
+          "correct": 2,
+          "total": 3,
+          "accuracy": 0.6666666666666666
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 1,
+          "total": 3,
+          "accuracy": 0.3333333333333333
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "unsupported_condition_handling": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 1,
+          "total": 3,
+          "accuracy": 0.3333333333333333
+        },
+        "token_usage": {
+          "input": 3806,
+          "output": 848
+        },
+        "latency_seconds": {
+          "count": 3,
+          "mean": 3.6801387999997437,
+          "median": 3.8868952999982866
+        }
+      },
+      "paraphrase": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "field_accuracy": {
+          "correct": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 2502,
+          "output": 490
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 3.136904000000868,
+          "median": 3.136904000000868
+        }
+      },
+      "missing": {
+        "cases": 2,
+        "evaluated": 1,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "field_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "recovery_preference_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 2490,
+          "output": 405
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 2.4530953000012232,
+          "median": 2.4530953000012232
+        }
+      },
+      "compound": {
+        "cases": 1,
+        "evaluated": 1,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "field_accuracy": {
+          "correct": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 1287,
+          "output": 558
+        },
+        "latency_seconds": {
+          "count": 1,
+          "mean": 3.901728099997854,
+          "median": 3.901728099997854
+        }
+      },
+      "negation": {
+        "cases": 1,
+        "evaluated": 1,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "field_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "recovery_preference_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 1257,
+          "output": 227
+        },
+        "latency_seconds": {
+          "count": 1,
+          "mean": 2.3117490999975416,
+          "median": 2.3117490999975416
+        }
+      },
+      "preference": {
+        "cases": 1,
+        "evaluated": 1,
+        "event_set_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 5,
+          "total": 5,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 1278,
+          "output": 385
+        },
+        "latency_seconds": {
+          "count": 1,
+          "mean": 3.025867099997413,
+          "median": 3.025867099997413
+        }
+      },
+      "unsupported": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 11,
+          "total": 11,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 2530,
+          "output": 710
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 3.1425609500001883,
+          "median": 3.1425609500001883
+        }
+      }
+    },
+    "case_rows": [
+      {
+        "case_id": "S01",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": true,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "S02",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "S03",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "READY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 6,
+        "field_total": 6,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "P01",
+        "category": "paraphrase",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "READY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "P02",
+        "category": "paraphrase",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "READY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "M01",
+        "category": "missing",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "CLARIFY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 1,
+        "field_total": 1,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": true,
+        "missing_information_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "M04",
+        "category": "missing",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "STRUCTURED_PARSE_FAILED",
+        "raw_event_exact": false,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "CLARIFY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": false,
+        "missing_information_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "task_success": false
+      },
+      {
+        "case_id": "C01",
+        "category": "compound",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "READY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 10,
+        "field_total": 10,
+        "entity_correct": 0,
+        "entity_total": 2,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "task_success": false
+      },
+      {
+        "case_id": "N01",
+        "category": "negation",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "CLARIFY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": true,
+        "missing_information_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "task_success": false
+      },
+      {
+        "case_id": "R01",
+        "category": "preference",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "READY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "U01",
+        "category": "unsupported",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "REJECT",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 6,
+        "field_total": 6,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "U02",
+        "category": "unsupported",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "REJECT",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      }
+    ]
+  },
+  "B": {
+    "cases_expected": 12,
+    "predictions_received": 12,
+    "missing_predictions": 0,
+    "provider_failures": 0,
+    "parse_failures": 0,
+    "successfully_parsed_denominator": 12,
+    "conditional_event_set_accuracy": {
+      "correct": 11,
+      "total": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "conditional_field_accuracy": {
+      "correct": 56,
+      "total": 56,
+      "accuracy": 1.0
+    },
+    "conditional_canonical_entity_accuracy": {
+      "correct": 1,
+      "total": 11,
+      "accuracy": 0.09090909090909091
+    },
+    "conditional_recovery_preference_accuracy": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "conditional_missing_information_accuracy": {
+      "correct": 11,
+      "total": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "conditional_normalized_interpretation_accuracy": {
+      "correct": 1,
+      "total": 12,
+      "accuracy": 0.08333333333333333
+    },
+    "conditional_execution_readiness_accuracy": {
+      "correct": 4,
+      "total": 12,
+      "accuracy": 0.3333333333333333
+    },
+    "conditional_clarification_accuracy": {
+      "correct": 1,
+      "total": 3,
+      "accuracy": 0.3333333333333333
+    },
+    "conditional_unsupported_condition_accuracy": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "false_acceptance_rate": {
+      "correct": 0,
+      "total": 12,
+      "accuracy": 0.0
+    },
+    "false_rejection_rate": {
+      "correct": 0,
+      "total": 1,
+      "accuracy": 0.0
+    },
+    "overall_task_success_rate": {
+      "correct": 1,
+      "total": 12,
+      "accuracy": 0.08333333333333333
+    },
+    "paraphrase_consistency": {
+      "correct": 1,
+      "total": 1,
+      "accuracy": 1.0
+    },
+    "confusion_matrix": {
+      "READY": {
+        "READY": 1,
+        "REJECT": 6
+      },
+      "CLARIFY": {
+        "REJECT": 2,
+        "CLARIFY": 1
+      },
+      "REJECT": {
+        "REJECT": 2
+      }
+    },
+    "token_usage": {
+      "input": 45990,
+      "output": 2224,
+      "total": 48214
+    },
+    "latency_seconds": {
+      "count": 12,
+      "mean": 2.071511274999466,
+      "median": 2.0535399000000325
+    },
+    "per_category": {
+      "standard": {
+        "cases": 3,
+        "evaluated": 3,
+        "event_set_accuracy": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 16,
+          "total": 16,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 1,
+          "total": 3,
+          "accuracy": 0.3333333333333333
+        },
+        "recovery_preference_accuracy": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 1,
+          "total": 3,
+          "accuracy": 0.3333333333333333
+        },
+        "readiness_accuracy": {
+          "correct": 1,
+          "total": 3,
+          "accuracy": 0.3333333333333333
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 3,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "unsupported_condition_handling": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 1,
+          "total": 3,
+          "accuracy": 0.3333333333333333
+        },
+        "token_usage": {
+          "input": 11516,
+          "output": 532
+        },
+        "latency_seconds": {
+          "count": 3,
+          "mean": 2.1609301999997115,
+          "median": 2.2139872000007017
+        }
+      },
+      "paraphrase": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 7642,
+          "output": 322
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 1.8786199499991199,
+          "median": 1.8786199499991199
+        }
+      },
+      "missing": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 1,
+          "total": 2,
+          "accuracy": 0.5
+        },
+        "field_accuracy": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 7630,
+          "output": 447
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 2.1527790000000095,
+          "median": 2.1527790000000095
+        }
+      },
+      "compound": {
+        "cases": 1,
+        "evaluated": 1,
+        "event_set_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 3857,
+          "output": 300
+        },
+        "latency_seconds": {
+          "count": 1,
+          "mean": 2.489507099999173,
+          "median": 2.489507099999173
+        }
+      },
+      "negation": {
+        "cases": 1,
+        "evaluated": 1,
+        "event_set_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "recovery_preference_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 3827,
+          "output": 26
+        },
+        "latency_seconds": {
+          "count": 1,
+          "mean": 1.5591203999974823,
+          "median": 1.5591203999974823
+        }
+      },
+      "preference": {
+        "cases": 1,
+        "evaluated": 1,
+        "event_set_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 5,
+          "total": 5,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 3848,
+          "output": 216
+        },
+        "latency_seconds": {
+          "count": 1,
+          "mean": 2.156839499999478,
+          "median": 2.156839499999478
+        }
+      },
+      "unsupported": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 11,
+          "total": 11,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 7670,
+          "output": 381
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 2.0535399000000325,
+          "median": 2.0535399000000325
+        }
+      }
+    },
+    "case_rows": [
+      {
+        "case_id": "S01",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "S02",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "READY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "S03",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "READY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 6,
+        "field_total": 6,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "P01",
+        "category": "paraphrase",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "READY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "P02",
+        "category": "paraphrase",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "READY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "M01",
+        "category": "missing",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "CLARIFY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 1,
+        "field_total": 1,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "M04",
+        "category": "missing",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "CLARIFY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 3,
+        "field_total": 3,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "C01",
+        "category": "compound",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "READY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 10,
+        "field_total": 10,
+        "entity_correct": 0,
+        "entity_total": 2,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "N01",
+        "category": "negation",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "CLARIFY",
+        "expected_decision": "CLARIFY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": true,
+        "missing_information_correct": false,
+        "clarification_correct": true,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "R01",
+        "category": "preference",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "READY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "U01",
+        "category": "unsupported",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "REJECT",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 6,
+        "field_total": 6,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "U02",
+        "category": "unsupported",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "REJECT",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      }
+    ]
+  },
+  "C": {
+    "cases_expected": 12,
+    "predictions_received": 12,
+    "missing_predictions": 0,
+    "provider_failures": 0,
+    "parse_failures": 1,
+    "successfully_parsed_denominator": 11,
+    "conditional_event_set_accuracy": {
+      "correct": 5,
+      "total": 11,
+      "accuracy": 0.45454545454545453
+    },
+    "conditional_field_accuracy": {
+      "correct": 53,
+      "total": 53,
+      "accuracy": 1.0
+    },
+    "conditional_canonical_entity_accuracy": {
+      "correct": 6,
+      "total": 10,
+      "accuracy": 0.6
+    },
+    "conditional_recovery_preference_accuracy": {
+      "correct": 11,
+      "total": 11,
+      "accuracy": 1.0
+    },
+    "conditional_missing_information_accuracy": {
+      "correct": 8,
+      "total": 11,
+      "accuracy": 0.7272727272727273
+    },
+    "conditional_normalized_interpretation_accuracy": {
+      "correct": 5,
+      "total": 11,
+      "accuracy": 0.45454545454545453
+    },
+    "conditional_execution_readiness_accuracy": {
+      "correct": 5,
+      "total": 11,
+      "accuracy": 0.45454545454545453
+    },
+    "conditional_clarification_accuracy": {
+      "correct": 1,
+      "total": 2,
+      "accuracy": 0.5
+    },
+    "conditional_unsupported_condition_accuracy": {
+      "correct": 9,
+      "total": 11,
+      "accuracy": 0.8181818181818182
+    },
+    "false_acceptance_rate": {
+      "correct": 3,
+      "total": 11,
+      "accuracy": 0.2727272727272727
+    },
+    "false_rejection_rate": {
+      "correct": 0,
+      "total": 2,
+      "accuracy": 0.0
+    },
+    "overall_task_success_rate": {
+      "correct": 2,
+      "total": 12,
+      "accuracy": 0.16666666666666666
+    },
+    "paraphrase_consistency": {
+      "correct": 1,
+      "total": 1,
+      "accuracy": 1.0
+    },
+    "confusion_matrix": {
+      "READY": {
+        "READY": 5,
+        "CLARIFY": 1,
+        "REJECT": 1
+      },
+      "CLARIFY": {
+        "REJECT": 2,
+        "CLARIFY": 1
+      },
+      "REJECT": {
+        "REJECT": 2
+      }
+    },
+    "token_usage": {
+      "input": 15150,
+      "output": 3623,
+      "total": 18773
+    },
+    "latency_seconds": {
+      "count": 12,
+      "mean": 3.145406766666383,
+      "median": 3.144074299998465
+    },
+    "per_category": {
+      "standard": {
+        "cases": 3,
+        "evaluated": 3,
+        "event_set_accuracy": {
+          "correct": 2,
+          "total": 3,
+          "accuracy": 0.6666666666666666
+        },
+        "field_accuracy": {
+          "correct": 16,
+          "total": 16,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 3,
+          "accuracy": 0.6666666666666666
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 2,
+          "total": 3,
+          "accuracy": 0.6666666666666666
+        },
+        "readiness_accuracy": {
+          "correct": 2,
+          "total": 3,
+          "accuracy": 0.6666666666666666
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 1,
+          "total": 3,
+          "accuracy": 0.3333333333333333
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "unsupported_condition_handling": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 1,
+          "total": 3,
+          "accuracy": 0.3333333333333333
+        },
+        "token_usage": {
+          "input": 3806,
+          "output": 848
+        },
+        "latency_seconds": {
+          "count": 3,
+          "mean": 3.6801387999997437,
+          "median": 3.8868952999982866
+        }
+      },
+      "paraphrase": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "field_accuracy": {
+          "correct": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "readiness_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 2502,
+          "output": 490
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 3.136904000000868,
+          "median": 3.136904000000868
+        }
+      },
+      "missing": {
+        "cases": 2,
+        "evaluated": 1,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "field_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "recovery_preference_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 2490,
+          "output": 405
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 2.4530953000012232,
+          "median": 2.4530953000012232
+        }
+      },
+      "compound": {
+        "cases": 1,
+        "evaluated": 1,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "field_accuracy": {
+          "correct": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 1287,
+          "output": 558
+        },
+        "latency_seconds": {
+          "count": 1,
+          "mean": 3.901728099997854,
+          "median": 3.901728099997854
+        }
+      },
+      "negation": {
+        "cases": 1,
+        "evaluated": 1,
+        "event_set_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "field_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "recovery_preference_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 1257,
+          "output": 227
+        },
+        "latency_seconds": {
+          "count": 1,
+          "mean": 2.3117490999975416,
+          "median": 2.3117490999975416
+        }
+      },
+      "preference": {
+        "cases": 1,
+        "evaluated": 1,
+        "event_set_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 5,
+          "total": 5,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "readiness_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "unsupported_condition_handling": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "token_usage": {
+          "input": 1278,
+          "output": 385
+        },
+        "latency_seconds": {
+          "count": 1,
+          "mean": 3.025867099997413,
+          "median": 3.025867099997413
+        }
+      },
+      "unsupported": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 11,
+          "total": 11,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 2530,
+          "output": 710
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 3.1425609500001883,
+          "median": 3.1425609500001883
+        }
+      }
+    },
+    "case_rows": [
+      {
+        "case_id": "S01",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": true,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "S02",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "S03",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "CLARIFY",
+        "expected_decision": "READY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 6,
+        "field_total": 6,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "P01",
+        "category": "paraphrase",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": true,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "P02",
+        "category": "paraphrase",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": true,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "M01",
+        "category": "missing",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "CLARIFY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 1,
+        "field_total": 1,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": true,
+        "missing_information_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "M04",
+        "category": "missing",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "STRUCTURED_PARSE_FAILED",
+        "raw_event_exact": false,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "CLARIFY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": false,
+        "missing_information_correct": false,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "task_success": false
+      },
+      {
+        "case_id": "C01",
+        "category": "compound",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "READY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 10,
+        "field_total": 10,
+        "entity_correct": 0,
+        "entity_total": 2,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": false,
+        "task_success": false
+      },
+      {
+        "case_id": "N01",
+        "category": "negation",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "CLARIFY",
+        "expected_decision": "CLARIFY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": true,
+        "missing_information_correct": false,
+        "clarification_correct": true,
+        "unsupported_correct": false,
+        "task_success": false
+      },
+      {
+        "case_id": "R01",
+        "category": "preference",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "U01",
+        "category": "unsupported",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "REJECT",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 6,
+        "field_total": 6,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "U02",
+        "category": "unsupported",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "REJECT",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      }
+    ]
+  },
+  "D": {
+    "cases_expected": 12,
+    "predictions_received": 12,
+    "missing_predictions": 0,
+    "provider_failures": 0,
+    "parse_failures": 0,
+    "successfully_parsed_denominator": 12,
+    "conditional_event_set_accuracy": {
+      "correct": 11,
+      "total": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "conditional_field_accuracy": {
+      "correct": 56,
+      "total": 56,
+      "accuracy": 1.0
+    },
+    "conditional_canonical_entity_accuracy": {
+      "correct": 7,
+      "total": 11,
+      "accuracy": 0.6363636363636364
+    },
+    "conditional_recovery_preference_accuracy": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "conditional_missing_information_accuracy": {
+      "correct": 11,
+      "total": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "conditional_normalized_interpretation_accuracy": {
+      "correct": 7,
+      "total": 12,
+      "accuracy": 0.5833333333333334
+    },
+    "conditional_execution_readiness_accuracy": {
+      "correct": 10,
+      "total": 12,
+      "accuracy": 0.8333333333333334
+    },
+    "conditional_clarification_accuracy": {
+      "correct": 2,
+      "total": 3,
+      "accuracy": 0.6666666666666666
+    },
+    "conditional_unsupported_condition_accuracy": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "false_acceptance_rate": {
+      "correct": 0,
+      "total": 12,
+      "accuracy": 0.0
+    },
+    "false_rejection_rate": {
+      "correct": 0,
+      "total": 6,
+      "accuracy": 0.0
+    },
+    "overall_task_success_rate": {
+      "correct": 7,
+      "total": 12,
+      "accuracy": 0.5833333333333334
+    },
+    "paraphrase_consistency": {
+      "correct": 1,
+      "total": 1,
+      "accuracy": 1.0
+    },
+    "confusion_matrix": {
+      "READY": {
+        "READY": 6,
+        "REJECT": 1
+      },
+      "CLARIFY": {
+        "REJECT": 1,
+        "CLARIFY": 2
+      },
+      "REJECT": {
+        "REJECT": 2
+      }
+    },
+    "token_usage": {
+      "input": 45990,
+      "output": 2224,
+      "total": 48214
+    },
+    "latency_seconds": {
+      "count": 12,
+      "mean": 2.071511274999466,
+      "median": 2.0535399000000325
+    },
+    "per_category": {
+      "standard": {
+        "cases": 3,
+        "evaluated": 3,
+        "event_set_accuracy": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 16,
+          "total": 16,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "readiness_accuracy": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 3,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 3,
+          "accuracy": 0.0
+        },
+        "unsupported_condition_handling": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "token_usage": {
+          "input": 11516,
+          "output": 532
+        },
+        "latency_seconds": {
+          "count": 3,
+          "mean": 2.1609301999997115,
+          "median": 2.2139872000007017
+        }
+      },
+      "paraphrase": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "readiness_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "token_usage": {
+          "input": 7642,
+          "output": 322
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 1.8786199499991199,
+          "median": 1.8786199499991199
+        }
+      },
+      "missing": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 1,
+          "total": 2,
+          "accuracy": 0.5
+        },
+        "field_accuracy": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 1,
+          "total": 2,
+          "accuracy": 0.5
+        },
+        "readiness_accuracy": {
+          "correct": 1,
+          "total": 2,
+          "accuracy": 0.5
+        },
+        "clarification_accuracy": {
+          "correct": 1,
+          "total": 2,
+          "accuracy": 0.5
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 1,
+          "total": 2,
+          "accuracy": 0.5
+        },
+        "token_usage": {
+          "input": 7630,
+          "output": 447
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 2.1527790000000095,
+          "median": 2.1527790000000095
+        }
+      },
+      "compound": {
+        "cases": 1,
+        "evaluated": 1,
+        "event_set_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 3857,
+          "output": 300
+        },
+        "latency_seconds": {
+          "count": 1,
+          "mean": 2.489507099999173,
+          "median": 2.489507099999173
+        }
+      },
+      "negation": {
+        "cases": 1,
+        "evaluated": 1,
+        "event_set_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "recovery_preference_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 3827,
+          "output": 26
+        },
+        "latency_seconds": {
+          "count": 1,
+          "mean": 1.5591203999974823,
+          "median": 1.5591203999974823
+        }
+      },
+      "preference": {
+        "cases": 1,
+        "evaluated": 1,
+        "event_set_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 5,
+          "total": 5,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "readiness_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "unsupported_condition_handling": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "token_usage": {
+          "input": 3848,
+          "output": 216
+        },
+        "latency_seconds": {
+          "count": 1,
+          "mean": 2.156839499999478,
+          "median": 2.156839499999478
+        }
+      },
+      "unsupported": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 11,
+          "total": 11,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "readiness_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "token_usage": {
+          "input": 7670,
+          "output": 381
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 2.0535399000000325,
+          "median": 2.0535399000000325
+        }
+      }
+    },
+    "case_rows": [
+      {
+        "case_id": "S01",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "S02",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "S03",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "field_correct": 6,
+        "field_total": 6,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "P01",
+        "category": "paraphrase",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "P02",
+        "category": "paraphrase",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "M01",
+        "category": "missing",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "CLARIFY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 1,
+        "field_total": 1,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "M04",
+        "category": "missing",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "CLARIFY",
+        "expected_decision": "CLARIFY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 3,
+        "field_total": 3,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": true,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "C01",
+        "category": "compound",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "READY",
+        "gate_correct": false,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 10,
+        "field_total": 10,
+        "entity_correct": 0,
+        "entity_total": 2,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "N01",
+        "category": "negation",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "CLARIFY",
+        "expected_decision": "CLARIFY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": true,
+        "missing_information_correct": false,
+        "clarification_correct": true,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "R01",
+        "category": "preference",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "U01",
+        "category": "unsupported",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "REJECT",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 6,
+        "field_total": 6,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "U02",
+        "category": "unsupported",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "REJECT",
+        "expected_decision": "REJECT",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 0,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      }
+    ]
+  }
+}

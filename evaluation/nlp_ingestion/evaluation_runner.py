@@ -11,7 +11,9 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from contextlib import contextmanager
 from datetime import datetime, timezone
+from unittest.mock import patch
 
 try:
     from .metrics import score
@@ -22,8 +24,65 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 BASELINE = "dc595c0339ee58651182929837f0ebd25a4e956a"
 PILOT_BUDGET = 28
+PILOT_START_RESERVED = 32
 LEDGER = REPO / "data/agent-runs/phase6_live_dev/live_dev_invocation_budget.json"
 PILOT = ROOT / "pilot_cases.json"
+
+
+@contextmanager
+def _ledger_lock():
+    """Cross-process exclusive lock for the durable local call ledger."""
+    lock_path = LEDGER.with_suffix(LEDGER.suffix + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with lock_path.open("a+b") as handle:
+        if os.name == "nt":
+            import msvcrt
+            handle.seek(0)
+            if not handle.read(1):
+                handle.seek(0); handle.write(b"0"); handle.flush()
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+            try:
+                yield
+            finally:
+                handle.seek(0); msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+
+def _read_ledger() -> dict:
+    return json.loads(LEDGER.read_text(encoding="utf-8"))
+
+
+def _write_ledger(ledger: dict) -> None:
+    temporary = LEDGER.with_suffix(".tmp")
+    with temporary.open("w", encoding="utf-8", newline="\n") as handle:
+        json.dump(ledger, handle, indent=2)
+        handle.write("\n"); handle.flush(); os.fsync(handle.fileno())
+    os.replace(temporary, LEDGER)
+
+
+def _reserve_call() -> int:
+    with _ledger_lock():
+        ledger = _read_ledger()
+        calls = ledger.get("reserved_calls")
+        if not isinstance(calls, int) or isinstance(calls, bool) or not PILOT_START_RESERVED <= calls < PILOT_START_RESERVED + PILOT_BUDGET:
+            raise ValueError("The verified invocation ledger is outside the authorized 28-call pilot budget.")
+        ledger["reserved_calls"] = calls + 1
+        _write_ledger(ledger)
+        return calls + 1
+
+
+def _persist_capture(path: Path, row: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        handle.flush(); os.fsync(handle.fileno())
 
 
 def load_cases(split: str) -> list[dict]:
@@ -64,11 +123,21 @@ def _pilot_notices() -> list[dict]:
 def capture(output: Path, *, execute_live: bool, authorized_calls: int) -> None:
     if not execute_live or authorized_calls != PILOT_BUDGET:
         raise ValueError("Live capture is locked. It requires --execute-live and explicit authorization for exactly 28 calls.")
-    ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
-    if ledger.get("reserved_calls") != 32:
-        raise ValueError("The historical invocation ledger changed; review it before capture. It must not be reset.")
+    output = output.resolve()
+    with _ledger_lock():
+        ledger = _read_ledger()
+        if ledger.get("reserved_calls") != PILOT_START_RESERVED:
+            raise ValueError("The historical invocation ledger changed; review it before capture. It must not be reset.")
+    if output.exists() and output.stat().st_size:
+        raise ValueError("Capture output already contains records; choose a new output path.")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text("", encoding="utf-8")
 
     from src.maritime.agent.llm import PROMPT_VERSION, SYSTEM_PROMPT, interpreter_from_environment
+    pilot_settings={"AGENT_LLM_PROVIDER":"openai", "AGENT_LLM_MODEL":"gpt-5.4-mini",
+                    "AGENT_LLM_TIMEOUT_SECONDS":"60", "AGENT_LLM_MAX_OUTPUT_TOKENS":"4000",
+                    "AGENT_LLM_MAX_RETRIES":"0", "AGENT_LLM_MAX_ATTEMPTS":"1",
+                    "AGENT_LLM_TEMPERATURE":"0", "AGENT_LLM_TRACING":"false"}
 
     rows = _pilot_notices()
     captures = []
@@ -79,58 +148,70 @@ def capture(output: Path, *, execute_live: bool, authorized_calls: int) -> None:
         root.mkdir()
         _extract_baseline(root)
         input_path=Path(temp)/"pilot.json"
-        output_path=Path(temp)/"original.jsonl"
+        output_path=output
         input_path.write_text(json.dumps(rows[:12],ensure_ascii=False),encoding="utf-8")
-        ledger["reserved_calls"]+=12
-        LEDGER.write_text(json.dumps(ledger,indent=2)+"\n",encoding="utf-8")
         env=os.environ.copy()
+        env.update({"AGENT_LLM_PROVIDER":"openai", "AGENT_LLM_MODEL":"gpt-5.4-mini",
+                    "AGENT_LLM_TIMEOUT_SECONDS":"60", "AGENT_LLM_MAX_OUTPUT_TOKENS":"4000",
+                    "AGENT_LLM_MAX_RETRIES":"0", "AGENT_LLM_MAX_ATTEMPTS":"1",
+                    "AGENT_LLM_TEMPERATURE":"0", "AGENT_LLM_TRACING":"false"})
         env["PYTHONPATH"]=str(root)+os.pathsep+env.get("PYTHONPATH","")
         process=subprocess.run([sys.executable,str(Path(__file__).with_name("baseline_capture_worker.py")),
-                                str(input_path),str(output_path)],cwd=root,env=env,capture_output=True,text=True)
+                                str(input_path),str(output_path),str(LEDGER)],cwd=root,env=env,capture_output=True,text=True)
+        if output_path.exists():
+            captures.extend(json.loads(line) for line in output_path.read_text(encoding="utf-8").splitlines() if line.strip())
         if process.returncode:
-            raise RuntimeError(f"Baseline capture worker failed after reserving 12 calls: {process.stderr[-2000:]}")
-        captures.extend(json.loads(line) for line in output_path.read_text(encoding="utf-8").splitlines() if line.strip())
+            raise RuntimeError(f"Baseline capture worker failed; completed responses are persisted in {output}: {process.stderr[-2000:]}")
 
     # The 12 development notices and four historical regressions are sent
     # once using the revised prompt, for 16 more calls and 28 total.
-    interpreter = interpreter_from_environment(max_retries=0,max_attempts=1,
-                                               system_prompt=SYSTEM_PROMPT,prompt_version=PROMPT_VERSION)
+    with patch.dict(os.environ,pilot_settings):
+        interpreter = interpreter_from_environment(max_retries=0,max_attempts=1,
+                                                   system_prompt=SYSTEM_PROMPT,prompt_version=PROMPT_VERSION)
     for case in rows:
-            # Reserve immediately before the provider request. A failed request
-            # remains counted, so a retry cannot silently spend the same budget.
-            ledger["reserved_calls"] += 1
-            LEDGER.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
-            started = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-            try:
-                parsed, telemetry = interpreter.interpret_with_telemetry(case["notice"])
-                extraction = parsed.model_dump(mode="json")
-                parse_status = "SUCCEEDED"
-            except Exception as exc:
-                telemetry = getattr(exc, "telemetry", {"status": "FAILED", "provider_error": type(exc).__name__,
-                                                         "attempts": []})
-                extraction = None
-                parse_status = "FAILED" if telemetry.get("provider_error") else "FAILED"
-            captures.append({
+        _reserve_call()
+        started = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        try:
+            parsed, telemetry = interpreter.interpret_with_telemetry(case["notice"])
+            extraction = parsed.model_dump(mode="json")
+            parse_status = "SUCCEEDED"
+        except Exception as exc:
+            telemetry = getattr(exc, "telemetry", {"status": "FAILED", "provider_error": type(exc).__name__,
+                                                     "attempts": []})
+            extraction = None
+            last_attempt=(telemetry.get("attempts") or [{}])[-1]
+            parse_status=("PROVIDER_FAILED" if last_attempt.get("provider_error") or telemetry.get("provider_error")
+                          else "STRUCTURED_PARSE_FAILED")
+        row = {
                 "case_id": case["case_id"], "notice": case["notice"], "preferences": case["preferences"],
                 "historical": case.get("historical", False), "prompt_name": "revised",
                 "prompt_version": PROMPT_VERSION, "prompt_sha256": interpreter.prompt_sha256,
-                "schema_version": telemetry.get("schema_version"), "model": interpreter.config.model,
+                "schema_version": telemetry.get("schema_version"),
+                "model": telemetry.get("actual_model") or interpreter.config.model,
+                "actual_model": telemetry.get("actual_model"),
+                "requested_model": interpreter.config.model,
                 "generation_settings": {"temperature": interpreter.config.temperature,
+                                         "timeout_seconds": interpreter.config.timeout_seconds,
                                          "max_output_tokens": interpreter.config.max_output_tokens,
-                                         "reasoning_effort": interpreter.config.reasoning_effort},
+                                         "reasoning_effort": (interpreter.config.reasoning_effort or
+                                             ("none" if interpreter.config.model.casefold().startswith("gpt-5.4") else None)),
+                                         "provider_retries": interpreter.config.max_retries,
+                                         "interpretation_attempts": interpreter.config.max_attempts,
+                                         "external_tracing": interpreter.config.tracing},
                 "implementation_revision": subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO,
                                                            capture_output=True, text=True, check=True).stdout.strip(),
-                "captured_at_utc": started, "provider_status": telemetry.get("status"),
+                "captured_at_utc": started,
+                "provider_status": "FAILED" if telemetry.get("provider_error") else "SUCCEEDED",
                 "parse_status": parse_status,
                 "raw_model_output": telemetry.get("attempts", [{}])[-1].get("raw_response"),
                 "raw_extraction": extraction,
                 "model_usage": telemetry.get("usage_metadata"),
                 "latency_seconds": telemetry.get("duration_seconds"), "telemetry": telemetry,
-            })
+        }
+        _persist_capture(output,row)
+        captures.append(row)
     if len(captures) != PILOT_BUDGET:
         raise AssertionError(f"Pilot made {len(captures)} outputs; expected {PILOT_BUDGET}.")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in captures), encoding="utf-8")
 
 
 def _run_revised(capture_row: dict) -> dict:
@@ -144,6 +225,7 @@ def _run_revised(capture_row: dict) -> dict:
         return {"parsed_extraction": None, "normalized_interpretation": None,
                 "semantic_verification": None, "canonical_events": [],
                 "execution_decision": "REJECT", "parse_status": "FAILED",
+                "semantic_validation_status": "NOT_RUN",
                 "replay_error": type(exc).__name__}
 
     class CapturedInterpreter:
@@ -176,7 +258,10 @@ def _run_revised(capture_row: dict) -> dict:
                     "semantic_verification": normalized["semantic_verification"],
                     "canonical_events": normalized["canonical_events"], "execution_decision": decision,
                     "parse_status": "SUCCEEDED", "execution_status": response.status,
+                    "semantic_validation_status": {"COMPLETED":"PASSED",
+                        "CLARIFICATION_REQUIRED":"CLARIFICATION_REQUIRED","FAILED":"REJECTED"}.get(response.status,"NOT_RUN"),
                     "execution_nodes": [node.node for node in response.execution.nodes],
+                    "execution_errors": [error.model_dump(mode="json") for error in response.errors],
                     "implementation_revision": capture_row.get("implementation_revision")}
     finally:
         workflow._analyze_impact = original_node
@@ -194,7 +279,9 @@ def _run_baseline(capture_row: dict) -> dict:
         env = os.environ.copy()
         env["PYTHONPATH"] = str(root) + os.pathsep + env.get("PYTHONPATH", "")
         process = subprocess.run([sys.executable, str(Path(__file__).with_name("baseline_replay_worker.py")),
-                                  str(request_file)], cwd=root, env=env, capture_output=True, text=True)
+                                  str(request_file), str(REPO / "data/builds/research_1500"),
+                                  str(REPO / "config/recovery_policy.json")],
+                                 cwd=root, env=env, capture_output=True, text=True)
         if process.returncode:
             return {"parsed_extraction": None, "normalized_interpretation": None,
                     "semantic_verification": None, "canonical_events": [],
@@ -213,7 +300,14 @@ def replay(observations_file: Path, output: Path) -> None:
     results = []
     for item in captures:
         for validator_name in ("original", "revised"):
-            result = (_run_baseline(item) if validator_name == "original" else _run_revised(item))
+            if item.get("parse_status") != "SUCCEEDED" or item.get("raw_extraction") is None:
+                result = {"parsed_extraction": None, "normalized_interpretation": None,
+                          "semantic_verification": None, "canonical_events": [],
+                          "execution_decision": "REJECT", "parse_status": item.get("parse_status", "FAILED"),
+                          "semantic_validation_status": "NOT_RUN",
+                          "replay_error": "No valid structured extraction was captured."}
+            else:
+                result = (_run_baseline(item) if validator_name == "original" else _run_revised(item))
             config_name={("original","original"):"A",("revised","original"):"B",
                          ("original","revised"):"C",("revised","revised"):"D"}[
                              (item["prompt_name"],validator_name)]
@@ -221,13 +315,59 @@ def replay(observations_file: Path, output: Path) -> None:
                    "validator_revision": BASELINE if validator_name == "original" else
                    subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO,
                                   capture_output=True, text=True, check=True).stdout.strip()}
-            row["parse_status"] = result.get("parse_status", item.get("parse_status", "FAILED"))
+            if item.get("provider_status") == "FAILED":
+                row["parse_status"] = item.get("parse_status", "PROVIDER_FAILED")
+            else:
+                row["parse_status"] = result.get("parse_status", item.get("parse_status", "FAILED"))
             row["provider_status"] = item.get("provider_status", "UNKNOWN")
+            row["semantic_validation_status"] = result.get("semantic_validation_status", "NOT_RUN")
             row["input_tokens"] = (item.get("model_usage") or {}).get("input_tokens")
             row["output_tokens"] = (item.get("model_usage") or {}).get("output_tokens")
             results.append(row)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in results), encoding="utf-8")
+
+
+def score_historical(replay_file: Path, output: Path) -> dict:
+    """Score D02/D03/D07/D11 separately from the development dataset."""
+    expectations_path = REPO / "examples/phase6/live_dev/expected_interpretations/expectations.json"
+    expectations = json.loads(expectations_path.read_text(encoding="utf-8"))
+    observations = [json.loads(line) for line in replay_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+    revised = {item["case_id"]: item for item in observations
+               if item.get("prompt_name") == "revised" and item.get("validator_name") == "revised"}
+    case_rows=[]
+    for case_id in ("D02", "D03", "D07", "D11"):
+        expected=expectations[case_id]
+        prediction=revised.get(case_id)
+        if prediction is None:
+            case_rows.append({"case_id":case_id,"passed":False,"status":"MISSING_RETEST"})
+            continue
+        normalized=prediction.get("normalized_interpretation") or {}
+        events=normalized.get("canonical_events",normalized.get("events",[])) or []
+        gate=normalized.get("execution_readiness") or prediction.get("execution_decision")
+        expected_gate="READY" if expected["gate"]=="ACCEPT" else expected["gate"]
+        try:
+            from .metrics import _event_exact
+        except ImportError:
+            from metrics import _event_exact
+        events_match=_event_exact(expected["events"],events,canonical=True)
+        prefs_expected=expected.get("expected_extracted_preferences",{})
+        prefs_actual=(prediction.get("raw_extraction") or {}).get("extracted_preferences") or {}
+        prefs_match=all(prefs_actual.get(k)==v for k,v in prefs_expected.items())
+        passed=(prediction.get("provider_status")=="SUCCEEDED"
+                and prediction.get("parse_status")=="SUCCEEDED"
+                and gate==expected_gate and events_match and prefs_match)
+        case_rows.append({"case_id":case_id,"passed":bool(passed),"expected_gate":expected_gate,
+                          "actual_gate":gate,"events_match":events_match,"preferences_match":prefs_match,
+                          "provider_status":prediction.get("provider_status"),
+                          "parse_status":prediction.get("parse_status"),
+                          "execution_decision":prediction.get("execution_decision")})
+    result={"suite":"phase6-historical-ingestion-regressions-v1","split":"historical_regressions",
+            "method":"captured output replay; no provider calls","cases_expected":4,
+            "cases_passed":sum(row["passed"] for row in case_rows),"cases":case_rows}
+    output.parent.mkdir(parents=True,exist_ok=True)
+    output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    return result
 
 
 def main() -> int:
@@ -246,11 +386,16 @@ def main() -> int:
     score_parser.add_argument("--pilot", action="store_true", help="Score only the 12 preselected development cases.")
     score_parser.add_argument("--replay", type=Path, required=True)
     score_parser.add_argument("--output", type=Path, required=True)
+    historical_parser=sub.add_parser("score-historical",help="Score the four historical regressions separately.")
+    historical_parser.add_argument("--replay",type=Path,required=True)
+    historical_parser.add_argument("--output",type=Path,required=True)
     args = parser.parse_args()
     if args.command == "capture":
         capture(args.output, execute_live=args.execute_live, authorized_calls=args.authorized_calls)
     elif args.command == "replay":
         replay(args.observations, args.output)
+    elif args.command == "score-historical":
+        score_historical(args.replay,args.output)
     else:
         cases = load_cases(args.split)
         if args.pilot:

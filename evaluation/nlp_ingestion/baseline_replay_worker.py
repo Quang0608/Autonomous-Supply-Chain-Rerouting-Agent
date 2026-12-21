@@ -10,7 +10,7 @@ from src.maritime.agent.workflow import AgentConfig, MaritimeAgent
 import src.maritime.agent.workflow as workflow
 
 
-def main(path: str) -> int:
+def main(path: str, dataset_dir: str | None = None, policy_path: str | None = None) -> int:
     capture = json.loads(Path(path).read_text(encoding="utf-8"))
     try:
         interpretation = NoticeInterpretation.model_validate(capture["raw_extraction"])
@@ -34,7 +34,8 @@ def main(path: str) -> int:
     try:
         root = Path(__file__).resolve().parent
         with tempfile.TemporaryDirectory(prefix="nlp-baseline-run-") as temp:
-            config = AgentConfig(root / "data/builds/research_1500", root / "config/recovery_policy.json",
+            config = AgentConfig(Path(dataset_dir) if dataset_dir else root / "data/builds/research_1500",
+                                 Path(policy_path) if policy_path else root / "config/recovery_policy.json",
                                  Path(temp) / "run")
             response = MaritimeAgent(config, CapturedInterpreter()).run(
                 {"notice": capture["notice"], "preferences": capture.get("preferences", {})})
@@ -68,11 +69,14 @@ def main(path: str) -> int:
                               "semantic_verification": normalized["semantic_verification"],
                               "canonical_events": normalized["canonical_events"], "execution_decision": decision,
                               "parse_status": "SUCCEEDED", "execution_status": response.status,
-                              "execution_nodes": [node.node for node in response.execution.nodes]}))
+                              "semantic_validation_status": {"COMPLETED":"PASSED",
+                                  "CLARIFICATION_REQUIRED":"CLARIFICATION_REQUIRED","FAILED":"REJECTED"}.get(response.status,"NOT_RUN"),
+                              "execution_nodes": [node.node for node in response.execution.nodes],
+                              "execution_errors": [item.model_dump(mode="json") for item in response.errors]}))
     finally:
         workflow._analyze_impact = original_node
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1]))
+    raise SystemExit(main(sys.argv[1], *(sys.argv[2:4])))
