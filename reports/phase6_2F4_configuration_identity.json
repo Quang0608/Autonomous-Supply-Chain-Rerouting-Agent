@@ -1,0 +1,61 @@
+{
+  "status": "EVALUATED_CONFIGURATIONS_ONLY_FINAL_FREEZE_BLOCKED",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "settings": {
+    "temperature": 0,
+    "max_output_tokens": 4000,
+    "reasoning_effort": "none",
+    "provider_retries": 0,
+    "interpretation_attempts": 1,
+    "external_tracing": false
+  },
+  "original": {
+    "prompt_version": "maritime-notice-interpreter-v5-phase6-2F2b",
+    "prompt_sha256": "f8a9685f3b5ceed63634a46a8218559fe9466f89056dbad861d1d1e0ddf6a317"
+  },
+  "candidate": {
+    "prompt_version": "maritime-notice-interpreter-v5-phase6-2F4-candidate",
+    "prompt_sha256": "98f6c56f6a191d0af7ba0a51e01e8a5fed253bc3336481acaee8c38734265ac1"
+  },
+  "schema_version": "4.0",
+  "schema_sha256": "34d05d62c5df70e332d6d3f246852af76e19a73aac03e1104571703cef67436e",
+  "entity_retrieval": {
+    "metadata_version": "port-entity-metadata/1",
+    "min_score": 84,
+    "candidate_limit": 5,
+    "automatic_fuzzy_binding": false
+  },
+  "fresh_holdout": null,
+  "sha256": {
+    "config/recovery_policy.json": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+    "data/agent-runs/phase6_live_dev/nlp_ingestion_development_allocation.json": "d20ca641e63189f89e30760ebd63abe462a6412aa3f0135120f654476475930f",
+    "data/agent-runs/phase6_live_dev/nlp_ingestion_diagnostic_invocations.json": "cdec41a9c2813e071135db1e29510e47cefb27caa38fc832b2c1931a536fb762",
+    "data/agent-runs/phase6_live_dev/nlp_ingestion_f2_d12_prompt_check_allocation.json": "9fffd03a807b6e16fbebd03573d2d99e378be668efcbce2c07fb1d3cd0785335",
+    "data/agent-runs/phase6_live_dev/nlp_ingestion_f2_d12_prompt_check_b_allocation.json": "8c7f10b4276e99b0c41544e4dd6d907437f34e4d1c66dd9f2e2643100daeefaa",
+    "data/agent-runs/phase6_live_dev/nlp_ingestion_f2_focused_allocation.json": "0b71c987e83ff6db27f491ee676dca3b8b15c8d8286f55c8894e6e3fb0eeb811",
+    "data/agent-runs/phase6_live_dev/nlp_ingestion_f4_allocation.json": "176d9743f0f064bcb7c6db0f5d7a1a936c4fcc6a0d4e6d08ae218239cc8299d7",
+    "data/agent-runs/phase6_live_dev/nlp_ingestion_f4_candidate_allocation.json": "1ed02a9a10485ec429886634438039c705cde47c0489c9c1188e95132bd87d87",
+    "data/agent-runs/phase6_live_dev/nlp_ingestion_final_experiment_allocation.json": "895a73bf92238d2ad0f11cb43c9f2daa206ec6bacc5497ac1b5c2e1e4cd4c6fb",
+    "data/agent-runs/phase6_live_dev/nlp_ingestion_heldout_allocation.json": "4b3a8fc0a77cc12a50e6006f71b191df4914da159dca384b74290608448da121",
+    "data/builds/research_1500/ports.json": "d6c5eb8baf1499e322283771acc208ccba2a6a1eefdb7bdc4b85467179f713ed",
+    "data/builds/research_1500/route_plans.json": "d2e2fef7184ab0b957369ff9c3dd442e6e052a0131d5901ad1400234564740cf",
+    "data/builds/research_1500/services.json": "e39e0e5ec162e469a96c379ba8b0b52fcd29ba41960ccbc7dc9518455a727bc0",
+    "data/builds/research_1500/shipments.json": "5b22521748fa2ee68e38bcad5464e58f0e326d42b29e47a8b4f38a3864524e95",
+    "data/reference/port_entity_metadata_v1.json": "fe146743b905fc1f2626b424721a25741155a4fb623baa5b4101155776f5fb45",
+    "evaluation/nlp_ingestion/datasets/v1.1/development/cases.jsonl": "2e1b8d0235a2437533eda05005b880b6a7adfeac597673edc794531628e3bb37",
+    "evaluation/nlp_ingestion/datasets/v1.1/held_out/cases.jsonl": "e3b7b89ff23fdac940ab8c0d22449cf32dc6a9050b74a71cc25b794061739386",
+    "evaluation/nlp_ingestion/datasets/v1.1/manifest.json": "c12814fb11cffd1d9b95c6ca49cb57d28d3778f722bc87432033f78a9c21ea5a",
+    "evaluation/nlp_ingestion/f4_integrated.py": "9694d482abe95882ecb5d0e39f87b38f3914c35f9066854ff9e3b6f930217e26",
+    "evaluation/nlp_ingestion/f4_prompt_candidate.py": "1bbf191181320dd62c6558da036d6e99f48d3218c444cd0d809367260c3c0695",
+    "evaluation/nlp_ingestion/metrics.py": "77aa8838f0c459aee35c75021a8b0d3dab6172c8c6adb64efa224067d92728d3",
+    "evaluation/nlp_ingestion/readiness_criteria.json": "54273eb58189e3dfdd482452be9d9cbdccb2fa0dd6c8f718b814a6c2b28c3940",
+    "examples/phase6/live_dev/expected_interpretations/expectations.json": "1d7e57c30295aebb244a8e9040f9e09a34ab9cd365798fe904705091f0658210",
+    "src/maritime/agent/entity_linking.py": "a6fa9d91c9ad8c3bf944a601930354af87041e0a7d476e27ed3e5b76afb351ee",
+    "src/maritime/agent/interpretation.py": "110a4c2fb2611e0f7fc783c68a848eddd10c9602e7e8a9ddc88a856c7de86955",
+    "src/maritime/agent/llm.py": "ea29fb11c4605c41d0505511e0eb63d6ecea612bec849b7a038b3625d85aa1ee",
+    "src/maritime/agent/models.py": "b8a69b69a7e1e5334c8d362ad010480b157d705745e8cab39abd59f5182eba5d",
+    "src/maritime/agent/workflow.py": "4c060fa0cfd45c2ed95f1998ed95752e24d13d1ccc61523077ec99d1fa8745ca",
+    "src/maritime/port_metadata.py": "f3cdf41629070db2f523374b4ba2ddc1d11dbf662614cf2de2e8c89284aaee37",
+    "src/maritime/repository.py": "3ba863706b835627e7edb7fbffd16d88105c297d28b64a70ce8bf3015610ce47"
+  }
+}

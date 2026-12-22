@@ -1,0 +1,33 @@
+{
+  "canonical_audit_before": "PASS",
+  "canonical_audit_after": "PASS",
+  "node_counts": {
+    "Company": 6222,
+    "Country": 96,
+    "Port": 6779,
+    "ServiceLeg": 122,
+    "Shipment": 1500,
+    "RoutePlan": 1500,
+    "PlannedLeg": 2936
+  },
+  "relationship_counts": {
+    "locatedIn": 6222,
+    "suppliesTo": 16640,
+    "DEPARTS_FROM": 122,
+    "ARRIVES_AT": 122,
+    "ORIGINATES": 1500,
+    "DELIVERED_TO": 1500,
+    "ORIGIN_PORT": 1500,
+    "DESTINATION_PORT": 1500,
+    "HAS_PLAN": 1500,
+    "HAS_LEG": 2936,
+    "USES_SERVICE": 2936
+  },
+  "updated": 6779,
+  "unchanged": 0,
+  "missing": [],
+  "conflicting": [],
+  "second_run_updated": 0,
+  "metadata_rows_in_parity": 6779,
+  "entity_cases_in_parity": 108
+}

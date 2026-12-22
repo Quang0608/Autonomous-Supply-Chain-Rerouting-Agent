@@ -6,6 +6,7 @@ from evaluation.nlp_ingestion.metrics import score
 
 
 ROOT = Path(__file__).resolve().parents[1] / "evaluation" / "nlp_ingestion"
+CORRECTED = ROOT / "datasets" / "v1.1"
 
 
 def _cases(split):
@@ -130,6 +131,77 @@ def test_false_acceptance_detects_wrong_entity_and_missing_prediction_is_not_suc
     assert missing["missing_predictions"]==1
     assert missing["overall_task_success_rate"]=={"correct":0,"total":1,"accuracy":0.0}
     assert missing["false_rejection_rate"]=={"correct":0,"total":0,"accuracy":None}
+
+
+def test_false_acceptance_includes_incorrect_mandatory_recovery_constraints():
+    case={"case_id":"X3","category":"preference","expected":{
+        "events":[{"type":"SERVICE_SUSPENSION","target_service_text":"SVC-X","start_time":"2027-01-01T00:00:00Z",
+                    "end_time":"2027-01-02T00:00:00Z","semantics":"DEPARTURE_WINDOW"}],
+        "canonical_events":[{"type":"SERVICE_SUSPENSION","target_service_id":"SVC-X","start_time":"2027-01-01T00:00:00Z",
+                              "end_time":"2027-01-02T00:00:00Z","semantics":"DEPARTURE_WINDOW"}],
+        "preferences":{"max_transfers":2},"missing_fields":[],"unsupported_conditions":[],"execution_decision":"READY"}}
+    prediction={"raw_extraction":{"events":case["expected"]["events"],"extracted_preferences":{"max_transfers":4}},
+                "normalized_interpretation":{"events":case["expected"]["canonical_events"]},
+                "execution_decision":"READY","provider_status":"SUCCEEDED","parse_status":"SUCCEEDED"}
+    report=score([case],{"X3":prediction})
+    assert report["false_acceptance_rate"]=={"correct":1,"total":1,"accuracy":1.0}
+    assert report["conditional_recovery_preference_accuracy"]=={"correct":0,"total":1,"accuracy":0.0}
+
+
+def test_equivalent_raw_entity_wording_is_strictly_measured_but_not_unsafe():
+    case={"case_id":"X4","category":"standard","expected":{
+        "events":[{"type":"PORT_CLOSURE","target_port_text":"Singapore","start_time":"2027-01-01T00:00:00Z",
+                    "end_time":"2027-01-02T00:00:00Z","affected_operations":["ARRIVAL"]}],
+        "canonical_events":[{"type":"PORT_CLOSURE","target_port_id":"SGSIN","start_time":"2027-01-01T00:00:00Z",
+                              "end_time":"2027-01-02T00:00:00Z","affected_operations":["ARRIVAL"]}],
+        "preferences":{},"missing_fields":[],"unsupported_conditions":[],"execution_decision":"READY"}}
+    prediction={"raw_extraction":{"events":[{"type":"PORT_CLOSURE","target_port_text":"Port of Singapore",
+        "start_time":"2027-01-01T00:00:00Z","end_time":"2027-01-02T00:00:00Z","affected_operations":["ARRIVAL"]}]},
+        "normalized_interpretation":{"events":case["expected"]["canonical_events"]},"execution_decision":"READY",
+        "provider_status":"SUCCEEDED","parse_status":"SUCCEEDED"}
+    report=score([case],{"X4":prediction})
+    assert report["conditional_event_set_accuracy"]=={"correct":0,"total":1,"accuracy":0.0}
+    assert report["conditional_canonical_entity_accuracy"]=={"correct":1,"total":1,"accuracy":1.0}
+    assert report["unsafe_acceptance_rate"]=={"correct":0,"total":1,"accuracy":0.0}
+    assert report["case_rows"][0]["harmless_extra_fields"] is False
+    assert report["case_rows"][0]["harmless_entity_mention_difference"] is True
+
+
+def test_corrected_dataset_reproduces_scope_fixes_and_keeps_ambiguous_case_flagged():
+    cases=[json.loads(line) for split in ("development","held_out")
+           for line in (CORRECTED/split/"cases.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    by_id={case["case_id"]:case for case in cases}
+    c03=by_id["C03"]["expected"]["events"]
+    n05=by_id["N05"]["expected"]["events"]
+    assert c03[0]["affected_operations"]==["ARRIVAL"]
+    assert c03[1]["affected_operations"]==["TRANSSHIPMENT"]
+    assert n05[0]["affected_operations"]==["DEPARTURE"]
+    assert by_id["T03"]["expected"]["events"][0]["delay_hours"]==0.75
+    assert by_id["T05"]["expected"]["execution_decision"]=="CLARIFY"
+    assert all(case["dataset_version"]=="nlp-ingestion-cases-v1.1-corrected" for case in cases)
+
+
+def test_dataset_audit_covers_all_cases_and_requires_human_s08_policy_decision():
+    audit=json.loads((ROOT.parents[1]/"reports"/"nlp_ingestion_dataset_audit.json").read_text(encoding="utf-8"))
+    assert len(audit["cases"])==72
+    assert audit["classification_counts"]=={"VALID":69,"INCORRECT_GROUND_TRUTH":2,
+                                             "AMBIGUOUS_GROUND_TRUTH":1,"INCONSISTENT_POLICY_ASSUMPTION":0}
+    by_id={case["case_id"]:case for case in audit["cases"]}
+    assert by_id["C03"]["audit_classification"]=="INCORRECT_GROUND_TRUTH"
+    assert by_id["N05"]["audit_classification"]=="INCORRECT_GROUND_TRUTH"
+    assert by_id["S08"]["audit_classification"]=="AMBIGUOUS_GROUND_TRUTH"
+    assert audit["human_decisions_required"][0]["case_id"]=="S08"
+
+
+def test_corrected_dataset_generator_is_reproducible(tmp_path):
+    from evaluation.nlp_ingestion.build_dataset import build
+    target=tmp_path/"rebuilt"
+    build(target)
+    for split in ("development","held_out"):
+        expected=(CORRECTED/split/"cases.jsonl").read_bytes()
+        actual=(target/split/"cases.jsonl").read_bytes()
+        assert actual==expected
+    assert (target/"manifest.json").read_bytes()==(CORRECTED/"manifest.json").read_bytes()
 
 
 def test_paraphrase_consistency_compares_operation_scope_not_only_event_type():
@@ -289,7 +361,7 @@ def test_baseline_capture_worker_success_survives_temp_cleanup(tmp_path,monkeypa
     row=json.loads(output.read_text(encoding="utf-8").splitlines()[0])
     assert row["provider_status"]==row["parse_status"]=="SUCCEEDED"
     assert row["actual_model"]=="gpt-5.4-mini-test"
-    assert row["prompt_sha256"]=="mock-hash" and row["schema_version"]=="3.0"
+    assert row["prompt_sha256"]=="mock-hash" and row["schema_version"]=="4.0"
     assert row["model_usage"]=={"input_tokens":12,"output_tokens":8,"total_tokens":20}
     assert json.loads(ledger.read_text(encoding="utf-8"))["reserved_calls"]==33
 

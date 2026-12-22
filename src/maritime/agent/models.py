@@ -113,19 +113,36 @@ class FieldVerification(Schema):
     reason_code: str | None = None
 
 
+class QuantityComponent(Schema):
+    """A raw numeric quantity and unit extracted by the LLM."""
+    value: StrictFloat | StrictInt = Field(ge=0, allow_inf_nan=False)
+    unit: Literal["MINUTES", "HOURS", "DAYS"]
+
+
 class PartialEvent(Schema):
     type: str | None = Field(default=None, description="Candidate supported event type, only when established by this notice.")
     target_port_id: str | None = Field(default=None, description="Canonical port ID only if explicitly written; otherwise leave unset and provide target_port_text.")
     target_service_id: str | None = Field(default=None, description="Canonical service ID only if explicitly written; otherwise leave unset and provide target_service_text.")
     target_port_text: str | None = Field(default=None, description="Original port mention from the notice, including useful grammatical context.")
     target_service_text: str | None = Field(default=None, description="Original service mention from the notice.")
+    target_country_hint: str | None = Field(default=None, description="Country name stated in the notice; never infer it from a port name.")
+    target_region_hint: str | None = Field(default=None, description="Region stated in the notice; never infer it from a port name.")
+    target_location_type: Literal["PORT", "TERMINAL"] | None = Field(default=None, description="Location type only when established by the notice.")
     start_time: str | None = Field(default=None, description="Normalized ISO-8601 start only when date, time and timezone are established.")
     end_time: str | None = Field(default=None, description="Normalized ISO-8601 exclusive end only when established; incomplete intervals remain unresolved.")
+    duration_value: StrictFloat | StrictInt | None = Field(default=None, ge=0, allow_inf_nan=False)
+    duration_unit: Literal["MINUTES", "HOURS", "DAYS"] | None = None
+    duration_components: list[QuantityComponent] = Field(default_factory=list)
     duration_hours: Annotated[StrictFloat, Field(gt=0, allow_inf_nan=False, description="Explicit duration of the disruption; distinct from additional service delay.")] | None = None
     start_time_text: str | None = Field(default=None, description="Exact temporal expression for the start, when normalization is not yet possible.")
     end_time_text: str | None = Field(default=None, description="Exact temporal expression for the end, when normalization is not yet possible.")
     affected_operations: list[str] | None = Field(default=None, description="Established port operation scope: ARRIVAL, DEPARTURE and/or TRANSSHIPMENT; preserve exclusions.")
+    excluded_operations: list[Operation] = Field(default_factory=list, description="Operations explicitly stated to remain open or unaffected.")
+    operation_scope_status: Literal["EXPLICIT", "UNAMBIGUOUS", "UNKNOWN", "AMBIGUOUS"] | None = None
     semantics: str | None = Field(default=None, description="For service suspension/delay, DEPARTURE_WINDOW means the interval applies to scheduled departure times.")
+    delay_value: StrictFloat | StrictInt | None = Field(default=None, ge=0, allow_inf_nan=False)
+    delay_unit: Literal["MINUTES", "HOURS", "DAYS"] | None = None
+    delay_components: list[QuantityComponent] = Field(default_factory=list)
     delay_hours: StrictFloat | StrictInt | None = Field(default=None, description="Explicit additional service lateness in hours, separate from the affected departure interval.")
     source_spans: list[NoticeSpan] = Field(default_factory=list)
     evidence: list[EventEvidence] = Field(default_factory=list)
@@ -143,6 +160,7 @@ class UnresolvedField(Schema):
     field: str
     question: str
     event_index: int | None = None
+    kind: Literal["MISSING", "AMBIGUOUS"] = "MISSING"
     code: str | None = None
     candidates: list[Record] = Field(default_factory=list)
 
@@ -167,9 +185,13 @@ class AgentError(Schema):
 class NoticeInterpretation(Schema):
     events: list[PartialEvent] = Field(default_factory=list)
     extracted_preferences: dict[str, JsonValue] = Field(default_factory=dict)
+    requested_objectives: list[Literal["MIN_COST", "EARLIEST_ETA", "MIN_LEGS"]] = Field(default_factory=list)
     preference_evidence: list[PreferenceEvidence] = Field(default_factory=list)
     unresolved_fields: list[UnresolvedField] = Field(default_factory=list)
+    missing_information: list[UnresolvedField] = Field(default_factory=list)
+    ambiguous_information: list[UnresolvedField] = Field(default_factory=list)
     unsupported_conditions: list[str] = Field(default_factory=list)
+    assistant_directed_instructions: list[str] = Field(default_factory=list)
     clarification_questions: list[str] = Field(default_factory=list)
     errors: list[AgentError] = Field(default_factory=list)
 

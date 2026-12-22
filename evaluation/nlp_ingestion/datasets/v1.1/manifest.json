@@ -1,0 +1,65 @@
+{
+  "dataset_version": "nlp-ingestion-cases-v1.1-corrected",
+  "original_dataset_version": "nlp-ingestion-cases-v1.0",
+  "generator": "evaluation/nlp_ingestion/build_dataset.py",
+  "generation_is_deterministic": true,
+  "membership_preserved": true,
+  "cases_total": 60,
+  "outputs": {
+    "development": {
+      "path": "development/cases.jsonl",
+      "cases": 24,
+      "sha256": "2e1b8d0235a2437533eda05005b880b6a7adfeac597673edc794531628e3bb37"
+    },
+    "held_out": {
+      "path": "held_out/cases.jsonl",
+      "cases": 36,
+      "sha256": "e3b7b89ff23fdac940ab8c0d22449cf32dc6a9050b74a71cc25b794061739386"
+    }
+  },
+  "original_dataset_provenance": {
+    "development": {
+      "path": "development/cases.jsonl",
+      "sha256": "38178a85bb91b9feff9597db3dc170eb92a7582a24a80c3a325067b903941c81",
+      "cases": 24
+    },
+    "held_out": {
+      "path": "held_out/cases.jsonl",
+      "sha256": "d08a4189de07029dd690ca205f2ca67e209aea7a82dcb5fe1d088ad0106ebb88",
+      "cases": 36
+    }
+  },
+  "correction_history": [
+    {
+      "case_id": "C03",
+      "field": "expected.events[1].affected_operations",
+      "before": [
+        "ARRIVAL",
+        "TRANSSHIPMENT"
+      ],
+      "after": [
+        "TRANSSHIPMENT"
+      ],
+      "reason": "Singapore clause restricts transshipment only; ARRIVAL belongs to the independent Rotterdam clause."
+    },
+    {
+      "case_id": "N05",
+      "field": "expected.events[0].affected_operations",
+      "before": [
+        "TRANSSHIPMENT"
+      ],
+      "after": [
+        "DEPARTURE"
+      ],
+      "reason": "Arrivals and transshipment remain open; only departures are barred."
+    }
+  ],
+  "ambiguous_case_review": [
+    {
+      "case_id": "S08",
+      "status": "AMBIGUOUS_GROUND_TRUTH",
+      "excluded_from_corrected_aggregate_scoring": true,
+      "reason": "‘All vessel movements’ does not necessarily define cargo transshipment scope; human policy decision required."
+    }
+  ]
+}

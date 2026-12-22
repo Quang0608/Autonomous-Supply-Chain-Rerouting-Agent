@@ -215,7 +215,7 @@ def capture(output: Path, *, execute_live: bool, authorized_calls: int) -> None:
         raise AssertionError(f"Pilot made {len(captures)} outputs; expected {PILOT_BUDGET}.")
 
 
-def _run_revised(capture_row: dict) -> dict:
+def _run_revised(capture_row: dict, *, backend='json', repository_factory=None) -> dict:
     from src.maritime.agent.models import NoticeInterpretation
     from src.maritime.agent.workflow import AgentConfig, MaritimeAgent
     import src.maritime.agent.workflow as workflow
@@ -242,8 +242,9 @@ def _run_revised(capture_row: dict) -> dict:
     try:
         with tempfile.TemporaryDirectory(prefix="nlp-replay-") as temp:
             config = AgentConfig(REPO / "data/builds/research_1500", REPO / "config/recovery_policy.json",
-                                 Path(temp) / "run")
-            response = MaritimeAgent(config, CapturedInterpreter()).run(
+                                 Path(temp) / "run", backend=backend)
+            options = {"repository_factory": repository_factory} if repository_factory else {}
+            response = MaritimeAgent(config, CapturedInterpreter(), **options).run(
                 {"notice": capture_row["notice"], "preferences": capture_row.get("preferences", {})})
             norm_ref=next((ref for ref in response.evidence_refs
                            if ref.relative_path=="normalized_interpretation.json" and ref.tool=="validation"),None)

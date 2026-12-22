@@ -11,6 +11,7 @@ from .neo4j_benchmark import (
     DEFAULT_DATABASE, DEFAULT_URI, VERSION as BENCHMARK_IMPORTER_VERSION,
     _guard_target, audit as audit_benchmark, load_inputs,
 )
+from .port_metadata import graph_properties, matching_metadata
 from .phase3 import load_json
 from .supplier import locate_csv
 
@@ -48,6 +49,9 @@ class JsonMaritimeRepository:
 
     def get_ports(self) -> list[dict]:
         return deepcopy(self._ports)
+
+    def get_port_entity_metadata(self) -> list[dict]:
+        return deepcopy(matching_metadata(self._ports))
 
     def get_services(self) -> list[dict]:
         return deepcopy(self._services)
@@ -242,6 +246,27 @@ class Neo4jMaritimeRepository:
     def get_ports(self) -> list[dict]:
         return self._all_records("ports", "Port", "port_id",
                                  "MATCH (n:Port) RETURN n.canonical_json AS record ORDER BY n.id")
+
+    def get_port_entity_metadata(self) -> list[dict]:
+        if "port_entity_metadata" not in self._cache:
+            expected = {row["port_id"]: row for row in matching_metadata(self.get_ports())}
+            actual = self._run("MATCH (n:Port) RETURN n.id AS id, "
+                               "n{.link_metadata, .link_name, .link_aliases, "
+                               ".link_country_code, .link_region} AS metadata ORDER BY n.id")
+            rows = []
+            for result in actual:
+                key = result["id"]
+                if key not in expected:
+                    continue
+                metadata = result["metadata"]
+                if any(metadata.get(prop) != value
+                       for prop, value in graph_properties(expected[key]).items()):
+                    raise MaritimeRepositoryError(f"Missing or stale entity metadata for {key}.")
+                rows.append(json.loads(metadata["link_metadata"]))
+            if len(rows) != len(expected) or {row["port_id"] for row in rows} != expected.keys():
+                raise MaritimeRepositoryError("Port entity metadata coverage differs from the reference.")
+            self._cache["port_entity_metadata"] = rows
+        return deepcopy(self._cache["port_entity_metadata"])
 
     def get_services(self) -> list[dict]:
         return self._all_records("services", "ServiceLeg", "service_id",

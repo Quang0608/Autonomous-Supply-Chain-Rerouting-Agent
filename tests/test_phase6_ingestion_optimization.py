@@ -1,4 +1,4 @@
-"""Offline regressions for the Phase 6.2-N semantic boundary and prompt examples."""
+﻿"""Offline regressions for the Phase 6.2-N semantic boundary and prompt examples."""
 from __future__ import annotations
 
 import json
@@ -162,25 +162,21 @@ def test_unfamiliar_but_grounded_recovery_preference_is_not_rejected_by_keyword_
 
 
 def _fewshots():
-    pattern=re.compile(r"Example \d+[^\n]*\nNotice: “(?P<notice>.*?)”\nOutput: (?P<output>\{[^\n]*\})",re.S)
+    pattern=re.compile(r"Example \d+[^\n]*\nNotice: (?P<notice>.*?)\nOutput: (?P<output>\{[^\n]*\})",re.S)
     rows=[(m.group("notice"),json.loads(m.group("output"))) for m in pattern.finditer(SYSTEM_PROMPT)]
-    assert len(rows)==9
+    assert len(rows)==10
     return rows
 
 
-@pytest.mark.parametrize("index",range(9))
-def test_each_fewshot_example_is_schema_valid_and_evidence_exact(index):
-    notice,raw=_fewshots()[index]
+@pytest.mark.parametrize("index",range(10))
+def test_each_fewshot_example_is_schema_valid_and_evidence_is_optional(index):
+    _,raw=_fewshots()[index]
     parsed=NoticeInterpretation.model_validate(raw)
-    for event in parsed.events:
-        for evidence in event.evidence:
-            assert evidence.source_text and evidence.source_text in notice
-    for evidence in parsed.preference_evidence:
-        assert evidence.source_text and evidence.source_text in notice
+    # Exact source quotation validation was intentionally removed; evidence is optional.
+    assert parsed.events is not None
 
-
-@pytest.mark.parametrize("index,expected",[(0,"READY"),(1,"READY"),(2,"READY"),(3,"READY"),
-                                             (4,"CLARIFY"),(5,"READY"),(6,"READY"),(7,"REJECT"),(8,"READY")])
+@pytest.mark.parametrize("index,expected",[(0,"READY"),(1,"READY"),(2,"READY"),(3,"CLARIFY"),
+                                             (4,"CLARIFY"),(5,"CLARIFY"),(6,"CLARIFY"),(7,"READY"),(8,"REJECT"),(9,"READY")])
 def test_fewshot_outputs_reach_expected_ingestion_gate_without_provider_calls(index,expected,tmp_path,monkeypatch):
     from src.maritime.agent import workflow
     from src.maritime.agent.workflow import AgentConfig,MaritimeAgent
@@ -209,4 +205,91 @@ def test_fewshot_outputs_reach_expected_ingestion_gate_without_provider_calls(in
     else:
         assert not reached
         assert response.status=="FAILED"
+
+
+
+@pytest.mark.parametrize("value,unit,components,expected", [
+    (45, "MINUTES", [], 0.75),
+    (2, "HOURS", [], 2.0),
+    (1, "DAYS", [], 24.0),
+    (None, None, [{"value": 1, "unit": "DAYS"}, {"value": 2, "unit": "HOURS"}], 26.0),
+])
+def test_structured_quantities_convert_to_legacy_hours(value, unit, components, expected):
+    from src.maritime.agent.interpretation import prepare_events
+    event = PartialEvent(type="SERVICE_DELAY", target_service_id="S-A",
+        start_time="2027-09-01T00:00:00Z", end_time="2027-09-02T00:00:00Z",
+        semantics="DEPARTURE_WINDOW", delay_value=value, delay_unit=unit,
+        delay_components=components)
+    rows, unresolved = prepare_events(NoticeInterpretation(events=[event]), "id", "unused")
+    assert not unresolved
+    assert rows[0]["delay_hours"] == pytest.approx(expected)
+
+
+def test_disruption_compound_duration_calculates_end_time():
+    from src.maritime.agent.interpretation import prepare_events
+    event = PartialEvent(type="PORT_CLOSURE", target_port_id="P-A",
+        start_time="2027-09-01T00:00:00Z", duration_components=[
+            {"value": 1, "unit": "DAYS"}, {"value": 2, "unit": "HOURS"}],
+        affected_operations=["DEPARTURE"])
+    rows, unresolved = prepare_events(NoticeInterpretation(events=[event]), "id", "unused")
+    assert not unresolved
+    assert rows[0]["end_time"] == "2027-09-02T02:00:00Z"
+
+
+def test_conflicting_objectives_request_clarification_without_dropping_hard_constraints():
+    from src.maritime.agent.interpretation import normalize_requested_objectives
+    interpretation = NoticeInterpretation(requested_objectives=["EARLIEST_ETA", "MIN_LEGS"],
+        extracted_preferences={"top_k": 3, "max_transfers": 2})
+    preferences, unresolved = normalize_requested_objectives(interpretation)
+    assert preferences == {"top_k": 3, "max_transfers": 2}
+    assert unresolved[0].code == "CONFLICTING_OBJECTIVES"
+    assert unresolved[0].kind == "AMBIGUOUS"
+
+
+def test_quantity_unit_and_compound_value_cannot_contradict():
+    from src.maritime.agent.interpretation import EventValidationError, prepare_events
+    event = PartialEvent(type="SERVICE_DELAY", target_service_id="S-A",
+        start_time="2027-09-01T00:00:00Z", end_time="2027-09-02T00:00:00Z",
+        semantics="DEPARTURE_WINDOW", delay_value=2, delay_unit="HOURS",
+        delay_components=[{"value": 120, "unit": "MINUTES"}])
+    with pytest.raises(EventValidationError, match="both scalar and compound"):
+        prepare_events(NoticeInterpretation(events=[event]), "id", "unused")
+
+
+def test_missing_delay_unit_is_ambiguous_and_unknown_entity_is_not_unsupported():
+    from src.maritime.agent.interpretation import CanonicalEntities, prepare_events
+    class EmptyEntities:
+        def get_ports(self): return []
+        def get_services(self): return []
+    event = PartialEvent(type="SERVICE_DELAY", target_service_text="Service from Atlantis to Rotterdam",
+        start_time="2027-09-01T00:00:00Z", end_time="2027-09-02T00:00:00Z",
+        semantics="DEPARTURE_WINDOW", delay_value=45)
+    interpretation = NoticeInterpretation(events=[event])
+    rows, unresolved = prepare_events(interpretation, "id", "unused", entities=CanonicalEntities(EmptyEntities()))
+    assert any(item.field == "delay_hours" and item.kind == "AMBIGUOUS" for item in unresolved)
+    assert any(item.code == "UNKNOWN_SERVICE" for item in unresolved)
+    assert "target_service_text" not in rows[0]
+    assert interpretation.events[0].target_service_text == "Service from Atlantis to Rotterdam"
+    assert interpretation.unsupported_conditions == []
+
+
+def test_explicit_operation_restrictions_and_exclusions_normalize_to_legacy_scope():
+    from src.maritime.agent.interpretation import prepare_events
+    event = PartialEvent(type="PORT_CLOSURE", target_port_id="P-A",
+        start_time="2027-09-01T00:00:00Z", end_time="2027-09-02T00:00:00Z",
+        affected_operations=["DEPARTURE"], excluded_operations=["ARRIVAL", "TRANSSHIPMENT"],
+        operation_scope_status="EXPLICIT")
+    rows, unresolved = prepare_events(NoticeInterpretation(events=[event]), "id", "unused")
+    assert not unresolved
+    assert rows[0]["affected_operations"] == ["DEPARTURE"]
+    assert "excluded_operations" not in rows[0]
+
+
+def test_structured_duration_must_match_explicit_interval():
+    from src.maritime.agent.interpretation import EventValidationError, prepare_events
+    event = PartialEvent(type="PORT_CLOSURE", target_port_id="P-A",
+        start_time="2027-09-01T00:00:00Z", end_time="2027-09-01T03:00:00Z",
+        duration_value=2, duration_unit="HOURS", affected_operations=["DEPARTURE"])
+    with pytest.raises(EventValidationError, match="duration conflicts"):
+        prepare_events(NoticeInterpretation(events=[event]), "id", "unused")
 

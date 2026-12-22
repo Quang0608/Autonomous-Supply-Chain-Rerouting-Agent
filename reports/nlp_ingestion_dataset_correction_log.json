@@ -1,0 +1,51 @@
+{
+  "version": "phase6-2F1-correction-log-v1",
+  "original_dataset_version": "nlp-ingestion-cases-v1.0",
+  "corrected_dataset_version": "nlp-ingestion-cases-v1.1-corrected",
+  "corrections": [
+    {
+      "case_id": "C03",
+      "split": "held_out",
+      "field": "events[1].affected_operations",
+      "before": [
+        "ARRIVAL",
+        "TRANSSHIPMENT"
+      ],
+      "after": [
+        "TRANSSHIPMENT"
+      ],
+      "reason": "The notice names Rotterdam arrivals in clause 1 and Singapore transshipment in clause 2. Scope must stay attached to each independent event."
+    },
+    {
+      "case_id": "N05",
+      "split": "held_out",
+      "field": "events[0].affected_operations",
+      "before": [
+        "TRANSSHIPMENT"
+      ],
+      "after": [
+        "DEPARTURE"
+      ],
+      "reason": "Arrivals and transshipment are explicitly open; departures are explicitly barred."
+    },
+    {
+      "case_id": "S08",
+      "split": "held_out",
+      "field": "events[0].affected_operations",
+      "before": [
+        "ARRIVAL",
+        "DEPARTURE",
+        "TRANSSHIPMENT"
+      ],
+      "after": null,
+      "status": "AMBIGUOUS_GROUND_TRUTH; no label changed",
+      "reason": "\"All vessel movements\" does not necessarily establish cargo transshipment scope. Keep for human resolution and exclude from corrected aggregate scoring."
+    }
+  ],
+  "unchanged_despite_model_disagreement": [
+    "T03",
+    "T05",
+    "R06"
+  ],
+  "preservation": "The original development and held_out JSONL files remain unchanged at their v1.0 paths. Existing captures, reports, and invocation ledgers are preserved."
+}

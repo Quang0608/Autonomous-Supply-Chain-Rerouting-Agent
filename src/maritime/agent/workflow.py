@@ -21,12 +21,12 @@ from ..recovery_preferences import RecoveryPreferences
 from .evidence import Artifact, RunEvidence, sha256, utc_now
 from .interpretation import (
     CanonicalDataError, CanonicalEntities, EntityResolutionIssue, EventValidationError,
-    NoticeInterpreter, prepare_events, unexplained_conditions,
+    NoticeInterpreter, normalize_requested_objectives, prepare_events, unexplained_conditions,
     validate_extracted_preferences,
 )
 from .models import (
     DEFAULT_MAX_REQUEST_BYTES, AgentError, AgentRequest, AgentResponse, AgentState,
-    EvidenceRef, ExecutionMetadata, FieldVerification, NodeTransition, NoticeInterpretation, Status, ToolCall,
+    EvidenceRef, ExecutionMetadata, FieldVerification, NodeTransition, NoticeInterpretation, Record, Status, ToolCall,
     UnresolvedField,
 )
 from .tools import (
@@ -239,6 +239,7 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     unresolved = []
     verifications: list[FieldVerification] = []
     unsupported_conditions: list[str] = []
+    entity_links: list[Record] = []
     try:
         interpretation = state["interpretation"]
         needs_entities = any(event.target_port_text or event.target_service_text for event in interpretation.events)
@@ -249,12 +250,13 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
         events, unresolved = prepare_events(
             interpretation, state["request_id"], state["notice"],
             require_evidence=run.interpreter.mode == "LLM_STRUCTURED_OUTPUT",
-            entities=entities, verification_sink=verifications,
+            entities=entities, verification_sink=verifications, entity_link_sink=entity_links,
         )
         result["unresolved_fields"] = unresolved
         if interpretation.extracted_preferences or run.interpreter.mode == "LLM_STRUCTURED_OUTPUT":
             try:
-                extracted = interpretation.extracted_preferences
+                extracted, objective_unresolved = normalize_requested_objectives(interpretation)
+                unresolved.extend(objective_unresolved)
                 preference_verifications = validate_extracted_preferences(
                     extracted, state["notice"], interpretation.preference_evidence,
                     require_evidence=run.interpreter.mode == "LLM_STRUCTURED_OUTPUT",
@@ -305,10 +307,18 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
         if not unresolved:
             try:
                 tools = run.open_tools()
-                scenario = CanonicalEntities(tools.repository).validate(f'{state["request_id"]}-scenario', events)
-                tools.verify_identity()
-                run.store.write(Artifact.SCENARIO, scenario.phase3_payload())
-                result["validated_scenario"] = scenario
+                if entities is None:
+                    entities = CanonicalEntities(tools.repository)
+                    events, unresolved = prepare_events(
+                        interpretation, state["request_id"], state["notice"],
+                        entities=entities, entity_link_sink=entity_links,
+                    )
+                    result["unresolved_fields"] = unresolved
+                if not unresolved:
+                    scenario = entities.validate(f'{state["request_id"]}-scenario', events)
+                    tools.verify_identity()
+                    run.store.write(Artifact.SCENARIO, scenario.phase3_payload())
+                    result["validated_scenario"] = scenario
             except EntityResolutionIssue as exc:
                 unresolved.append(UnresolvedField(
                     event_index=exc.event_index, field=exc.field, code=exc.code,
@@ -338,6 +348,23 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                     original = interpretation.events[index]
                     row["target_port_text"] = original.target_port_text
                     row["target_service_text"] = original.target_service_text
+                    for key in ("target_country_hint", "target_region_hint", "target_location_type",
+                                "operation_scope_status"):
+                        value = getattr(original, key)
+                        if value is not None:
+                            row[key] = value
+                    if original.excluded_operations:
+                        row["excluded_operations"] = original.excluded_operations
+                    if original.duration_components or original.duration_value is not None:
+                        row["source_duration_quantity"] = {
+                            "value": original.duration_value, "unit": original.duration_unit,
+                            "components": [part.model_dump(mode="json") for part in original.duration_components],
+                        }
+                    if original.delay_components or original.delay_value is not None:
+                        row["source_delay_quantity"] = {
+                            "value": original.delay_value, "unit": original.delay_unit,
+                            "components": [part.model_dump(mode="json") for part in original.delay_components],
+                        }
                 normalized_events.append(row)
             unresolved_rows = result.get("unresolved_fields", unresolved)
             canonical = result.get("validated_scenario")
@@ -350,13 +377,15 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             else:
                 readiness = "VERIFICATION_REQUIRED"
             run.store.write(Artifact.NORMALIZED_INTERPRETATION, {
-                "schema_version": "1.0", "events": normalized_events,
+                "schema_version": "1.0", "events": normalized_events, "entity_links": entity_links,
                 "canonical_events": ([item.model_dump(mode="json") for item in canonical.events]
                                      if canonical is not None else []),
                 "extracted_preferences": interpretation.extracted_preferences,
+                "requested_objectives": interpretation.requested_objectives,
                 "effective_preferences": result.get("preferences", state["preferences"]).as_dict(),
                 "unresolved_fields": [item.model_dump(mode="json") for item in unresolved_rows],
                 "unsupported_conditions": unsupported_conditions,
+                "assistant_directed_instructions": interpretation.assistant_directed_instructions,
                 "semantic_verification": [item.model_dump(mode="json") for item in verifications],
                 "execution_readiness": readiness,
             })

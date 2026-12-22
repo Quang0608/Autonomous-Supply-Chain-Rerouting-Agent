@@ -1,0 +1,112 @@
+{
+  "dataset_sha256": "d1797fb834c8e6c7461c8c9d5edd1ab460fc1d338410380499d189c2e0e8ac0c",
+  "min_score": 84,
+  "candidate_limit": 5,
+  "automatic_fuzzy_binding": false,
+  "calibration": {
+    "72": {
+      "canonical_linking_accuracy": [
+        35,
+        36
+      ],
+      "candidate_recall_at_5": [
+        52,
+        52
+      ],
+      "incorrect_auto_binding_rate": [
+        0,
+        35
+      ],
+      "ambiguity_detection_accuracy": [
+        14,
+        14
+      ],
+      "unknown_detection_accuracy": [
+        4,
+        4
+      ],
+      "auto_resolution_coverage": [
+        35,
+        54
+      ]
+    },
+    "78": {
+      "canonical_linking_accuracy": [
+        35,
+        36
+      ],
+      "candidate_recall_at_5": [
+        52,
+        52
+      ],
+      "incorrect_auto_binding_rate": [
+        0,
+        35
+      ],
+      "ambiguity_detection_accuracy": [
+        14,
+        14
+      ],
+      "unknown_detection_accuracy": [
+        4,
+        4
+      ],
+      "auto_resolution_coverage": [
+        35,
+        54
+      ]
+    },
+    "84": {
+      "canonical_linking_accuracy": [
+        35,
+        36
+      ],
+      "candidate_recall_at_5": [
+        52,
+        52
+      ],
+      "incorrect_auto_binding_rate": [
+        0,
+        35
+      ],
+      "ambiguity_detection_accuracy": [
+        14,
+        14
+      ],
+      "unknown_detection_accuracy": [
+        4,
+        4
+      ],
+      "auto_resolution_coverage": [
+        35,
+        54
+      ]
+    },
+    "90": {
+      "canonical_linking_accuracy": [
+        35,
+        36
+      ],
+      "candidate_recall_at_5": [
+        50,
+        52
+      ],
+      "incorrect_auto_binding_rate": [
+        0,
+        35
+      ],
+      "ambiguity_detection_accuracy": [
+        12,
+        14
+      ],
+      "unknown_detection_accuracy": [
+        4,
+        4
+      ],
+      "auto_resolution_coverage": [
+        35,
+        54
+      ]
+    }
+  }
+}

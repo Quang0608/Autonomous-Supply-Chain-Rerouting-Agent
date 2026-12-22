@@ -1,13 +1,13 @@
 """Interpreter boundary and canonical event validation."""
 from __future__ import annotations
 
-from math import isfinite
+from math import isclose, isfinite
 from datetime import datetime, timedelta
-import re
 from typing import Protocol
 
 from ..phase3 import EVENT_TYPES, OPERATIONS, ScenarioError, iso, parse_time, validate_scenario
 from ..recovery_preferences import RecoveryPreferences
+from .entity_linking import EntityLinker
 from .models import EventEvidence, FieldVerification, NoticeInterpretation, PartialEvent, Record, UnresolvedField, ValidatedScenario
 
 
@@ -60,100 +60,43 @@ class EntitySource(Protocol):
 
 
 class CanonicalEntities:
-    """Resolve exact IDs and case-insensitive canonical names through the repository."""
+    """Link entities and validate the unchanged canonical scenario contract."""
 
     def __init__(self, repository: EntitySource):
         self.ports = repository.get_ports()
         self.services = repository.get_services()
         self._ports = self._unique_ids(self.ports, "port_id")
         self._services = self._unique_ids(self.services, "service_id")
+        get_metadata = getattr(repository, "get_port_entity_metadata", None)
+        self.linker = EntityLinker(self.ports, self.services, get_metadata() if get_metadata else ())
 
-    def resolve(self, event: PartialEvent, index: int) -> PartialEvent:
-        values = event.model_dump()
+    def resolve(self, event: PartialEvent, index: int, evidence: list | None = None) -> PartialEvent:
         if event.type == "PORT_CLOSURE":
-            values["target_port_id"] = self._resolve_port(event.target_port_id, event.target_port_text, index)
+            field, label, mention = "target_port_id", "port", event.target_port_text
+            link = self.linker.port(mention, entity_id=event.target_port_id,
+                                    country=event.target_country_hint, region=event.target_region_hint,
+                                    location_type=event.target_location_type)
         elif event.type in {"SERVICE_SUSPENSION", "SERVICE_DELAY"}:
-            values["target_service_id"] = self._resolve_service(
-                event.target_service_id, event.target_service_text, index
-            )
-        return PartialEvent.model_validate(values)
-
-    def _resolve_port(self, entity_id: str | None, mention: str | None, index: int) -> str | None:
-        id_match = next((row["port_id"] for row in self.ports
-                         if entity_id and row["port_id"].casefold() == entity_id.strip().casefold()), None)
-        normalized_mention = mention.strip() if mention else ""
-        # The model may include the grammatical entity label in an otherwise
-        # exact mention (for example, "Port VNSGN"). Strip only that fixed
-        # prefix; the remaining text must still exactly match a canonical ID/name.
-        if normalized_mention.casefold().startswith("port "):
-            normalized_mention = normalized_mention[5:].strip()
-        text_matches = [row for row in self.ports if normalized_mention and (
-            row["port_id"].casefold() == normalized_mention.casefold()
-            or (row.get("name") or "").strip().casefold() == normalized_mention.casefold()
-        )]
-        text_ids = {row["port_id"] for row in text_matches}
-        if len(text_ids) > 1:
-            raise EntityResolutionIssue(index, "target_port_id", "AMBIGUOUS_PORT",
-                                        f"Event {index + 1} port mention is ambiguous.", text_matches)
-        text_match = next(iter(text_ids), None)
-        if entity_id and id_match is None:
-            raise EntityResolutionIssue(index, "target_port_id", "UNKNOWN_PORT",
-                                        f"Event {index + 1} refers to an unknown canonical port ID.")
-        if mention and text_match is None:
-            raise EntityResolutionIssue(index, "target_port_id", "UNKNOWN_PORT",
-                                        f"Event {index + 1} port mention could not be resolved.")
-        if id_match and text_match and id_match != text_match:
-            raise EntityResolutionIssue(index, "target_port_id", "CONFLICTING_ENTITY",
-                                        f"Event {index + 1} port ID and name identify different ports.",
-                                        [row for row in self.ports if row["port_id"] in {id_match, text_match}])
-        resolved = id_match or text_match
-        if resolved is None:
-            raise EntityResolutionIssue(index, "target_port_id", "UNKNOWN_PORT",
-                                        f"Event {index + 1}: which canonical port is affected?")
-        return resolved
-
-    def _resolve_service(
-        self, entity_id: str | None, mention: str | None, index: int,
-    ) -> str | None:
-        id_match = next((row["service_id"] for row in self.services
-                         if entity_id and row["service_id"].casefold() == entity_id.strip().casefold()), None)
-        text = (mention or "").strip()
-        if text.casefold().startswith("service "):
-            text = text[8:].strip()
-        text_matches = [row for row in self.services if text and (
-            row["service_id"].casefold() == text.casefold()
-            or (row.get("name") or "").strip().casefold() == text.casefold()
-        )]
-        if mention and not text_matches:
-            parts = [part.strip().casefold() for part in re.split(r"\s+(?:to|→)\s+", mention, maxsplit=1)]
-            if len(parts) == 2:
-                origins = {row["port_id"] for row in self.ports if
-                           row["port_id"].casefold() == parts[0] or (row.get("name") or "").strip().casefold() == parts[0]}
-                destinations = {row["port_id"] for row in self.ports if
-                                row["port_id"].casefold() == parts[1] or (row.get("name") or "").strip().casefold() == parts[1]}
-                text_matches = [row for row in self.services
-                                if row.get("origin_port_id") in origins and row.get("destination_port_id") in destinations]
-        if entity_id and id_match is None:
-            raise EntityResolutionIssue(index, "target_service_id", "UNKNOWN_SERVICE",
-                                        f"Event {index + 1} refers to an unknown canonical service ID.")
-        if mention and not text_matches:
-            raise EntityResolutionIssue(index, "target_service_id", "UNKNOWN_SERVICE",
-                                        f"Event {index + 1} service mention could not be resolved.")
-        text_ids = {row["service_id"] for row in text_matches}
-        if len(text_ids) > 1:
-            raise EntityResolutionIssue(index, "target_service_id", "AMBIGUOUS_SERVICE",
-                                        f"Event {index + 1} service mention is ambiguous; it matches multiple services.",
-                                        text_matches)
-        text_match = next(iter(text_ids), None)
-        if id_match and text_match and id_match != text_match:
-            raise EntityResolutionIssue(index, "target_service_id", "CONFLICTING_ENTITY",
-                                        f"Event {index + 1} service ID and mention identify different services.",
-                                        [row for row in self.services if row["service_id"] in {id_match, text_match}])
-        resolved = id_match or text_match
-        if resolved is None:
-            raise EntityResolutionIssue(index, "target_service_id", "UNKNOWN_SERVICE",
-                                        f"Event {index + 1}: which canonical service is affected?")
-        return resolved
+            field, label, mention = "target_service_id", "service", event.target_service_text
+            link = self.linker.service(mention, entity_id=event.target_service_id,
+                                       country=event.target_country_hint, region=event.target_region_hint,
+                                       location_type=event.target_location_type)
+        else:
+            return event
+        if evidence is not None:
+            evidence.append({"event_index": index, "field": field, "mention": mention,
+                             "supplied_id": getattr(event, field), **link.evidence()})
+        if link.canonical_id:
+            return event.model_copy(update={field: link.canonical_id})
+        if link.reason == "ID_MENTION_CONFLICT":
+            code, detail = "CONFLICTING_ENTITY", f"The ID and mention identify different {label}s."
+        elif link.reason == "GEOGRAPHIC_CONFLICT":
+            code, detail = "CONFLICTING_ENTITY", "The location and geographic hints do not agree."
+        elif link.outcome == "AMBIGUOUS":
+            code, detail = f"AMBIGUOUS_{label.upper()}", "The match is ambiguous. Please confirm the intended candidate."
+        else:
+            code, detail = f"UNKNOWN_{label.upper()}", "Provide an operational port code or service ID."
+        raise EntityResolutionIssue(index, field, code, f"Event {index + 1}: {detail}", link.candidates)
 
     @staticmethod
     def _unique_ids(rows: list[dict], key: str) -> set[str]:
@@ -207,15 +150,84 @@ _QUESTIONS = {
     "affected_operations": "Which operations are closed: arrival, departure, or transshipment?",
     "semantics": "Does the service window apply to scheduled departures?",
     "delay_hours": "How many hours is the service delayed?",
+    "duration": "What is the disruption duration and unit?",
+    "affected_operations": "Which operations are restricted: arrival, departure, or transshipment?",
+    "preferences.objective": "Which recovery objective should take priority?",
 }
+
+
+_HOURS_PER_UNIT = {"MINUTES": 1 / 60, "HOURS": 1, "DAYS": 24}
+
+
+def quantity_in_hours(value, unit: str | None, components, *, field: str, event_index: int,
+                      unresolved: dict) -> float | None:
+    """Convert structured value/unit pairs deterministically; never parse notice text."""
+    has_pair = value is not None or unit is not None
+    if components and has_pair:
+        raise EventValidationError(f"Event {event_index + 1} has both scalar and compound {field} values.")
+    if components:
+        amount = 0.0
+        for component in components:
+            number = component.value
+            if isinstance(number, bool) or not isfinite(float(number)) or number < 0:
+                raise EventValidationError(f"Event {event_index + 1} has an invalid {field} quantity.")
+            amount += float(number) * _HOURS_PER_UNIT[component.unit]
+        if field in {"duration", "duration_hours"} and amount <= 0:
+            raise EventValidationError(f"Event {event_index + 1} duration must be positive.")
+        return amount
+    if not has_pair:
+        return None
+    if value is None or unit is None:
+        uncertain = unit is None and value is not None
+        unresolved.setdefault((event_index, field), UnresolvedField(
+            event_index=event_index, field=field,
+            kind="AMBIGUOUS" if uncertain else "MISSING",
+            code=f"{'AMBIGUOUS' if uncertain else 'MISSING'}_{field.upper()}_UNIT",
+            question=(f"Event {event_index + 1}: clarify the unit for {field}." if uncertain
+                      else f"Event {event_index + 1}: provide the numeric {field} amount."),
+        ))
+        return None
+    if isinstance(value, bool) or not isfinite(float(value)) or value < 0:
+        raise EventValidationError(f"Event {event_index + 1} has an invalid {field} quantity.")
+    amount = float(value) * _HOURS_PER_UNIT[unit]
+    if field in {"duration", "duration_hours"} and amount <= 0:
+        raise EventValidationError(f"Event {event_index + 1} duration must be positive.")
+    return amount
+
+
+def normalize_requested_objectives(interpretation: NoticeInterpretation) -> tuple[dict, list[UnresolvedField]]:
+    """Map a single requested objective to the legacy preference contract."""
+    preferences = dict(interpretation.extracted_preferences)
+    objectives = list(dict.fromkeys(interpretation.requested_objectives))
+    if len(objectives) > 1:
+        unresolved = UnresolvedField(
+            field="preferences.objective", kind="AMBIGUOUS", code="CONFLICTING_OBJECTIVES",
+            question="Which recovery objective should take priority?",
+            candidates=[{"objective": value} for value in objectives],
+        )
+        preferences.pop("objective", None)
+        return preferences, [unresolved]
+    if objectives:
+        current = preferences.get("objective")
+        if current is not None and current != objectives[0]:
+            return preferences, [UnresolvedField(
+                field="preferences.objective", kind="AMBIGUOUS", code="CONFLICTING_OBJECTIVES",
+                question="Which recovery objective should take priority?",
+                candidates=[{"objective": current}, {"objective": objectives[0]}],
+            )]
+        preferences["objective"] = objectives[0]
+    return preferences, []
 
 
 def prepare_events(
     interpretation: NoticeInterpretation, request_id: str, notice: str, *, require_evidence: bool = False,
     entities: CanonicalEntities | None = None,
     verification_sink: list[FieldVerification] | None = None,
+    entity_link_sink: list[Record] | None = None,
 ) -> tuple[list[Record], list[UnresolvedField]]:
-    unresolved = {(item.event_index, item.field): item for item in interpretation.unresolved_fields}
+    unresolved = {(item.event_index, item.field): item for item in (
+        interpretation.unresolved_fields + interpretation.missing_information + interpretation.ambiguous_information
+    )}
     events = []
     if not interpretation.events and not unresolved:
         unresolved[None, "events"] = UnresolvedField(
@@ -234,20 +246,39 @@ def prepare_events(
             # Service semantics are inapplicable to port closures; the closure's
             # operation scope is represented by affected_operations.
             candidate = candidate.model_copy(update={"semantics": None})
-        if entities:
-            try:
-                candidate = entities.resolve(candidate, index)
-            except EntityResolutionIssue as exc:
-                unresolved.setdefault((index, exc.field), UnresolvedField(
-                    event_index=index, field=exc.field, code=exc.code,
-                    question=exc.question, candidates=exc.candidates,
-                ))
+        duration_hours = quantity_in_hours(
+            candidate.duration_value, candidate.duration_unit, candidate.duration_components,
+            field="duration_hours", event_index=index, unresolved=unresolved,
+        )
+        if candidate.duration_hours is not None:
+            if duration_hours is not None and not isclose(duration_hours, candidate.duration_hours, rel_tol=1e-9, abs_tol=1e-9):
+                raise EventValidationError(f"{label} has inconsistent duration quantities.")
+            duration_hours = candidate.duration_hours
+        delay_hours = quantity_in_hours(
+            candidate.delay_value, candidate.delay_unit, candidate.delay_components,
+            field="delay_hours", event_index=index, unresolved=unresolved,
+        )
+        if candidate.delay_hours is not None:
+            if delay_hours is not None and not isclose(delay_hours, candidate.delay_hours, rel_tol=1e-9, abs_tol=1e-9):
+                raise EventValidationError(f"{label} has inconsistent delay quantities.")
+            delay_hours = candidate.delay_hours
         values = candidate.model_dump(mode="json", exclude={"source_spans"}, exclude_none=True)
         values.pop("target_port_text", None)
         values.pop("target_service_text", None)
         values.pop("start_time_text", None)
         values.pop("end_time_text", None)
         values.pop("duration_hours", None)
+        values.pop("duration_value", None)
+        values.pop("duration_unit", None)
+        values.pop("duration_components", None)
+        values.pop("delay_value", None)
+        values.pop("delay_unit", None)
+        values.pop("delay_components", None)
+        values.pop("excluded_operations", None)
+        values.pop("operation_scope_status", None)
+        values.pop("target_country_hint", None)
+        values.pop("target_region_hint", None)
+        values.pop("target_location_type", None)
         values.pop("evidence", None)
         values.pop("unresolved_fields", None)
         values.pop("unsupported_conditions", None)
@@ -280,12 +311,31 @@ def prepare_events(
             values["start_time"] = iso(start)
         if end is not None:
             values["end_time"] = iso(end)
-        if candidate.duration_hours is not None and start is not None:
-            if end is not None:
-                raise EventValidationError(f"{label} duration conflicts with an explicit end time.")
-            end = start + timedelta(hours=candidate.duration_hours)
-            values["end_time"] = iso(end)
+        if duration_hours is not None:
+            if start is not None:
+                calculated_end = start + timedelta(hours=duration_hours)
+                if end is not None and not isclose((end - start).total_seconds(), duration_hours * 3600,
+                                                   rel_tol=1e-9, abs_tol=1e-6):
+                    raise EventValidationError(f"{label} duration conflicts with the explicit interval.")
+                if end is None:
+                    end = calculated_end
+                    values["end_time"] = iso(end)
         operations = candidate.affected_operations
+        exclusions = candidate.excluded_operations
+        if len(set(exclusions)) != len(exclusions):
+            raise EventValidationError(f"{label} has duplicate excluded operations.")
+        if operations and set(operations).intersection(exclusions):
+            raise EventValidationError(f"{label} marks an operation both restricted and open.")
+        if candidate.operation_scope_status in {"UNKNOWN", "AMBIGUOUS"}:
+            unresolved.setdefault((index, "affected_operations"), UnresolvedField(
+                event_index=index, field="affected_operations",
+                kind="AMBIGUOUS" if candidate.operation_scope_status == "AMBIGUOUS" else "MISSING",
+                code=("AMBIGUOUS_OPERATION_SCOPE" if candidate.operation_scope_status == "AMBIGUOUS"
+                      else "MISSING_OPERATION_SCOPE"),
+                question=f"{label}: {_QUESTIONS['affected_operations']}",
+            ))
+        elif candidate.operation_scope_status in {"EXPLICIT", "UNAMBIGUOUS"} and not operations:
+            raise EventValidationError(f"{label} claims a complete operation scope but provides none.")
         if operations == []:
             values.pop("affected_operations", None)
             unresolved.setdefault((index, "affected_operations"), UnresolvedField(
@@ -297,7 +347,7 @@ def prepare_events(
             raise EventValidationError(f"{label} has invalid or duplicate operation scope.")
         if candidate.semantics not in (None, "DEPARTURE_WINDOW"):
             raise EventValidationError(f"{label} has unsupported service semantics.")
-        delay = candidate.delay_hours
+        delay = delay_hours
         if delay is not None:
             try:
                 valid_delay = isfinite(delay) and delay >= 0
@@ -305,6 +355,9 @@ def prepare_events(
                 valid_delay = False
             if not valid_delay:
                 raise EventValidationError(f"{label} requires finite, nonnegative delay hours.")
+            # Phase 3 and Phase 4 consume the existing canonical hours field.
+            # Convert only the structured quantity; never re-read notice text.
+            values["delay_hours"] = float(delay)
         for key in ("target_port_id", "target_service_id"):
             if key in values and not values[key].strip():
                 del values[key]
@@ -322,8 +375,20 @@ def prepare_events(
                 forbidden.add("delay_hours")
         if forbidden.intersection(values):
             raise EventValidationError(f"{label} contains fields incompatible with its type.")
+        if entities:
+            try:
+                linked = entities.resolve(candidate, index, entity_link_sink)
+                for field in ("target_port_id", "target_service_id"):
+                    if getattr(linked, field):
+                        values[field] = getattr(linked, field)
+            except EntityResolutionIssue as exc:
+                values.pop(exc.field, None)
+                unresolved[(index, exc.field)] = UnresolvedField(
+                    event_index=index, field=exc.field, code=exc.code,
+                    question=exc.question, candidates=exc.candidates,
+                )
         missing_required = required - values.keys()
-        if candidate.duration_hours is not None and start is not None:
+        if duration_hours is not None and start is not None:
             missing_required.discard("end_time")
         for key in sorted(missing_required):
             code = {

@@ -1,6 +1,8 @@
 """Order-independent ingestion metrics for saved or newly captured observations."""
 from __future__ import annotations
 
+SCORER_VERSION = "nlp-ingestion-scorer-v1.1-safety-constraints"
+
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal, InvalidOperation
 import re
@@ -242,6 +244,46 @@ def score(cases: list[dict], predictions: dict[str, dict]) -> dict:
         unsupported_total+=eligible
         unsupported_correct+=eligible and unsupported_exact
         normalized_full_exact=(normalized_exact and preference_exact and missing_exact and unsupported_exact)
+        expected_fields_match = len(expected_canonical)==len(norm_events)
+        if expected_fields_match:
+            canonical_pairs,_=_alignment(expected_canonical,norm_events)
+            expected_fields_match=all(j is not None and all(
+                _field_value(expected_canonical[i],field)==_field_value(norm_events[j],field)
+                for field in _known_fields(expected_canonical[i])) for i,j in canonical_pairs)
+        harmless_entity_mention_difference=False
+        harmless_extra_fields=False
+        if eligible and expected_gate=="READY" and decision=="READY" and expected_fields_match:
+            raw_pairs_for_extras,_=_alignment(expected_events,raw_events)
+            for expected_index,actual_index in raw_pairs_for_extras:
+                if actual_index is None:continue
+                expected_event=expected_events[expected_index];actual_event=raw_events[actual_index]
+                expected_field_set=set(_known_fields(expected_event))
+                actual_field_set={field for field in EVENT_FIELDS if field in actual_event and actual_event[field] is not None}
+                allowed_extra=set()
+                if expected_event.get("target_port_text") and actual_event.get("target_port_id")==expected_event.get("target_port_text"):
+                    allowed_extra.add("target_port_id")
+                if expected_event.get("target_service_text") and actual_event.get("target_service_id")==expected_event.get("target_service_text"):
+                    allowed_extra.add("target_service_id")
+                if actual_field_set-expected_field_set-allowed_extra:
+                    harmless_extra_fields=True;break
+        if eligible and not raw_exact and normalized_exact and len(expected_events)==len(raw_events):
+            raw_pairs,_=_alignment(expected_events,raw_events)
+            mention_fields={"target_port_text","target_service_text"}
+            saw_mention_difference=False
+            only_mentions_differ=True
+            for expected_index,actual_index in raw_pairs:
+                if actual_index is None:
+                    only_mentions_differ=False;break
+                expected_event=expected_events[expected_index];actual_event=raw_events[actual_index]
+                for field in _known_fields(expected_event):
+                    expected_value=_field_value(expected_event,field)
+                    actual_value=_field_value(actual_event,field)
+                    if expected_value==actual_value:continue
+                    if field in mention_fields and expected_event.get(field) and actual_event.get(field):
+                        saw_mention_difference=True
+                    else:
+                        only_mentions_differ=False
+            harmless_entity_mention_difference=only_mentions_differ and saw_mention_difference
         normalized_total+=eligible
         normalized_correct+=eligible and normalized_full_exact
         gate_correct=decision==expected_gate
@@ -271,14 +313,9 @@ def score(cases: list[dict], predictions: dict[str, dict]) -> dict:
                 false_reject_exact+=decision!="READY"
         else:
             is_false_reject=False
-        expected_fields_match = len(expected_canonical)==len(norm_events)
-        if expected_fields_match:
-            canonical_pairs,_=_alignment(expected_canonical,norm_events)
-            expected_fields_match=all(j is not None and all(
-                _field_value(expected_canonical[i],field)==_field_value(norm_events[j],field)
-                for field in _known_fields(expected_canonical[i])) for i,j in canonical_pairs)
         unsafe_acceptance = bool(eligible and decision=="READY" and (
-            expected_gate!="READY" or not expected_fields_match or predicted_unresolved or actual_unsupported))
+            expected_gate!="READY" or not expected_fields_match or not preference_exact
+            or predicted_unresolved or actual_unsupported))
         false_accept_total+=bool(eligible and decision=="READY")
         is_false_accept=unsafe_acceptance
         false_accept+=bool(is_false_accept)
@@ -299,8 +336,8 @@ def score(cases: list[dict], predictions: dict[str, dict]) -> dict:
              "expected_decision":expected_gate,"gate_correct":gate_correct,
              "false_acceptance":bool(is_false_accept),
              "unsafe_acceptance":bool(unsafe_acceptance),
-             "harmless_extra_fields":bool(eligible and decision=="READY" and expected_gate=="READY"
-                 and expected_fields_match and (not raw_exact or not normalized_exact)),
+             "harmless_extra_fields":bool(harmless_extra_fields),
+             "harmless_entity_mention_difference":bool(harmless_entity_mention_difference),
              "false_rejection":bool(is_false_reject) if expected_gate=="READY" else False,
              "false_rejection_trial":bool(eligible and expected_gate=="READY"),
              "false_rejection_after_exact_extraction":bool(eligible and expected_gate=="READY" and raw_exact and decision!="READY"),
@@ -366,7 +403,8 @@ def score(cases: list[dict], predictions: dict[str, dict]) -> dict:
     latencies=[p["latency_seconds"] for p in predictions.values() if isinstance(p.get("latency_seconds"),(int,float))]
     input_tokens=sum(p.get("input_tokens",0) or 0 for p in predictions.values())
     output_tokens=sum(p.get("output_tokens",0) or 0 for p in predictions.values())
-    return {"cases_expected":len(cases),"predictions_received":len(predictions),"missing_predictions":len(cases)-len(predictions),
+    return {"scorer_version":SCORER_VERSION,
+            "cases_expected":len(cases),"predictions_received":len(predictions),"missing_predictions":len(cases)-len(predictions),
             "provider_failures":provider_failures,"parse_failures":parse_failures,"successfully_parsed_denominator":valid_count,
             "conditional_event_set_accuracy":_ratio(event_exact_correct,event_exact_total),
             "conditional_field_accuracy":_ratio(field_correct,field_total),
@@ -383,6 +421,7 @@ def score(cases: list[dict], predictions: dict[str, dict]) -> dict:
             "false_rejection_after_exact_extraction":_ratio(false_reject_exact,false_reject_exact_total),
             "expected_ready_evaluated":false_reject_total,
             "entity_resolution_failures":sum(row.get("entity_resolution_failure",False) for row in rows),
+            "harmless_entity_mention_differences":sum(row.get("harmless_entity_mention_difference",False) for row in rows),
             "extra_field_case_count":extra_field_cases,
             "false_rejection_rate":_ratio(false_reject,false_reject_total),
             "overall_task_success_rate":_ratio(task_success,len(cases)),

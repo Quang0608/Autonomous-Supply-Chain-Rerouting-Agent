@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+DATASET_VERSION = "nlp-ingestion-cases-v1.1-corrected"
 
 # id, category, notice, gate, event types, missing/ambiguous facts, preferences, paraphrase group
 ROWS = [
@@ -188,6 +190,13 @@ def _expected_events(case_id, notice, event_types, gate):
                 event["end_time"]=_iso(points[0][1]+timedelta(days=1))
         if kind=="PORT_CLOSURE":
             scope=_scope_near(notice,target)
+            # Reviewed corrections to the v1.0 expected scope. Keep these
+            # explicit and provenance-backed; this is dataset construction,
+            # not production language interpretation.
+            if case_id == "C03" and target and target.group(0).casefold() == "singapore":
+                scope = ["TRANSSHIPMENT"]
+            elif case_id == "N05":
+                scope = ["DEPARTURE"]
             if scope:event["affected_operations"]=scope
         else:
             event["semantics"]="DEPARTURE_WINDOW"
@@ -253,7 +262,7 @@ def _field_knowledge(events, missing_fields):
         result.append({"known":known,"unknown":sorted(set(unknown)),"inapplicable":sorted(set(inapplicable))})
     return result
 
-def main() -> None:
+def build(output_root: Path) -> dict:
     assert len(ROWS) == 60 and len({row[0] for row in ROWS}) == 60
     groups: dict[str, set[str]] = {}
     for row in ROWS:
@@ -275,7 +284,8 @@ def main() -> None:
     ports=json.loads((ROOT.parents[1]/"data/builds/research_1500/ports.json").read_text(encoding="utf-8"))
     canonical_ports={row["port_id"] for row in ports}
     assert {"SGSIN","NLRTM"} <= canonical_ports
-    for split, directory in (("development", ROOT / "development"), ("held_out", ROOT / "held_out")):
+    outputs={}
+    for split, directory in (("development", output_root / "development"), ("held_out", output_root / "held_out")):
         directory.mkdir(parents=True, exist_ok=True)
         selected = [row for row in rows if (row[0] in DEV) == (split == "development")]
         data = []
@@ -308,11 +318,34 @@ def main() -> None:
                                         "unresolved_fields":missing_fields,"unsupported_conditions":unsupported}
             expected["normalized_interpretation"]={"events":canonical_events,
                                                    "execution_readiness":gate}
-            data.append({"case_id":case_id,"category":category,"notice":notice,
+            data.append({"dataset_version":DATASET_VERSION,"case_id":case_id,"category":category,"notice":notice,
                          "expected":expected,
                          "explanation":f"{category}: expected {gate.lower()} behavior based on the notice facts.",
                          "paraphrase_group_id":group})
-        (directory / "cases.jsonl").write_text("".join(json.dumps(item, ensure_ascii=False)+"\n" for item in data), encoding="utf-8")
-    print(json.dumps({"total":len(ROWS),"development":sum(r[0] in DEV for r in ROWS),"held_out":sum(r[0] not in DEV for r in ROWS)}))
+        path=directory / "cases.jsonl"
+        path.write_text("".join(json.dumps(item, ensure_ascii=False)+"\n" for item in data), encoding="utf-8")
+        outputs[split]={"path":path.relative_to(output_root).as_posix(),"cases":len(data),
+                        "sha256":hashlib.sha256(path.read_bytes()).hexdigest()}
+    original_paths={split:ROOT/split/"cases.jsonl" for split in ("development","held_out")}
+    manifest={"dataset_version":DATASET_VERSION,"original_dataset_version":"nlp-ingestion-cases-v1.0",
+      "generator":"evaluation/nlp_ingestion/build_dataset.py","generation_is_deterministic":True,
+      "membership_preserved":True,"cases_total":len(ROWS),"outputs":outputs,
+      "original_dataset_provenance":{split:{"path":path.relative_to(ROOT).as_posix(),
+        "sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"cases":sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip())}
+        for split,path in original_paths.items()},
+      "correction_history":[
+        {"case_id":"C03","field":"expected.events[1].affected_operations","before":["ARRIVAL","TRANSSHIPMENT"],"after":["TRANSSHIPMENT"],"reason":"Singapore clause restricts transshipment only; ARRIVAL belongs to the independent Rotterdam clause."},
+        {"case_id":"N05","field":"expected.events[0].affected_operations","before":["TRANSSHIPMENT"],"after":["DEPARTURE"],"reason":"Arrivals and transshipment remain open; only departures are barred."}],
+      "ambiguous_case_review":[{"case_id":"S08","status":"AMBIGUOUS_GROUND_TRUTH","excluded_from_corrected_aggregate_scoring":True,
+        "reason":"‘All vessel movements’ does not necessarily define cargo transshipment scope; human policy decision required."}]}
+    (output_root/"manifest.json").write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    return {"total":len(ROWS),"development":sum(r[0] in DEV for r in ROWS),"held_out":sum(r[0] not in DEV for r in ROWS)}
+
+def main() -> None:
+    import argparse
+    parser=argparse.ArgumentParser(description="Build corrected, versioned NLP ingestion evaluation datasets.")
+    parser.add_argument("--output-root",type=Path,default=ROOT / "datasets" / "v1.1")
+    args=parser.parse_args()
+    print(json.dumps({"dataset_version":DATASET_VERSION,**build(args.output_root)}))
 
 if __name__ == "__main__": main()

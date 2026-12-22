@@ -7,6 +7,8 @@ from importlib.metadata import PackageNotFoundError, version as package_version
 import json
 import os
 from pathlib import Path
+
+from .port_metadata import LINK_PROPERTIES, enrich_ports
 from urllib.parse import urlparse
 
 from .supplier import read_edges
@@ -168,6 +170,8 @@ def _records(tx, label: str) -> dict:
     result = {}
     for record in rows:
         props = record["props"]
+        if label == "Port":
+            props = {key: value for key, value in props.items() if key not in LINK_PROPERTIES}
         key = props.get("id", props.get("name"))
         result[key] = props
     return result
@@ -497,7 +501,11 @@ def import_benchmark(driver, database: str, inputs: dict) -> dict:
             raise RuntimeError("Refusing import into a non-empty graph that fails canonical parity")
     with driver.session(database=database) as session:
         _import_rows(session, inputs)
+        enrichment = enrich_ports(session, inputs["datasets"]["ports.json"])
+    if enrichment["missing"] or enrichment["conflicting"]:
+        raise RuntimeError("Port metadata enrichment is incomplete.")
     report = audit(driver, database, inputs)
+    report["port_entity_enrichment"] = {key: len(value) for key, value in enrichment.items()}
     report["import_action"] = "MERGE_REPLAY" if before else "INITIAL_IMPORT"
     if report["result"] != "PASS":
         raise RuntimeError(f"Benchmark import completed with {report['mismatch_count']} parity mismatches")

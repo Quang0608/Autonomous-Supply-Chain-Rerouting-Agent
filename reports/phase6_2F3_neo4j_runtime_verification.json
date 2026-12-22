@@ -1,0 +1,45 @@
+{
+  "canonical_file_sha256": {
+    "ports.json": "d6c5eb8baf1499e322283771acc208ccba2a6a1eefdb7bdc4b85467179f713ed",
+    "services.json": "e39e0e5ec162e469a96c379ba8b0b52fcd29ba41960ccbc7dc9518455a727bc0",
+    "shipments.json": "5b22521748fa2ee68e38bcad5464e58f0e326d42b29e47a8b4f38a3864524e95",
+    "route_plans.json": "d2e2fef7184ab0b957369ff9c3dd442e6e052a0131d5901ad1400234564740cf"
+  },
+  "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0",
+  "runtime_smoke": {
+    "scenario": "SC-001",
+    "phase3_parity": true,
+    "phase4_parity": true
+  },
+  "canonical_audit_before": "PASS",
+  "canonical_audit_after": "PASS",
+  "node_counts": {
+    "Company": 6222,
+    "Country": 96,
+    "Port": 6779,
+    "ServiceLeg": 122,
+    "Shipment": 1500,
+    "RoutePlan": 1500,
+    "PlannedLeg": 2936
+  },
+  "relationship_counts": {
+    "locatedIn": 6222,
+    "suppliesTo": 16640,
+    "DEPARTS_FROM": 122,
+    "ARRIVES_AT": 122,
+    "ORIGINATES": 1500,
+    "DELIVERED_TO": 1500,
+    "ORIGIN_PORT": 1500,
+    "DESTINATION_PORT": 1500,
+    "HAS_PLAN": 1500,
+    "HAS_LEG": 2936,
+    "USES_SERVICE": 2936
+  },
+  "updated": 0,
+  "unchanged": 6779,
+  "missing": [],
+  "conflicting": [],
+  "second_run_updated": 0,
+  "metadata_rows_in_parity": 6779,
+  "entity_cases_in_parity": 108
+}
