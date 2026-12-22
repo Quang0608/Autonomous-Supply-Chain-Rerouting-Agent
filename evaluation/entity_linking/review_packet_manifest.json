@@ -1,0 +1,11 @@
+{
+  "packet_version": "phase6-2F3-independent-label-review-v1",
+  "source": "evaluation/entity_linking/cases.jsonl",
+  "source_sha256": "f9656b8f503a0658b8d9ba9eef072d6184790a2345388742c525f528b48b7fac",
+  "packet": "evaluation/entity_linking/review_packet.csv",
+  "packet_sha256": "cd0ba3ddc0fa87f115e9d72aa99ce6a5f075f3176de5ff7819f3aaeecb865687",
+  "case_count": 108,
+  "review_status": "PENDING_INDEPENDENT_REVIEW",
+  "reviewer_approval_recorded": false,
+  "instructions": "Review each frozen expected outcome and canonical ID independently against the source and operational semantics. Do not treat current labels or model predictions as review evidence. Record reviewer identity, date, decision, and rationale."
+}

@@ -361,7 +361,8 @@ def test_baseline_capture_worker_success_survives_temp_cleanup(tmp_path,monkeypa
     row=json.loads(output.read_text(encoding="utf-8").splitlines()[0])
     assert row["provider_status"]==row["parse_status"]=="SUCCEEDED"
     assert row["actual_model"]=="gpt-5.4-mini-test"
-    assert row["prompt_sha256"]=="mock-hash" and row["schema_version"]=="4.0"
+    from src.maritime.agent.llm import INTERPRETATION_SCHEMA_VERSION
+    assert row["prompt_sha256"]=="mock-hash" and row["schema_version"]==INTERPRETATION_SCHEMA_VERSION
     assert row["model_usage"]=={"input_tokens":12,"output_tokens":8,"total_tokens":20}
     assert json.loads(ledger.read_text(encoding="utf-8"))["reserved_calls"]==33
 

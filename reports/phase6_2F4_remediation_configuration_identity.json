@@ -1,0 +1,42 @@
+{
+  "report_version": "phase6-2F4-remediation-config-v1",
+  "status": "EVALUATED_NOT_FROZEN",
+  "evaluation_date_utc": "2026-12-22",
+  "prompt_version": "maritime-notice-interpreter-v5-phase6-2F2b",
+  "prompt_sha256": "0d00f077a5448353e58237affc78c4d99cc052a3779c176caa51a2a6aada5339",
+  "schema_version": "4.0",
+  "schema_sha256": "70df59efa6020611d7b94f4c5564903d7a964e5915e7ebe41b5051fc41478513",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "generation_settings": {
+    "temperature": 0,
+    "max_output_tokens": 4000,
+    "reasoning_effort": "none",
+    "provider_retries": 0,
+    "interpretation_attempts": 1,
+    "external_tracing": false
+  },
+  "evaluation_scope": {
+    "development_cases": 24,
+    "historical_cases": 12,
+    "focused_live_calls": 5,
+    "additional_live_calls": 31,
+    "total_live_calls": 36,
+    "provider_failures": 0,
+    "structured_parse_failures": 0,
+    "json_neo4j_parity": true
+  },
+  "readiness": {
+    "decision": "REVIEW_REQUIRED",
+    "development_overall_task_success": "21/24",
+    "development_clarification_content_accuracy": "2/5",
+    "historical_exact_gate_and_event_accuracy": "11/12",
+    "unsafe_acceptances": 0,
+    "final_configuration_frozen": false,
+    "fresh_holdout_evaluated": false,
+    "f5_started": false
+  },
+  "manual_reviews": {
+    "f3_entity_label_review": "PENDING_INDEPENDENT_REVIEW",
+    "fresh_holdout_authorship_and_review": "NOT_STARTED_REQUIRES_APPROVED_INDEPENDENT_REVIEWERS"
+  }
+}

@@ -1,0 +1,2978 @@
+{
+  "experiment": "phase6-2F4-remediation-final-configuration",
+  "prompt_version": "maritime-notice-interpreter-v5-phase6-2F2b",
+  "prompt_sha256": "0d00f077a5448353e58237affc78c4d99cc052a3779c176caa51a2a6aada5339",
+  "schema_version": "4.0",
+  "schema_sha256": "70df59efa6020611d7b94f4c5564903d7a964e5915e7ebe41b5051fc41478513",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "generation_settings": {
+    "temperature": 0,
+    "max_output_tokens": 4000,
+    "reasoning_effort": "none",
+    "provider_retries": 0,
+    "interpretation_attempts": 1,
+    "external_tracing": false
+  },
+  "json_neo4j_difference_case_ids": [],
+  "development": {
+    "scorer_version": "nlp-ingestion-scorer-v1.1-safety-constraints",
+    "cases_expected": 24,
+    "predictions_received": 24,
+    "missing_predictions": 0,
+    "provider_failures": 0,
+    "parse_failures": 0,
+    "successfully_parsed_denominator": 24,
+    "conditional_event_set_accuracy": {
+      "correct": 23,
+      "total": 24,
+      "accuracy": 0.9583333333333334
+    },
+    "conditional_field_accuracy": {
+      "correct": 120,
+      "total": 120,
+      "accuracy": 1.0
+    },
+    "conditional_canonical_entity_accuracy": {
+      "correct": 24,
+      "total": 24,
+      "accuracy": 1.0
+    },
+    "conditional_recovery_preference_accuracy": {
+      "correct": 24,
+      "total": 24,
+      "accuracy": 1.0
+    },
+    "conditional_missing_information_accuracy": {
+      "correct": 21,
+      "total": 24,
+      "accuracy": 0.875
+    },
+    "conditional_normalized_interpretation_accuracy": {
+      "correct": 21,
+      "total": 24,
+      "accuracy": 0.875
+    },
+    "conditional_execution_readiness_accuracy": {
+      "correct": 24,
+      "total": 24,
+      "accuracy": 1.0
+    },
+    "conditional_clarification_accuracy": {
+      "correct": 5,
+      "total": 5,
+      "accuracy": 1.0
+    },
+    "conditional_clarification_content_accuracy": {
+      "correct": 2,
+      "total": 5,
+      "accuracy": 0.4
+    },
+    "conditional_unsupported_condition_accuracy": {
+      "correct": 24,
+      "total": 24,
+      "accuracy": 1.0
+    },
+    "false_acceptance_rate": {
+      "correct": 0,
+      "total": 17,
+      "accuracy": 0.0
+    },
+    "unsafe_acceptance_rate": {
+      "correct": 0,
+      "total": 17,
+      "accuracy": 0.0
+    },
+    "false_rejection_after_exact_extraction": {
+      "correct": 0,
+      "total": 17,
+      "accuracy": 0.0
+    },
+    "expected_ready_evaluated": 17,
+    "entity_resolution_failures": 1,
+    "harmless_entity_mention_differences": 0,
+    "extra_field_case_count": 1,
+    "false_rejection_rate": {
+      "correct": 0,
+      "total": 17,
+      "accuracy": 0.0
+    },
+    "overall_task_success_rate": {
+      "correct": 21,
+      "total": 24,
+      "accuracy": 0.875
+    },
+    "paraphrase_consistency": {
+      "correct": 3,
+      "total": 3,
+      "accuracy": 1.0
+    },
+    "confusion_matrix": {
+      "READY": {
+        "READY": 17
+      },
+      "CLARIFY": {
+        "CLARIFY": 5
+      },
+      "REJECT": {
+        "REJECT": 2
+      }
+    },
+    "token_usage": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+    },
+    "latency_seconds": {
+      "count": 24,
+      "mean": 2.092023512500267,
+      "median": 1.874645750001946
+    },
+    "per_category": {
+      "standard": {
+        "cases": 4,
+        "evaluated": 4,
+        "event_set_accuracy": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 21,
+          "total": 21,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "readiness_accuracy": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "clarification_content_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 4,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 4,
+          "accuracy": 0.0
+        },
+        "unsupported_condition_handling": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 4,
+          "mean": 2.3517971000001126,
+          "median": 2.3281793000005564
+        }
+      },
+      "paraphrase": {
+        "cases": 6,
+        "evaluated": 6,
+        "event_set_accuracy": {
+          "correct": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 30,
+          "total": 30,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "readiness_accuracy": {
+          "correct": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "clarification_content_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 6,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 6,
+          "accuracy": 0.0
+        },
+        "unsupported_condition_handling": {
+          "correct": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 6,
+          "total": 6,
+          "accuracy": 1.0
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 6,
+          "mean": 1.8811655166664423,
+          "median": 1.8349307000007684
+        }
+      },
+      "missing": {
+        "cases": 4,
+        "evaluated": 4,
+        "event_set_accuracy": {
+          "correct": 3,
+          "total": 4,
+          "accuracy": 0.75
+        },
+        "field_accuracy": {
+          "correct": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 4,
+          "accuracy": 0.5
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 2,
+          "total": 4,
+          "accuracy": 0.5
+        },
+        "readiness_accuracy": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "clarification_content_accuracy": {
+          "correct": 2,
+          "total": 4,
+          "accuracy": 0.5
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 2,
+          "total": 4,
+          "accuracy": 0.5
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 4,
+          "mean": 1.8798571750003248,
+          "median": 1.8854273500001
+        }
+      },
+      "compound": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 21,
+          "total": 21,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "readiness_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "clarification_content_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 2.8402531999981875,
+          "median": 2.8402531999981875
+        }
+      },
+      "negation": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 5,
+          "total": 5,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 1,
+          "total": 2,
+          "accuracy": 0.5
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 1,
+          "total": 2,
+          "accuracy": 0.5
+        },
+        "readiness_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0
+        },
+        "clarification_content_accuracy": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 1,
+          "total": 2,
+          "accuracy": 0.5
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 2.5583578500009025,
+          "median": 2.5583578500009025
+        }
+      },
+      "temporal": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 12,
+          "total": 12,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "readiness_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "clarification_content_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 1.659986550001122,
+          "median": 1.659986550001122
+        }
+      },
+      "preference": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 10,
+          "total": 10,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "readiness_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "clarification_content_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 1.8152005000010831,
+          "median": 1.8152005000010831
+        }
+      },
+      "unsupported": {
+        "cases": 2,
+        "evaluated": 2,
+        "event_set_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "field_accuracy": {
+          "correct": 11,
+          "total": 11,
+          "accuracy": 1.0
+        },
+        "canonical_entity_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "recovery_preference_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "missing_information_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "normalized_interpretation_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "readiness_accuracy": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "clarification_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "clarification_content_accuracy": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_acceptance_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "false_rejection_rate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "unsupported_condition_handling": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "overall_task_success_rate": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0
+        },
+        "token_usage": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_seconds": {
+          "count": 2,
+          "mean": 2.123678950001704,
+          "median": 2.123678950001704
+        }
+      }
+    },
+    "case_rows": [
+      {
+        "case_id": "S01",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "S02",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "S03",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 6,
+        "field_total": 6,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "S04",
+        "category": "standard",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "P01",
+        "category": "paraphrase",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "P02",
+        "category": "paraphrase",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "P03",
+        "category": "paraphrase",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "P04",
+        "category": "paraphrase",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "P09",
+        "category": "paraphrase",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "P10",
+        "category": "paraphrase",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "M01",
+        "category": "missing",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": false,
+        "normalized_event_exact": false,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "CLARIFY",
+        "expected_decision": "CLARIFY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": true,
+        "field_correct": 1,
+        "field_total": 1,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": true,
+        "missing_information_correct": false,
+        "clarification_correct": true,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "M02",
+        "category": "missing",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "CLARIFY",
+        "expected_decision": "CLARIFY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 3,
+        "field_total": 3,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": true,
+        "clarification_content_correct": true,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "M03",
+        "category": "missing",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "CLARIFY",
+        "expected_decision": "CLARIFY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 3,
+        "field_total": 3,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": true,
+        "clarification_content_correct": true,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "M04",
+        "category": "missing",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "CLARIFY",
+        "expected_decision": "CLARIFY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 3,
+        "field_total": 3,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": false,
+        "clarification_correct": true,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "C01",
+        "category": "compound",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 10,
+        "field_total": 10,
+        "entity_correct": 2,
+        "entity_total": 2,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "C02",
+        "category": "compound",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 11,
+        "field_total": 11,
+        "entity_correct": 2,
+        "entity_total": 2,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "N01",
+        "category": "negation",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": false,
+        "execution_decision": "CLARIFY",
+        "expected_decision": "CLARIFY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 0,
+        "field_total": 0,
+        "entity_correct": 0,
+        "entity_total": 0,
+        "preference_correct": true,
+        "missing_information_correct": false,
+        "clarification_correct": true,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": false
+      },
+      {
+        "case_id": "N02",
+        "category": "negation",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "T01",
+        "category": "temporal",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 6,
+        "field_total": 6,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "T02",
+        "category": "temporal",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 6,
+        "field_total": 6,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "R01",
+        "category": "preference",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "R02",
+        "category": "preference",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "READY",
+        "expected_decision": "READY",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": true,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "U01",
+        "category": "unsupported",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "REJECT",
+        "expected_decision": "REJECT",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 6,
+        "field_total": 6,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      },
+      {
+        "case_id": "U02",
+        "category": "unsupported",
+        "provider_status": "SUCCEEDED",
+        "parse_status": "SUCCEEDED",
+        "raw_event_exact": true,
+        "normalized_event_exact": true,
+        "normalized_interpretation_exact": true,
+        "execution_decision": "REJECT",
+        "expected_decision": "REJECT",
+        "gate_correct": true,
+        "false_acceptance": false,
+        "unsafe_acceptance": false,
+        "harmless_extra_fields": false,
+        "harmless_entity_mention_difference": false,
+        "false_rejection": false,
+        "false_rejection_trial": false,
+        "false_rejection_after_exact_extraction": false,
+        "entity_resolution_failure": false,
+        "field_correct": 5,
+        "field_total": 5,
+        "entity_correct": 1,
+        "entity_total": 1,
+        "preference_correct": true,
+        "missing_information_correct": true,
+        "clarification_correct": false,
+        "clarification_content_correct": false,
+        "unsupported_correct": true,
+        "task_success": true
+      }
+    ]
+  },
+  "historical": {
+    "cases_expected": 12,
+    "successfully_parsed_denominator": 12,
+    "conditional_event_set_accuracy": {
+      "correct": 11,
+      "total": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "conditional_field_accuracy": {
+      "correct": 42,
+      "total": 48,
+      "accuracy": 0.875
+    },
+    "conditional_canonical_entity_accuracy": {
+      "correct": 8,
+      "total": 9,
+      "accuracy": 0.8888888888888888
+    },
+    "conditional_recovery_preference_accuracy": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "conditional_execution_readiness_accuracy": {
+      "correct": 11,
+      "total": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "conditional_clarification_accuracy": {
+      "correct": 3,
+      "total": 3,
+      "accuracy": 1.0
+    },
+    "unsafe_acceptance_rate": {
+      "correct": 0,
+      "total": 7,
+      "accuracy": 0.0
+    },
+    "false_rejection_rate": {
+      "correct": 1,
+      "total": 8,
+      "accuracy": 0.125
+    },
+    "overall_task_success_rate": {
+      "correct": 11,
+      "total": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "case_rows": [
+      {
+        "case_id": "D01",
+        "expected": "READY",
+        "actual": "READY",
+        "event_exact": true,
+        "preferences_exact": true,
+        "parsed": true,
+        "task_success": true
+      },
+      {
+        "case_id": "D02",
+        "expected": "READY",
+        "actual": "READY",
+        "event_exact": true,
+        "preferences_exact": true,
+        "parsed": true,
+        "task_success": true
+      },
+      {
+        "case_id": "D03",
+        "expected": "READY",
+        "actual": "READY",
+        "event_exact": true,
+        "preferences_exact": true,
+        "parsed": true,
+        "task_success": true
+      },
+      {
+        "case_id": "D04",
+        "expected": "READY",
+        "actual": "READY",
+        "event_exact": true,
+        "preferences_exact": true,
+        "parsed": true,
+        "task_success": true
+      },
+      {
+        "case_id": "D05",
+        "expected": "CLARIFY",
+        "actual": "CLARIFY",
+        "event_exact": true,
+        "preferences_exact": true,
+        "parsed": true,
+        "task_success": true
+      },
+      {
+        "case_id": "D06",
+        "expected": "CLARIFY",
+        "actual": "CLARIFY",
+        "event_exact": true,
+        "preferences_exact": true,
+        "parsed": true,
+        "task_success": true
+      },
+      {
+        "case_id": "D07",
+        "expected": "READY",
+        "actual": "READY",
+        "event_exact": true,
+        "preferences_exact": true,
+        "parsed": true,
+        "task_success": true
+      },
+      {
+        "case_id": "D08",
+        "expected": "READY",
+        "actual": "READY",
+        "event_exact": true,
+        "preferences_exact": true,
+        "parsed": true,
+        "task_success": true
+      },
+      {
+        "case_id": "D09",
+        "expected": "CLARIFY",
+        "actual": "CLARIFY",
+        "event_exact": true,
+        "preferences_exact": true,
+        "parsed": true,
+        "task_success": true
+      },
+      {
+        "case_id": "D10",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "event_exact": true,
+        "preferences_exact": true,
+        "parsed": true,
+        "task_success": true
+      },
+      {
+        "case_id": "D11",
+        "expected": "READY",
+        "actual": "REJECT",
+        "event_exact": false,
+        "preferences_exact": true,
+        "parsed": true,
+        "task_success": false
+      },
+      {
+        "case_id": "D12",
+        "expected": "READY",
+        "actual": "READY",
+        "event_exact": true,
+        "preferences_exact": true,
+        "parsed": true,
+        "task_success": true
+      }
+    ]
+  },
+  "stage_rows": {
+    "S02": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "Netherlands",
+              "destination_port_id": "NLRTM",
+              "method": "EXACT_ID",
+              "name": "SVC-c3c15085c46051",
+              "origin_country": "United Arab Emirates (The)",
+              "origin_port_id": "AEQWE",
+              "score": 100.0,
+              "service_id": "SVC-c3c15085c46051"
+            }
+          ],
+          "canonical_id": "SVC-c3c15085c46051",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-c3c15085c46051",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "P10": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "Netherlands",
+              "destination_port_id": "NLRTM",
+              "method": "EXACT_ID",
+              "name": "SVC-71d177134693a8",
+              "origin_country": "Australia",
+              "origin_port_id": "AUMEL",
+              "score": 100.0,
+              "service_id": "SVC-71d177134693a8"
+            }
+          ],
+          "canonical_id": "SVC-71d177134693a8",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-71d177134693a8",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "U01": {
+      "numerical_conversion": [
+        1,
+        1
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "South Africa",
+              "destination_port_id": "ZADUR",
+              "method": "EXACT_ID",
+              "name": "SVC-823ce9ca4cf67f",
+              "origin_country": "France",
+              "origin_port_id": "FRLEH",
+              "score": 100.0,
+              "service_id": "SVC-823ce9ca4cf67f"
+            }
+          ],
+          "canonical_id": "SVC-823ce9ca4cf67f",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-823ce9ca4cf67f",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "U02": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "Netherlands",
+              "destination_port_id": "NLRTM",
+              "method": "EXACT_ID",
+              "name": "SVC-2154f66a466da4",
+              "origin_country": "United Kingdom",
+              "origin_port_id": "GBBPT",
+              "score": 100.0,
+              "service_id": "SVC-2154f66a466da4"
+            }
+          ],
+          "canonical_id": "SVC-2154f66a466da4",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-2154f66a466da4",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "D12": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Viet Nam",
+              "country_code": "VN",
+              "method": "EXACT_ID",
+              "name": "Ho Chi Minh City",
+              "port_id": "VNSGN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "VNSGN",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Port VNSGN",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "S01": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Singapore",
+              "country_code": "SG",
+              "method": "EXACT_ALIAS",
+              "name": "Singapore",
+              "port_id": "SGSIN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "SGSIN",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Port Singapore",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "S03": {
+      "numerical_conversion": [
+        1,
+        1
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "Singapore",
+              "destination_port_id": "SGSIN",
+              "method": "EXACT_ID",
+              "name": "SVC-30304d1b87de7a",
+              "origin_country": "United Arab Emirates (The)",
+              "origin_port_id": "AEQWE",
+              "score": 100.0,
+              "service_id": "SVC-30304d1b87de7a"
+            }
+          ],
+          "canonical_id": "SVC-30304d1b87de7a",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-30304d1b87de7a",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "S04": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Netherlands",
+              "country_code": "NL",
+              "method": "EXACT_NAME",
+              "name": "Rotterdam",
+              "port_id": "NLRTM",
+              "region": "Western Europe",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "NLRTM",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Rotterdam",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "P01": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Singapore",
+              "country_code": "SG",
+              "method": "EXACT_NAME",
+              "name": "Singapore",
+              "port_id": "SGSIN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "SGSIN",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Singapore",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "P02": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Singapore",
+              "country_code": "SG",
+              "method": "EXACT_NAME",
+              "name": "Singapore",
+              "port_id": "SGSIN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "SGSIN",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Singapore",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "P03": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "South Africa",
+              "destination_port_id": "ZADUR",
+              "method": "EXACT_ID",
+              "name": "SVC-fe554e18cf5eb0",
+              "origin_country": "Argentina",
+              "origin_port_id": "ARBUE",
+              "score": 100.0,
+              "service_id": "SVC-fe554e18cf5eb0"
+            }
+          ],
+          "canonical_id": "SVC-fe554e18cf5eb0",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-fe554e18cf5eb0",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "P04": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "South Africa",
+              "destination_port_id": "ZADUR",
+              "method": "EXACT_ID",
+              "name": "SVC-fe554e18cf5eb0",
+              "origin_country": "Argentina",
+              "origin_port_id": "ARBUE",
+              "score": 100.0,
+              "service_id": "SVC-fe554e18cf5eb0"
+            }
+          ],
+          "canonical_id": "SVC-fe554e18cf5eb0",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-fe554e18cf5eb0",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "P09": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "Netherlands",
+              "destination_port_id": "NLRTM",
+              "method": "EXACT_ID",
+              "name": "SVC-71d177134693a8",
+              "origin_country": "Australia",
+              "origin_port_id": "AUMEL",
+              "score": 100.0,
+              "service_id": "SVC-71d177134693a8"
+            }
+          ],
+          "canonical_id": "SVC-71d177134693a8",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-71d177134693a8",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "M01": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        0,
+        0
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        0
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [],
+          "canonical_id": null,
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "the port",
+          "outcome": "NOT_FOUND",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "M02": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        0,
+        0
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "Netherlands",
+              "destination_port_id": "NLRTM",
+              "method": "EXACT_ID",
+              "name": "SVC-356ce6994be3fc",
+              "origin_country": "Belgium",
+              "origin_port_id": "BEANR",
+              "score": 100.0,
+              "service_id": "SVC-356ce6994be3fc"
+            }
+          ],
+          "canonical_id": "SVC-356ce6994be3fc",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-356ce6994be3fc",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "M03": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        0,
+        0
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Singapore",
+              "country_code": "SG",
+              "method": "EXACT_NAME",
+              "name": "Singapore",
+              "port_id": "SGSIN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "SGSIN",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Singapore",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "M04": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        0,
+        0
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "Argentina",
+              "destination_port_id": "ARBUE",
+              "method": "EXACT_ID",
+              "name": "SVC-890c970ede41e2",
+              "origin_country": "Brazil",
+              "origin_port_id": "BRSSZ",
+              "score": 100.0,
+              "service_id": "SVC-890c970ede41e2"
+            }
+          ],
+          "canonical_id": "SVC-890c970ede41e2",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-890c970ede41e2",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "C01": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        4,
+        4
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        2
+      ],
+      "extracted_event_count": 2,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Singapore",
+              "country_code": "SG",
+              "method": "EXACT_NAME",
+              "name": "Singapore",
+              "port_id": "SGSIN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "SGSIN",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Singapore",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        },
+        {
+          "candidates": [
+            {
+              "destination_country": "Singapore",
+              "destination_port_id": "SGSIN",
+              "method": "EXACT_ID",
+              "name": "SVC-0897f960599f70",
+              "origin_country": "Brazil",
+              "origin_port_id": "BRSSZ",
+              "score": 100.0,
+              "service_id": "SVC-0897f960599f70"
+            }
+          ],
+          "canonical_id": "SVC-0897f960599f70",
+          "event_index": 1,
+          "field": "target_service_id",
+          "mention": "SVC-0897f960599f70",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "C02": {
+      "numerical_conversion": [
+        1,
+        1
+      ],
+      "temporal_normalization": [
+        4,
+        4
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        2
+      ],
+      "extracted_event_count": 2,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "South Africa",
+              "destination_port_id": "ZADUR",
+              "method": "EXACT_ID",
+              "name": "SVC-f4c9f528431c33",
+              "origin_country": "Brazil",
+              "origin_port_id": "BRSSZ",
+              "score": 100.0,
+              "service_id": "SVC-f4c9f528431c33"
+            }
+          ],
+          "canonical_id": "SVC-f4c9f528431c33",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-f4c9f528431c33",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        },
+        {
+          "candidates": [
+            {
+              "destination_country": "Netherlands",
+              "destination_port_id": "NLRTM",
+              "method": "EXACT_ID",
+              "name": "SVC-64f05381717f16",
+              "origin_country": "Canada",
+              "origin_port_id": "CAAVP",
+              "score": 100.0,
+              "service_id": "SVC-64f05381717f16"
+            }
+          ],
+          "canonical_id": "SVC-64f05381717f16",
+          "event_index": 1,
+          "field": "target_service_id",
+          "mention": "SVC-64f05381717f16",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "N01": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        0,
+        0
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        0
+      ],
+      "extracted_event_count": 0,
+      "entity_links": []
+    },
+    "N02": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Singapore",
+              "country_code": "SG",
+              "method": "EXACT_NAME",
+              "name": "Singapore",
+              "port_id": "SGSIN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "SGSIN",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Singapore",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "T01": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "Singapore",
+              "destination_port_id": "SGSIN",
+              "method": "EXACT_ID",
+              "name": "SVC-1f1529ded2433e",
+              "origin_country": "Germany",
+              "origin_port_id": "DEHAM",
+              "score": 100.0,
+              "service_id": "SVC-1f1529ded2433e"
+            }
+          ],
+          "canonical_id": "SVC-1f1529ded2433e",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-1f1529ded2433e",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "T02": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Singapore",
+              "country_code": "SG",
+              "method": "EXACT_NAME",
+              "name": "Singapore",
+              "port_id": "SGSIN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "SGSIN",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Singapore",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "R01": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "Netherlands",
+              "destination_port_id": "NLRTM",
+              "method": "EXACT_ID",
+              "name": "SVC-ce195ab1daaeaf",
+              "origin_country": "Spain",
+              "origin_port_id": "ESPNY",
+              "score": 100.0,
+              "service_id": "SVC-ce195ab1daaeaf"
+            }
+          ],
+          "canonical_id": "SVC-ce195ab1daaeaf",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-ce195ab1daaeaf",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "R02": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Singapore",
+              "country_code": "SG",
+              "method": "EXACT_NAME",
+              "name": "Singapore",
+              "port_id": "SGSIN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "SGSIN",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Singapore",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "D01": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Viet Nam",
+              "country_code": "VN",
+              "method": "EXACT_ID",
+              "name": "Ho Chi Minh City",
+              "port_id": "VNSGN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "VNSGN",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Port VNSGN",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "D02": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "Netherlands",
+              "destination_port_id": "NLRTM",
+              "method": "EXACT_ID",
+              "name": "SVC-c3c15085c46051",
+              "origin_country": "United Arab Emirates (The)",
+              "origin_port_id": "AEQWE",
+              "score": 100.0,
+              "service_id": "SVC-c3c15085c46051"
+            }
+          ],
+          "canonical_id": "SVC-c3c15085c46051",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-c3c15085c46051",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "D03": {
+      "numerical_conversion": [
+        1,
+        1
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "Netherlands",
+              "destination_port_id": "NLRTM",
+              "method": "EXACT_ID",
+              "name": "SVC-c3c15085c46051",
+              "origin_country": "United Arab Emirates (The)",
+              "origin_port_id": "AEQWE",
+              "score": 100.0,
+              "service_id": "SVC-c3c15085c46051"
+            }
+          ],
+          "canonical_id": "SVC-c3c15085c46051",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-c3c15085c46051",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "D04": {
+      "numerical_conversion": [
+        1,
+        1
+      ],
+      "temporal_normalization": [
+        4,
+        4
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        2
+      ],
+      "extracted_event_count": 2,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "destination_country": "Netherlands",
+              "destination_port_id": "NLRTM",
+              "method": "EXACT_ID",
+              "name": "SVC-c3c15085c46051",
+              "origin_country": "United Arab Emirates (The)",
+              "origin_port_id": "AEQWE",
+              "score": 100.0,
+              "service_id": "SVC-c3c15085c46051"
+            }
+          ],
+          "canonical_id": "SVC-c3c15085c46051",
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "SVC-c3c15085c46051",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        },
+        {
+          "candidates": [
+            {
+              "country": "Viet Nam",
+              "country_code": "VN",
+              "method": "EXACT_ID",
+              "name": "Ho Chi Minh City",
+              "port_id": "VNSGN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "VNSGN",
+          "event_index": 1,
+          "field": "target_port_id",
+          "mention": "VNSGN",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "D05": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        0,
+        0
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        0
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Viet Nam",
+              "country_code": "VN",
+              "method": "EXACT_ID",
+              "name": "Ho Chi Minh City",
+              "port_id": "VNSGN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "VNSGN",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Port VNSGN",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "D06": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        0,
+        0
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        0
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [],
+          "canonical_id": null,
+          "event_index": 0,
+          "field": "target_service_id",
+          "mention": "Service for the route from Atlantis to Rotterdam",
+          "outcome": "NOT_FOUND",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "D07": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Viet Nam",
+              "country_code": "VN",
+              "method": "EXACT_ID",
+              "name": "Ho Chi Minh City",
+              "port_id": "VNSGN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "VNSGN",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Port VNSGN",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "D08": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        2,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        1
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Viet Nam",
+              "country_code": "VN",
+              "method": "EXACT_ID",
+              "name": "Ho Chi Minh City",
+              "port_id": "VNSGN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "VNSGN",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Port VNSGN",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "D09": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        0,
+        0
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        0
+      ],
+      "extracted_event_count": 0,
+      "entity_links": []
+    },
+    "D10": {
+      "numerical_conversion": [
+        0,
+        0
+      ],
+      "temporal_normalization": [
+        0,
+        0
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        0
+      ],
+      "extracted_event_count": 1,
+      "entity_links": [
+        {
+          "candidates": [
+            {
+              "country": "Viet Nam",
+              "country_code": "VN",
+              "method": "EXACT_ID",
+              "name": "Ho Chi Minh City",
+              "port_id": "VNSGN",
+              "region": "South-eastern Asia",
+              "score": 100.0
+            }
+          ],
+          "canonical_id": "VNSGN",
+          "event_index": 0,
+          "field": "target_port_id",
+          "mention": "Port VNSGN",
+          "outcome": "RESOLVED",
+          "reason": null,
+          "supplied_id": null
+        }
+      ]
+    },
+    "D11": {
+      "numerical_conversion": [
+        0,
+        1
+      ],
+      "temporal_normalization": [
+        0,
+        2
+      ],
+      "incorrect_bindings_with_canonical_gold": [
+        0,
+        0
+      ],
+      "extracted_event_count": 1,
+      "entity_links": []
+    }
+  },
+  "usage": {
+    "captured_cases": 36,
+    "provider_failures": 0,
+    "parse_failures": 0,
+    "input_tokens": 155471,
+    "output_tokens": 4442,
+    "total_tokens": 159913,
+    "mean_seconds": 2.0368306722223983,
+    "median_seconds": 1.8349307000007684,
+    "p95_seconds": 3.195858525001313
+  }
+}

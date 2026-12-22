@@ -100,7 +100,7 @@ class EventEvidence(Schema):
     field_name: str
     source_text: str
     source_start: Annotated[StrictInt, Field(ge=0)] | None = None
-    source_end: Annotated[StrictInt, Field(gt=0)] | None = None
+    source_end: Annotated[StrictInt, Field(ge=0)] | None = None
 
 
 class FieldVerification(Schema):
@@ -170,7 +170,7 @@ class PreferenceEvidence(Schema):
     proposed_value: JsonValue
     source_text: str
     source_start: Annotated[StrictInt, Field(ge=0)] | None = None
-    source_end: Annotated[StrictInt, Field(gt=0)] | None = None
+    source_end: Annotated[StrictInt, Field(ge=0)] | None = None
     normalized_value: JsonValue | None = None
     status: Literal["VERIFIED", "CONTRADICTORY", "AMBIGUOUS", "UNSUPPORTED"] | None = None
 

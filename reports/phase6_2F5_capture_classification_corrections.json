@@ -1,0 +1,20 @@
+{
+  "report_version": "phase6-2F5-capture-classification-corrections-v1",
+  "corrections": [
+    {
+      "case_id": "D06",
+      "call_number": 11,
+      "provider_request_id": "chatcmpl-ExrAgxX43EHeTVzOmHRY7hehmd2CT",
+      "original_capture_fields": {
+        "provider_status": "FAILED",
+        "parse_status": "PROVIDER_FAILED"
+      },
+      "corrected_classification": {
+        "provider_status": "SUCCEEDED",
+        "parse_status": "STRUCTURED_PARSE_FAILED"
+      },
+      "basis": "The saved provider response includes structured tool-call arguments, provider request ID, and token usage; provider_error is null. The application parser raised ValidationError for optional evidence source_end=0 under schema 4.0. The raw response was not retried or altered.",
+      "ledger_interpretation": "The allocation's failed_calls entry is retained because the end-to-end interpretation failed. It is not a provider failure. Invocation count remains reserved_calls=11."
+    }
+  ]
+}

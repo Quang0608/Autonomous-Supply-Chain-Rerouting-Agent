@@ -470,7 +470,17 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
             run.repository = None
     questions = [item.question for item in state["unresolved_fields"]]
     summary = "More information is required before impact analysis."
-    if status == "FAILED":
+    interpretation = state.get("interpretation")
+    unsupported = unexplained_conditions(
+        interpretation,
+        [condition for event in interpretation.events for condition in event.unsupported_conditions],
+    ) if interpretation is not None else []
+    if status == "FAILED" and unsupported:
+        descriptions = "; ".join(dict.fromkeys(unsupported))
+        summary = ("I identified supported disruption events, but cannot evaluate these additional "
+                   f"operational conditions: {descriptions}. A reliable recovery recommendation cannot "
+                   "account for them, so downstream analysis was stopped.")
+    elif status == "FAILED":
         summary = errors[0].message
     elif status == "COMPLETED":
         summary = "Full-cohort impact analysis found no affected shipments."
@@ -480,6 +490,8 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
                 f"{key} ({value})" for key, value in sorted(counts.items())
             ) + "."
     limitations = []
+    if unsupported:
+        limitations.append("The system cannot evaluate all operational conditions in this notice.")
     if run.interpreter.mode == "MOCK_STRUCTURED_INPUT":
         limitations.append("This development run used pre-supplied structured interpretation.")
     if any(row.decision == "REPORT_SEARCH_INCONCLUSIVE" for row in recovery):

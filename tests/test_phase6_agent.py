@@ -590,3 +590,24 @@ def test_cli_mock_demonstrations(tmp_path, monkeypatch, fixture, status, members
     assert response["status"] == status
     assert response["affected_shipment_ids"] == membership
     assert [row["recovery_status"] for row in response["recovery"]] == ([outcome] if outcome else [])
+
+
+def test_unsupported_condition_preserves_supported_event_and_explains_block(tmp_path):
+    condition = "Terminal power for refrigerated cargo is unavailable."
+    interpretation = NoticeInterpretation(events=[SUSPENSION],
+                                          unsupported_conditions=[condition])
+    response = MaritimeAgent(AgentConfig(FIXTURE, POLICY, tmp_path / "runs"),
+                             MockNoticeInterpreter(interpretation)).run({
+        "notice": "S-AB is suspended and reefer terminal power is unavailable.", "preferences": {},
+    })
+    assert response.status == "FAILED"
+    assert response.events == []
+    assert "cannot evaluate these additional operational conditions" in response.summary
+    assert condition in response.summary
+    assert response.execution.engine_executions.get("phase3_explicit") is None
+    assert response.execution.engine_executions.get("phase4_ranked") is None
+    refs = [ref for ref in response.evidence_refs if ref.relative_path == "normalized_interpretation.json"]
+    assert refs
+    evidence = json.loads((tmp_path / "runs" / response.execution.run_id / refs[0].relative_path).read_text())
+    assert evidence["unsupported_conditions"] == [condition]
+    assert evidence["events"]

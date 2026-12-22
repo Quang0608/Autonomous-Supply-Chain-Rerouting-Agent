@@ -647,3 +647,52 @@ def test_environment_interpreter_retry_overrides_are_explicit_and_bounded(monkey
     assert bounded.config.max_retries == 0
     assert bounded.config.max_attempts == 1
     assert bounded.config.model == "gpt-5.4-mini"
+
+@pytest.mark.parametrize("event", [
+    {"type": "SERVICE_SUSPENSION", "target_service_text": "S-1", "affected_operations": ["DEPARTURE"]},
+    {"type": "SERVICE_DELAY", "target_service_text": "S-1", "excluded_operations": ["ARRIVAL"]},
+    {"type": "PORT_CLOSURE", "target_port_text": "P-1", "delay_value": 45, "delay_unit": "MINUTES"},
+])
+def test_provider_event_type_schema_rejects_inapplicable_fields(event):
+    from pydantic import ValidationError
+    from src.maritime.agent.llm import ProviderInterpretation
+    with pytest.raises(ValidationError):
+        ProviderInterpretation.model_validate({"events": [event]})
+
+
+def test_provider_event_union_accepts_mixed_disruption_types():
+    from src.maritime.agent.llm import ProviderInterpretation, PROVIDER_SCHEMA_SHA256
+    parsed = ProviderInterpretation.model_validate({"events": [
+        {"type": "PORT_CLOSURE", "target_port_text": "Singapore", "affected_operations": ["ARRIVAL"]},
+        {"type": "SERVICE_SUSPENSION", "target_service_text": "S-1", "semantics": "DEPARTURE_WINDOW"},
+        {"type": "SERVICE_DELAY", "target_service_text": "S-2", "semantics": "DEPARTURE_WINDOW",
+         "delay_value": 45, "delay_unit": "MINUTES"},
+    ]})
+    assert [event.type for event in parsed.events] == ["PORT_CLOSURE", "SERVICE_SUSPENSION", "SERVICE_DELAY"]
+    assert PROVIDER_SCHEMA_SHA256
+
+
+def test_optional_evidence_with_zero_offsets_does_not_fail_structured_parsing():
+    from src.maritime.agent.llm import ProviderInterpretation, INTERPRETATION_SCHEMA_VERSION
+    from src.maritime.agent.models import NoticeInterpretation
+
+    provider = ProviderInterpretation.model_validate({
+        "events": [{
+            "type": "SERVICE_SUSPENSION",
+            "target_service_text": "Service for the route from Atlantis to Rotterdam",
+            "start_time": "2025-09-23T00:00:00Z",
+            "end_time": "2025-09-25T00:00:00Z",
+            "semantics": "DEPARTURE_WINDOW",
+            "evidence": [{"field_name": "start_time", "source_text": "2025-09-23", "source_start": 0,
+                          "source_end": 0}],
+        }],
+        "preference_evidence": [{"field_name": "objective", "proposed_value": "MIN_COST",
+                                 "source_text": "", "source_start": 0, "source_end": 0}],
+    })
+    provider_data = provider.model_dump(mode="json")
+    provider_data["extracted_preferences"] = {}
+    normalized = NoticeInterpretation.model_validate(provider_data)
+    assert normalized.events[0].target_service_text == "Service for the route from Atlantis to Rotterdam"
+    assert normalized.events[0].evidence[0].source_end == 0
+    assert normalized.preference_evidence[0].source_end == 0
+    assert INTERPRETATION_SCHEMA_VERSION == "4.1"
