@@ -40,6 +40,10 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=ROOT / "data/agent-runs")
     parser.add_argument("--preferences", help="JSON object replacing the fixture's recovery preferences")
     parser.add_argument("--max-request-bytes", type=int, default=DEFAULT_MAX_REQUEST_BYTES)
+    parser.add_argument("--session-action", choices=("start", "inspect", "resume"),
+                        help="Opt in to durable session start, inspection, or continuation.")
+    parser.add_argument("--session-id", help="Existing session ID for inspect or resume.")
+    parser.add_argument("--resume-request", help="Complete corrected request JSON for session resume.")
     args = parser.parse_args()
     try:
         fixture = None
@@ -68,7 +72,20 @@ def main() -> int:
             expected_policy_sha256="93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
             if args.policy.resolve() == POLICY else None,
         )
-        response = MaritimeAgent(config, interpreter).run(request)
+        agent = MaritimeAgent(config, interpreter)
+        if args.session_action == "inspect":
+            if not args.session_id:
+                parser.error("session inspection requires --session-id")
+            result = agent.inspect_session(args.session_id)
+        elif args.session_action == "resume":
+            if not args.session_id or not args.resume_request:
+                parser.error("session resume requires --session-id and --resume-request with a complete request JSON object")
+            result = agent.resume_session(args.session_id, json.loads(args.resume_request))
+        elif args.session_action == "start":
+            result = agent.start_session(request)
+        else:
+            response = agent.run(request)
+            result = None
     except ValidationError as exc:
         print(json.dumps({"status": "FAILED", "error": "Invalid request or development fixture.",
                           "issues": [{"location": item["loc"], "type": item["type"]}
@@ -83,6 +100,9 @@ def main() -> int:
         print(json.dumps({"status": "FAILED", "error": "Interpreter configuration or provider call failed.",
                           "exception_type": type(exc).__name__}), file=sys.stderr)
         return 2
+    if args.session_action:
+        print(result.model_dump_json(indent=2))
+        return 2 if result.status in {"FAILED", "BLOCKED"} else 0
     print(json.dumps(response.model_dump(mode="json"), indent=2))
     return 2 if response.status == "FAILED" else 0
 

@@ -5,6 +5,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from decimal import Decimal
 from json import dumps
+import hashlib
+import json
 from pathlib import Path
 from time import perf_counter
 from typing import Callable, Literal
@@ -32,6 +34,7 @@ from .models import (
 from .tools import (
     EmbeddedImpactMismatch, MaritimeTools, OperationalRepository, ToolIntegrityError, read_dataset_identity,
 )
+from .sessions import SessionAction, SessionError, SessionState, SessionStore, new_session, response_dict
 
 
 _ROOT = Path(__file__).resolve().parents[3]
@@ -62,6 +65,11 @@ class AgentConfig:
     expected_dataset_sha256: str | None = None
     expected_policy_sha256: str | None = None
     max_request_bytes: int = DEFAULT_MAX_REQUEST_BYTES
+    session_store_path: Path | None = None
+    max_session_turns: int = 4
+    max_controller_steps: int = 8
+    max_session_tool_invocations: int = 4
+    max_session_model_attempts: int = 8
 
     def __post_init__(self):
         dataset = guard_input_path(self.dataset_dir)
@@ -70,11 +78,18 @@ class AgentConfig:
         if (output.is_relative_to(dataset)
                 or any(output.is_relative_to(_ROOT / directory) for directory in _READ_ONLY)):
             raise ValueError("Evidence directory overlaps protected inputs or repository data.")
-        if self.backend not in ("json", "neo4j") or self.max_request_bytes < 1:
+        if (self.backend not in ("json", "neo4j") or self.max_request_bytes < 1
+                or min(self.max_session_turns, self.max_controller_steps,
+                       self.max_session_tool_invocations, self.max_session_model_attempts) < 1):
             raise ValueError("Invalid backend or request size configuration.")
         object.__setattr__(self, "dataset_dir", dataset)
         object.__setattr__(self, "policy_path", policy)
         object.__setattr__(self, "artifact_root", output)
+        session_path = (self.session_store_path or output.parent / "agent-sessions.sqlite3").resolve()
+        if (session_path.is_relative_to(output) or session_path.is_relative_to(dataset)
+                or any(session_path.is_relative_to(_ROOT / directory) for directory in _READ_ONLY)):
+            raise ValueError("Session database must be outside evidence, operational data, and protected repository directories.")
+        object.__setattr__(self, "session_store_path", session_path)
         parity_path = (self.parity_report_path or _OPERATIONAL_PARITY_REPORT).resolve()
         if self.backend == "neo4j":
             if parity_path != _OPERATIONAL_PARITY_REPORT:
@@ -593,6 +608,121 @@ class MaritimeAgent:
         self.interpreter = interpreter
         self._repository_factory = repository_factory
         self._graph = _compile_graph()
+
+    def _session_store(self) -> SessionStore:
+        return SessionStore(self.config.session_store_path)
+
+    def start_session(self, request: AgentRequest | dict) -> SessionState:
+        validated = request if isinstance(request, AgentRequest) else AgentRequest.model_validate(
+            request, context={"max_request_bytes": self.config.max_request_bytes},
+        )
+        state = new_session(validated, {
+            "turns": self.config.max_session_turns,
+            "controller_steps": self.config.max_controller_steps,
+            "tool_invocations": self.config.max_session_tool_invocations,
+            "model_attempts": self.config.max_session_model_attempts,
+        })
+        store = self._session_store()
+        store.create(state)
+        executed = self._execute_session_request(state, validated, "Initial complete request.")
+        return store.save(executed, state.revision)
+
+    def inspect_session(self, session_id: str) -> SessionState:
+        return self._session_store().load(session_id)
+
+    def resume_session(self, session_id: str, corrected_request: AgentRequest | dict) -> SessionState:
+        """Resume only with a complete corrected request; natural-language patching is deferred."""
+        store = self._session_store()
+        state = store.load(session_id)
+        revision = state.revision
+        if state.status != "WAITING_FOR_USER":
+            raise SessionError("SESSION_NOT_WAITING", "Only a session waiting for user input can be resumed.")
+        request = corrected_request if isinstance(corrected_request, AgentRequest) else AgentRequest.model_validate(
+            corrected_request, context={"max_request_bytes": self.config.max_request_bytes},
+        )
+        try:
+            current_dataset = read_dataset_identity(self.config.dataset_dir).model_dump(mode="json")
+            current_policy = sha256(self.config.policy_path.read_bytes())
+        except Exception as exc:
+            stopped = self._stop_session(state, "CONFIGURATION_UNAVAILABLE", "Configured dataset or policy could not be verified.")
+            return store.save(stopped, revision)
+        if ((self.config.expected_dataset_sha256 and current_dataset["manifest_sha256"] != self.config.expected_dataset_sha256)
+                or (self.config.expected_policy_sha256 and current_policy != self.config.expected_policy_sha256)):
+            stopped = self._stop_session(state, "CONFIGURATION_MISMATCH",
+                                          "Configured dataset or recovery policy does not match its trusted expected identity.")
+            return store.save(stopped, revision)
+        if ((state.dataset_identity is not None and state.dataset_identity != current_dataset)
+                or (state.policy_sha256 is not None and state.policy_sha256 != current_policy)):
+            stopped = self._stop_session(state, "CONFIGURATION_MISMATCH",
+                                          "Dataset or recovery policy identity changed during this session.")
+            return store.save(stopped, revision)
+        if state.counters["turns"] + 1 > state.budgets["turns"]:
+            stopped = self._stop_session(state, "TURN_BUDGET_EXHAUSTED", "Session turn budget exhausted.")
+            return store.save(stopped, revision)
+        if state.counters["controller_steps"] + 4 > state.budgets["controller_steps"]:
+            stopped = self._stop_session(state, "CONTROLLER_BUDGET_EXHAUSTED", "Controller step budget exhausted.")
+            return store.save(stopped, revision)
+        # A complete pass can invoke interpretation, Phase 3, and Phase 4.
+        if state.counters["tool_invocations"] + 3 > state.budgets["tool_invocations"]:
+            stopped = self._stop_session(state, "TOOL_BUDGET_EXHAUSTED", "Tool invocation budget exhausted.")
+            return store.save(stopped, revision)
+        model_attempt_limit = getattr(getattr(self.interpreter, "config", None), "max_attempts", 0)
+        if state.counters["model_attempts"] + model_attempt_limit > state.budgets["model_attempts"]:
+            stopped = self._stop_session(state, "MODEL_BUDGET_EXHAUSTED", "Model attempt budget exhausted.")
+            return store.save(stopped, revision)
+        fingerprint = hashlib.sha256(json.dumps(request.payload(), sort_keys=True).encode()).hexdigest()
+        if state.actions and state.actions[-1].input_fingerprint == fingerprint:
+            stopped = self._stop_session(state, "NO_PROGRESS", "The same complete request was already executed without resolving the waiting state.")
+            return store.save(stopped, revision)
+        resumed = state.model_copy(update={
+            "status": "RUNNING", "pending_resume_input": request.payload(),
+            "turn_id": str(uuid4()),
+            "turns": [*state.turns, {"turn_id": str(uuid4()), "request": request.payload(),
+                                    "created_at": utc_now()}],
+            "counters": {**state.counters, "turns": state.counters["turns"] + 1},
+        })
+        completed = self._execute_session_request(resumed, request, "Explicit corrected full request supplied.")
+        return store.save(completed, revision)
+
+    def _stop_session(self, state: SessionState, reason: str, message: str) -> SessionState:
+        from .sessions import SessionAction
+        action = SessionAction(action_id=str(uuid4()), kind="STOP", input_fingerprint="",
+                               reason=message, outcome=reason)
+        return state.model_copy(update={"status": "BLOCKED", "stop_reason": reason,
+                                        "actions": [*state.actions, action]})
+
+    def _execute_session_request(self, state: SessionState, request: AgentRequest, reason: str) -> SessionState:
+        started = perf_counter()
+        response = self.run(request)
+        action = SessionAction(
+            action_id=str(uuid4()), kind="RUN_REQUEST",
+            input_fingerprint=hashlib.sha256(json.dumps(request.payload(), sort_keys=True).encode()).hexdigest(),
+            reason=reason, outcome=response.status, run_id=response.execution.run_id,
+            evidence_refs=[ref.evidence_id for ref in response.evidence_refs],
+            duration_seconds=perf_counter() - started,
+        )
+        tool_count = len(response.execution.tool_calls)
+        model_attempts = len(response.execution.model_call.get("attempts", []))
+        if response.status == "CLARIFICATION_REQUIRED":
+            status, stop_reason = "WAITING_FOR_USER", "CLARIFICATION_REQUIRED"
+        elif response.status == "FAILED":
+            blocked_codes = {"UNSUPPORTED_EVENT_TYPE", "INVALID_EVENT", "INVALID_PREFERENCE"}
+            status = "BLOCKED" if any(error.code in blocked_codes for error in response.errors) else "FAILED"
+            stop_reason = response.errors[0].code if response.errors else "RUN_FAILED"
+        else:
+            status, stop_reason = "COMPLETED", None
+        return state.model_copy(update={
+            "status": status, "stop_reason": stop_reason, "response": response_dict(response),
+            "pending_resume_input": None,
+            "counters": {**state.counters,
+                         "controller_steps": state.counters["controller_steps"] + len(response.execution.nodes),
+                         "tool_invocations": state.counters["tool_invocations"] + tool_count,
+                         "model_attempts": state.counters["model_attempts"] + model_attempts},
+            "actions": [*state.actions, action],
+            "dataset_identity": (response.execution.dataset_identity.model_dump(mode="json")
+                                 if response.execution.dataset_identity else None),
+            "policy_sha256": response.execution.policy_sha256,
+        })
 
     def run(self, request: AgentRequest | dict) -> AgentResponse:
         if isinstance(request, AgentRequest):

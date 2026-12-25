@@ -45,6 +45,22 @@ An independently authored 12-case live development suite lives under `examples/p
 
 `--backend json` is the default. For Neo4j use `--backend neo4j` with the operational `research_1500` dataset and the existing isolated graph configuration. `--neo4j-uri`, `--neo4j-database`, and `--parity-report` select the verified endpoint and operational preflight attestation. The production repository reads credentials from the environment and performs live read-only preflight. The Phase 6 CLI exits with code 2 on failure and code 0 on a completed analysis or clarification. [Neo4j setup and parity preflight](phase5_2f_a2_neo4j_benchmark.md)
 
+### Resumable sessions (Phase 6.3-A)
+
+Sessions are opt-in through `MaritimeAgent.start_session`, `inspect_session`, and `resume_session`, or `scripts/phase6_agent.py --session-action start|inspect|resume`. The default SQLite database is `agent-sessions.sqlite3` beside the configured evidence directory, outside individual immutable run directories. `--session-id` selects an existing session. Resume requires `--resume-request` containing a complete JSON request with `notice` and optional `preferences`; a fragment or follow-up sentence is interpreted as a new complete notice. Contextual natural-language merging is reserved for 6.3-B.
+
+The local SQLite store contains versioned Pydantic JSON, session/request/turn IDs, revisions, status and stop reason, ordered full request turns, cumulative counters and budgets, action fingerprints, response projections, configuration identities, and immutable evidence IDs. Runtime clients and filesystem handles are never persisted. SQLite `BEGIN IMMEDIATE` plus an expected revision makes each state update single-writer and rejects stale writes. On resume, the dataset and policy identities are rechecked; the supplied complete request is interpreted, validated, and executed through the existing graph as a new immutable run. This deliberate replay approach uses Python's built-in SQLite because `langgraph-checkpoint-sqlite` is not in the pinned dependency set; it preserves restart and continuation semantics without changing the existing graph or adding an unverified checkpoint dependency.
+
+The current controller has finite turn, controller-step, tool-invocation, and model-attempt counters. Clarification consumes a persisted turn and waits. A resumed request does not reset counters; the controller reserves the interpreter's configured maximum attempts before starting it and checks turn/controller/tool budgets before execution. The graph itself remains acyclic. Completed or blocked sessions reject continuation. If a process dies after an external engine action but before the session index is updated, the immutable run evidence may exist while the session remains `RUNNING`; inspect it and reconcile manually rather than blindly rerunning. No exactly-once claim is made.
+
+```powershell
+# Start using the existing mock fixture, then copy the session_id from output.
+python scripts/phase6_agent.py --fixture tests/fixtures/phase6/clarification.json --dataset tests/fixtures/phase4/minimal --session-action start
+python scripts/phase6_agent.py --fixture tests/fixtures/phase6/clarification.json --dataset tests/fixtures/phase4/minimal --session-action inspect --session-id <session-id>
+# Resume with a complete corrected request; the active interpreter is configured as usual.
+python scripts/phase6_agent.py --fixture tests/fixtures/phase6/departure_closure.json --dataset tests/fixtures/phase4/minimal --session-action resume --session-id <session-id> --resume-request '{"notice":"Complete corrected notice"}'
+```
+
 ## Runtime modules and dependencies
 
 | Module | Responsibility |
