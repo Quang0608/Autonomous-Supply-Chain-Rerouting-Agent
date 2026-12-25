@@ -85,6 +85,44 @@ class EntityLinker:
         supplied = self.port_ids.get(normalize(entity_id))
         if entity_id and not supplied:
             return LinkResult("NOT_FOUND", [], reason="UNKNOWN_ID")
+
+        # A model may put both a name and an identifier in one mention. Resolve
+        # the two parts independently against KG-backed names/aliases and IDs,
+        # then require them to agree. The parenthetical text is deliberately
+        # not trusted as an ID unless it is present in the canonical ID index.
+        compound = re.fullmatch(r"(.+?)\s*\(([^()]*)\)", query)
+        if compound:
+            left, right = (part.strip() for part in compound.groups())
+            left_id = self.port_ids.get(left.removeprefix("port "))
+            right_id = self.port_ids.get(right.removeprefix("port "))
+            if left_id or right_id:
+                embedded_id = left_id or right_id
+                name_part = right if left_id else left
+                name_matches = self.port_names.get(name_part, {})
+                if not name_matches:
+                    return LinkResult("AMBIGUOUS", [self._port_candidate(embedded_id, "EXACT_ID")],
+                                      reason="COMPOUND_NAME_UNVERIFIED")
+                if embedded_id not in name_matches:
+                    candidates = {embedded_id: "EXACT_ID", **name_matches}
+                    return LinkResult("AMBIGUOUS", [self._port_candidate(k, m)
+                                                     for k, m in sorted(candidates.items())],
+                                      reason="ID_MENTION_CONFLICT")
+                if supplied and supplied != embedded_id:
+                    return LinkResult("AMBIGUOUS", [self._port_candidate(embedded_id, "EXACT_ID"),
+                                                     self._port_candidate(supplied, "EXACT_ID")],
+                                      reason="ID_MENTION_CONFLICT")
+                candidate = self._port_candidate(embedded_id, "COMPOUND_EXACT")
+                if self.geography and not self._context_matches(embedded_id, country, region):
+                    return LinkResult("AMBIGUOUS", [candidate], reason="GEOGRAPHIC_CONFLICT")
+                return LinkResult("RESOLVED", [candidate], embedded_id)
+            # A known name paired with an unknown parenthetical identifier is
+            # unresolved, not an invitation to silently discard that identifier.
+            known_left = self.port_names.get(left, {})
+            known_right = self.port_names.get(right, {})
+            known_name = known_left or known_right
+            if known_name:
+                candidates = [self._port_candidate(k, m) for k, m in sorted(known_name.items())]
+                return LinkResult("NOT_FOUND", candidates, reason="UNKNOWN_ID")
         code = query.removeprefix("port ")
         key = self.port_ids.get(code)
         matches = {key: "EXACT_ID"} if key else self.port_names.get(query, {})

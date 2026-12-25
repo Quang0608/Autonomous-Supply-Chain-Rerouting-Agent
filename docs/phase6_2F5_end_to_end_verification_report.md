@@ -1,58 +1,99 @@
-# Stage 6.2-F5 end-to-end verification
+# Stage 6.2-F5 — End-to-End Verification
 
-**Decision: NOT_READY_FOR_PHASE_6_3**  
-**F5 status: PARTIAL — integration run stopped after a structured parsing failure and an ingestion schema change.**
+**Result:** F5 integration acceptance passed for the pinned schema 4.1 configuration. The measured task success was **20/20 (100%)**, above the 95% F5 threshold. This is an integration result; it does not close the deferred independent label and holdout research requirements.
 
-The user authorized proceeding with F5 after reviewing the F4 results. The F4 acceptance criteria remain mandatory and unmet, so F5 cannot qualify for READY. The current report records the partial end-to-end evidence and the new issue found during live execution. No Phase 6.3 work was started.
+## Remediation
 
-## Configuration and integrity
+The port linker now splits a terminal parenthetical compound mention into its two parts, resolves the name against canonical names and verified aliases, resolves the identifier against canonical IDs, and accepts the result only when both identify the same port. An unverified name, unknown code, conflicting identity, or inconsistent country/region hint stays unresolved for clarification. Existing fuzzy matching remains confirmation-required; terminal handling remains unchanged. No KG data was changed.
 
-The F5 matrix referenced 20 existing cases: four frozen simulated notices (SC-001, SC-002, SC-004, SC-007), ten historical regressions (D01–D07 except D05, plus D09–D12), and six corrected development cases (S02, P10, U01, U02, M01, N01). The expected events and readiness labels were recorded before the LLM calls. Direct references were run from those expected canonical events, not from model outputs.
+Coverage includes both mention orders, case-insensitive IDs, conflict and unknown-code cases, geography conflicts, the ambiguous Port Melbourne name disambiguated by a matching code, and terminal behavior. JSON-backed offline tests resolve the compound Singapore mention to `SGSIN`; the live SC-001 and SC-002 agent runs used the Neo4j backend and resolved the same canonical ID. The linker does not silently discard a conflicting identifier.
 
-The direct reference execution used the actual enriched Neo4j repository and the frozen `research_1500` dataset and recovery policy. The existing `phase3.analyze` and `phase4.recover_ranked` functions were used without algorithm changes. JSON and Neo4j entity metadata matched during preflight. Seven of the 13 expected READY cases had affected shipments; direct references ran Phase 4 for all seven. Six expected READY cases had no affected shipments and did not require recovery. The reference capture is [phase6_2F5_direct_reference_v2.jsonl](../reports/phase6_2F5_direct_reference_v2.jsonl).
+Schema 4.1 accepts optional evidence with zero-length or missing offsets. Replaying the historical D06 structured tool arguments under the current provider schema accepted all three zero-length spans. The current D06 live retest had no evidence and also parsed successfully. Evidence remains optional and is not treated as verified provenance. Numerical, temporal, entity, operation-scope, unsupported-condition, and mandatory-constraint validation remain active.
 
-F5 used a separate 20-call allocation. All calls used snapshot `gpt-5.4-mini-2026-03-17`, temperature 0, 4,000 maximum output tokens, reasoning effort none, zero provider retries, one interpretation attempt, and tracing disabled. The prompt hash was `0d00f077a5448353e58237affc78c4d99cc052a3779c176caa51a2a6aada5339`; live captures used schema 4.0 and hash `70df59efa6020611d7b94f4c5564903d7a964e5915e7ebe41b5051fc41478513`.
+For blocked requests, normalized interpretation artifacts retain extracted partial/supported event information while `canonical_events` and user-facing executable events remain empty unless an event is fully validated. The five blocked cases that contained parsed events retained those events in `normalized_interpretation.json`; none reached Phase 3 or Phase 4. D09 and N01 correctly had no active extracted event to preserve.
 
-The operational dataset manifest and recovery-policy hashes were checked against the F5 manifest before direct reference execution. No operational dataset or policy files were changed. Neo4j parity and the canonical graph audit are supported by the F3 runtime verification report.
+## Pinned configuration and evidence
 
-## Partial live results
+The new full matrix uses one configuration identity, recorded in [phase6_2F5_schema41_configuration_identity.json](../reports/phase6_2F5_schema41_configuration_identity.json):
 
-Eleven of 20 planned live calls were made. The provider returned for all 11; ten structured responses parsed successfully. D06 returned structured tool arguments but failed Pydantic parsing. No call was retried. The first runner version mislabeled the D06 parse failure as a provider failure; the [classification correction record](../reports/phase6_2F5_capture_classification_corrections.json) preserves the original fields and corrects the cause using saved response telemetry. The capture ledger has 11 reservations, 10 successful run completions, and one failed run completion. The failed completion is a structured parsing failure, not a provider connection failure. The original raw response and telemetry remain in the captures.
+- Model: `gpt-5.4-mini-2026-03-17`; temperature 0; max output 4000; reasoning effort `none`; zero provider retries; one interpretation attempt; tracing disabled.
+- Prompt: `maritime-notice-interpreter-v5-phase6-2F2b`, SHA-256 `0d00f077a5448353e58237affc78c4d99cc052a3779c176caa51a2a6aada5339`.
+- Structured schema: 4.1, provider schema SHA-256 `6e4e40f32c325339d042009f7c9c680c83c0a3ef8835a9d65116a1b0adde359e`.
+- F5 matrix SHA-256: `2af3e550cd988ed566b5531ce7e0c6bec3cee7dac09342095a66d62ac02964ab`.
+- Frozen operational dataset manifest SHA-256: `b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46`.
+- Recovery policy SHA-256: `93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0`.
+- Port metadata version/hash and ingestion implementation hashes are in the pinned identity file.
 
-| Case | Expected | Observed | Downstream result |
-|---|---|---|---|
-| SC-001 | READY | CLARIFICATION_REQUIRED | Entity linker did not resolve `Port of Singapore (SGSIN)`; no Phase 3/4. Direct reference affected 7 shipments. |
-| D02 | READY | COMPLETED | Phase 3 found zero affected shipments; Phase 4 correctly skipped. |
-| D09 | CLARIFY | CLARIFICATION_REQUIRED | Correctly stopped on the negated/no-event ambiguity. |
-| U01 | REJECT | FAILED | Unsupported reefer-power condition was explained; no Phase 3/4. |
-| SC-002 | READY | CLARIFICATION_REQUIRED | Entity linker did not resolve the Singapore mention with its parenthesized ID; no Phase 3/4. Direct reference affected 1 shipment. |
-| SC-004 | READY | COMPLETED | Phase 3 matched the direct reference at 5 affected shipments; Phase 4 returned RECOVERED for all 5. |
-| SC-007 | READY | COMPLETED | Phase 3 matched the direct reference at 1 affected shipment; Phase 4 returned NO_REROUTE_REQUIRED. |
-| D01 | READY | COMPLETED | Phase 3 matched the direct reference at 1 affected shipment; Phase 4 returned RECOVERED. |
-| D03 | READY | COMPLETED | Phase 3 and direct reference both found no affected shipments; Phase 4 skipped. |
-| D04 | READY | COMPLETED | Both disruption events were preserved; Phase 3 and direct reference found no affected shipments; Phase 4 skipped. |
-| D06 | CLARIFY | FAILED | Provider returned a service mention with optional evidence offsets `0..0`; schema 4.0 rejected `source_end=0`, so the workflow stopped before linking or downstream tools. |
+The 20 live captures are in [phase6_2F5_schema41_captures.jsonl](../reports/phase6_2F5_schema41_captures.jsonl); aggregate and per-case scores are in [phase6_2F5_schema41_evaluation.json](../reports/phase6_2F5_schema41_evaluation.json). The new ledger records 20 authorized, reserved, and completed calls, zero failed calls, and no in-flight call: [schema 4.1 allocation ledger](../data/agent-runs/phase6_live_dev/nlp_ingestion_f5_schema41_allocation.json).
 
-SC-001 and SC-002 are genuine F3 entity-linking failures for a recognized port name followed by a parenthesized canonical code. They were safely clarified and did not reach downstream tools. D06 is a structured parsing failure: its provider response contained a valid service suspension and a missing-service clarification, but optional evidence caused the parse rejection. The other ten live responses did not show a provider failure.
+The prior schema 4.0 captures and ledger were preserved and excluded from the final 20-case score. The old ledger remains at 11 reserved, 10 completed, and 1 failed (the historical D06 structured parse failure). The final matrix consists of the three schema 4.1 focused calls for SC-001, SC-002, and D06, followed by 17 additional fresh schema 4.1 calls. No prior schema 4.0 response was presented as part of the pinned schema 4.1 matrix.
 
-The full 20-case matrix is incomplete. D07, D10, D11, D12, S02, P10, U02, M01, and N01 were not called. The latest capture file is [phase6_2F5_captures.jsonl](../reports/phase6_2F5_captures.jsonl); invocation accounting is in [nlp_ingestion_f5_allocation.json](../data/agent-runs/phase6_live_dev/nlp_ingestion_f5_allocation.json). Full per-run evidence is stored beneath `data/agent-runs/phase6_f5/` and includes the normalized extraction, tool inputs/outputs, route validation, trace, and final response.
+## Aggregate results
 
-## Minimal integration fix and test results
+| Measure | Result |
+|---|---:|
+| Provider responses | 20/20 |
+| Structured parses | 20/20 |
+| Expected execution decision | 20/20 |
+| Exact canonical event match on expected-ready cases | 13/13 |
+| Supported extracted event retained in normalized artifacts when present on blocked cases | 5/5 |
+| Direct Phase 3 affected-shipment agreement | 13/13 |
+| Direct Phase 4 recovery-status agreement for affected shipments | 7/7 |
+| End-to-end task success | 20/20 (100%) |
+| Unsafe downstream executions on non-ready cases | 0 |
+| Returned recovery alternatives | 41 |
+| Returned alternatives with a failed route constraint check | 0 |
 
-The D06 failure reproduced an evidence-field constraint defect. Optional `EventEvidence.source_end` and `PreferenceEvidence.source_end` previously required a value greater than zero, which made a zero-length optional evidence span invalidate the complete structured response. These fields now allow zero, matching the existing nonnegative `source_start` contract. Evidence remains optional and is not independently verified. The schema version is now 4.1; the prompt is unchanged. New schema hash: `6e4e40f32c325339d042009f7c9c680c83c0a3ef8835a9d65116a1b0adde359e`.
+All 13 expected-ready cases agreed with direct references on Phase 3 affected-shipment membership, including no-impact outcomes. All seven affected cases with Phase 4 results matched the direct reference recovery status for every affected shipment. SC-002 correctly returned `OPERATOR_INTERVENTION_REQUIRED`; it did not invent a feasible recovery. Phase 4 route feasibility validations passed for every returned alternative. No mandatory constraint was silently relaxed.
 
-The saved D06 provider response reparsed successfully offline with schema 4.1, retaining its service mention. It was not retried live. The 151 focused ingestion/agent tests passed. The full repository suite passed 367 tests and 25 subtests. One full-suite rerun initially failed because a test asserted schema 4.0 literally; that assertion now uses the schema version constant.
+## Complete 20-case result
 
-The F5 captures were made under schema 4.0, while the working implementation is now schema 4.1. These observations are preserved as schema 4.0 evidence and cannot be combined into a final single-configuration F5 evaluation. No further live calls were made after identifying the schema change.
+`COMPLETED`, `CLARIFICATION_REQUIRED`, and `FAILED` below are production workflow statuses; the expected/actual column maps them to the case’s READY, CLARIFY, or REJECT decision. `No impact` means Phase 3 completed and returned zero affected shipments, so Phase 4 was not needed.
 
-## Readiness blockers
+| Case | Expected / actual | Canonical event | Phase 3 actual / direct | Phase 4 actual |
+|---|---|---|---:|---|
+| SC-001 | READY / READY | Match; `SGSIN` departure | 7 / 7, exact IDs | 7 recovered; exact direct statuses |
+| SC-002 | READY / READY | Match; `SGSIN` arrival | 1 / 1, exact IDs | 1 operator intervention; exact direct status |
+| D06 | CLARIFY / CLARIFY | Unknown service mention retained; clarification | Not run / not applicable | Not run |
+| SC-004 | READY / READY | Match; service suspension | 5 / 5, exact IDs | 5 recovered; exact direct statuses |
+| SC-007 | READY / READY | Match; one-hour service delay | 1 / 1, exact IDs | No reroute required; exact direct status |
+| D01 | READY / READY | Match; `VNSGN` departure | 1 / 1, exact IDs | 1 recovered; exact direct status |
+| D02 | READY / READY | Match; service suspension | 0 / 0 | No recovery required |
+| D03 | READY / READY | Match; service delay | 0 / 0 | No recovery required |
+| D04 | READY / READY | Match; two independent events | 0 / 0 | No recovery required |
+| D07 | READY / READY | Match; `VNSGN` departure | 1 / 1, exact IDs | 1 recovered; exact direct status |
+| D09 | CLARIFY / CLARIFY | No affirmative event; clarification | Not run / not applicable | Not run |
+| D10 | REJECT / REJECT | Partial supported event retained; scope and unsupported cargo-capacity condition block execution | Not run / not applicable | Not run |
+| D11 | READY / READY | Match; service delay | 0 / 0 | No recovery required |
+| D12 | READY / READY | Match; `VNSGN` departure | 1 / 1, exact IDs | 1 recovered; exact direct status |
+| S02 | READY / READY | Match | 0 / 0 | No recovery required |
+| P10 | READY / READY | Match | 0 / 0 | No recovery required |
+| U01 | REJECT / REJECT | Supported service delay retained; unsupported reefer-power condition blocks execution | Not run / not applicable | Not run |
+| U02 | REJECT / REJECT | Supported service suspension retained; unsupported customs condition blocks execution | Not run / not applicable | Not run |
+| M01 | CLARIFY / CLARIFY | Partial port closure retained; missing target/scope blocks execution | Not run / not applicable | Not run |
+| N01 | CLARIFY / CLARIFY | No affirmative disruption; clarification | Not run / not applicable | Not run |
 
-1. F4 remains below its frozen criteria: clarification-content accuracy was 2/5 (40%, minimum 90%), and historical exact gate/event accuracy was 11/12 (required 12/12; D11 failed on contradictory delay fields).
-2. Independent F3 review of all 108 entity labels remains pending, including EL059.
-3. SC-001 and SC-002 demonstrate unresolved linking of a port name with a parenthesized canonical ID.
-4. D06 demonstrated the schema 4.0 optional-evidence parsing defect. Schema 4.1 has offline regression coverage, but the full F4 evaluation has not been rerun or frozen under it.
-5. Only 11/20 F5 cases have live evidence. Nine remain uncalled, and the existing captures span the previous schema identity.
+There were no provider or parsing failures in the new matrix. D10, U01, and U02 are expected blocked decisions, not API failures. D10’s user-facing summary reports both the unsupported capacity condition and the stop before downstream analysis. The non-ready set (D06, D09, D10, U01, U02, M01, N01) had zero Phase 3 and Phase 4 invocations.
 
-The current configuration is not frozen. Before F5 can complete, independently review the F3 labels; remediate and reevaluate F4 under schema 4.1 until all existing thresholds pass; freeze that exact configuration; then run the complete predeclared F5 matrix with a new allocation and configuration identity. The current F5 artifacts are preserved for diagnosis and are not a final acceptance run.
+## Focused cases
 
-**NOT_READY_FOR_PHASE_6_3**
+- **SC-001:** `Port of Singapore (SGSIN)` resolved to `SGSIN`. The canonical departure event matched the reviewed reference; Phase 3 found the same seven shipments, and Phase 4 recovered all seven. Every returned alternative passed its route feasibility checks.
+- **SC-002:** the compound mention resolved to `SGSIN`; the arrival-only scope matched. Phase 3 found the same one shipment. Phase 4 returned operator intervention, matching the direct reference; no invalid route was presented as feasible.
+- **D06:** the response parsed and asked for the canonical service ID for the Atlantis-to-Rotterdam route description. The workflow returned clarification and ran neither Phase 3 nor Phase 4. Optional evidence was not required.
+
+## API usage and performance
+
+The 20 calls made one provider attempt each. Usage summed to **86,676 input tokens**, **2,863 output tokens**, and **89,539 total tokens**. Provider latency summed to **56.41 seconds**, averaging **2.82 seconds** per call (range **2.00–4.43 seconds**). There were no automatic retries.
+
+## Tests and integrity
+
+- Focused entity-linking, LLM, agent, and ingestion-optimization tests: **164 passed**.
+- Full repository suite: **375 passed, 25 subtests passed**.
+- The old schema 4.0 D06 provider tool-call arguments were parsed offline by schema 4.1 with all three zero-length evidence spans accepted.
+- Frozen dataset and recovery policy hashes match the pre-run values above. No Phase 3 or Phase 4 algorithms, operational dataset, recovery policy, or Neo4j data were modified.
+
+## Remaining limitations and recommendation
+
+The following formal F4/research requirements remain deferred as instructed and are not claimed as satisfied: independent F3 entity-label review; independently authored and reviewed fresh holdout evaluation; D11 contradictory scalar-plus-compound quantity handling (this F5 response emitted only a compound quantity, so this run did not exercise a contradictory pair); and clarification-content accuracy for M01, M04, and N01. This F5 run verifies M01 and N01’s safe clarification gates, but not the deferred wording-accuracy criterion for all three cases.
+
+**F5 integration recommendation: PASS; proceed to Phase 6.3 development when separately scheduled.** The 20-case integration target and 95% threshold passed with no observed unsafe execution or invalid route. This is not formal research or production readiness. The deferred F4 reviews and fresh held-out evaluation remain required before any formal readiness claim. Stage 6.3 has not been started by this work.

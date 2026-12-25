@@ -17,11 +17,12 @@ from src.maritime.agent.workflow import AgentConfig, MaritimeAgent
 
 
 MANIFEST = REPO / "evaluation/nlp_ingestion/f5_integration_manifest_v2.json"
-LEDGER = REPO / "data/agent-runs/phase6_live_dev/nlp_ingestion_f5_allocation.json"
-CAPTURES = REPO / "reports/phase6_2F5_captures.jsonl"
-ARTIFACT_ROOT = REPO / "data/agent-runs/phase6_f5"
+LEDGER = REPO / "data/agent-runs/phase6_live_dev/nlp_ingestion_f5_schema41_allocation.json"
+CAPTURES = REPO / "reports/phase6_2F5_schema41_captures.jsonl"
+ARTIFACT_ROOT = REPO / "data/agent-runs/phase6_f5_schema41"
+CONFIG_IDENTITY = REPO / "reports/phase6_2F5_schema41_configuration_identity.json"
 MODEL = "gpt-5.4-mini-2026-03-17"
-SMOKE_IDS = ("SC-001", "D02", "D09", "U01")
+FOCUSED_IDS = ("SC-001", "SC-002", "D06")
 
 
 def utc_now():
@@ -59,6 +60,7 @@ def _capture(case, ledger, interpreter, config):
         parse_failed = raw is None
         invocation_status = "FAILED" if provider_failed else "SUCCEEDED"
         row = {
+            "configuration_id": "phase6-2F5-schema41-compound-port-linker-v1",
             "case_id": case["case_id"], "notice": case["notice"],
             "scenario_groups": case["scenario_groups"], "expected": case["expected"],
             "preferences_input": case.get("preferences", {}),
@@ -100,6 +102,7 @@ def _capture(case, ledger, interpreter, config):
     except BaseException as exc:
         if response is None:
             row = {
+                "configuration_id": "phase6-2F5-schema41-compound-port-linker-v1",
                 "case_id": case["case_id"], "notice": case["notice"],
                 "scenario_groups": case["scenario_groups"], "expected": case["expected"],
                 "preferences_input": case.get("preferences", {}),
@@ -127,13 +130,29 @@ def _capture(case, ledger, interpreter, config):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", choices=("smoke", "remaining"), required=True)
+    parser.add_argument("--phase", choices=("focused", "remaining"), required=True)
     args = parser.parse_args()
     load_dotenv(REPO / ".env", override=False)
     load_dotenv(REPO / ".env.benchmark", override=False)
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    identity = json.loads(CONFIG_IDENTITY.read_text(encoding="utf-8"))
+    import hashlib
+    implementation_files = {
+        "entity_linking.py": REPO / "src/maritime/agent/entity_linking.py",
+        "interpretation.py": REPO / "src/maritime/agent/interpretation.py",
+        "models.py": REPO / "src/maritime/agent/models.py",
+        "llm.py": REPO / "src/maritime/agent/llm.py",
+    }
+    actual_hashes = {name: hashlib.sha256(path.read_bytes()).hexdigest()
+                     for name, path in implementation_files.items()}
     if manifest["planned_live_calls"] != 20 or manifest["model"] != MODEL:
         raise ValueError("F5 manifest or model identity mismatch.")
+    if (identity.get("status") != "PINNED_BEFORE_COMPLETE_MATRIX"
+            or identity.get("implementation_sha256") != actual_hashes
+            or identity.get("prompt", {}).get("sha256") != PROMPT_SHA256
+            or identity.get("structured_schema", {}).get("provider_schema_sha256") != PROVIDER_SCHEMA_SHA256
+            or identity.get("evaluation_plan", {}).get("matrix_sha256") != hashlib.sha256(MANIFEST.read_bytes()).hexdigest()):
+        raise ValueError("Pinned F5 configuration identity changed; no model call was made.")
     key_name = os.getenv("AGENT_LLM_API_KEY_ENV", "OPENAI_API_KEY")
     if not os.getenv(key_name):
         raise RuntimeError(f"Credential availability check failed for {key_name}; no value was read or printed.")
@@ -141,7 +160,7 @@ def main():
         if not LEDGER.exists():
             _write_json_atomic(LEDGER, {
                 "schema_version": "phase6-2F5-allocation-v1",
-                "experiment_id": "phase6-2F5-end-to-end",
+                "experiment_id": "phase6-2F5-schema41-end-to-end",
                 "authorized_calls": 20, "reserved_calls": 0, "completed_calls": 0,
                 "failed_calls": 0, "in_flight": None, "calls": [],
                 "manifest_sha256": __import__("hashlib").sha256(MANIFEST.read_bytes()).hexdigest(),
@@ -163,16 +182,16 @@ def main():
     existing = {row["case_id"] for row in _rows(CAPTURES)}
     if len(existing) != len(_rows(CAPTURES)) or existing - set(expected_ids):
         raise ValueError("F5 capture coverage has duplicates or unknown cases.")
-    if args.phase == "smoke":
-        selected = [case for case in manifest["cases"] if case["case_id"] in SMOKE_IDS]
-        if set(existing) or len(selected) != 4:
-            raise ValueError("F5 smoke phase must be the first four calls in a fresh allocation.")
+    if args.phase == "focused":
+        selected = [case for case in manifest["cases"] if case["case_id"] in FOCUSED_IDS]
+        if set(existing) or len(selected) != len(FOCUSED_IDS):
+            raise ValueError("F5 focused phase must be the first three calls in a fresh allocation.")
     else:
-        if not set(SMOKE_IDS) <= existing:
-            raise ValueError("F5 smoke phase must pass and be captured before the remaining cases.")
+        if not set(FOCUSED_IDS) <= existing:
+            raise ValueError("F5 focused phase must be captured before the remaining cases.")
         selected = [case for case in manifest["cases"] if case["case_id"] not in existing]
     remaining_budget = ledger["authorized_calls"] - ledger.get("reserved_calls", 0)
-    if (args.phase == "smoke" and remaining_budget < len(selected)) or (
+    if (args.phase == "focused" and remaining_budget < len(selected)) or (
             args.phase == "remaining" and remaining_budget != len(selected)):
         raise ValueError("F5 call budget does not match the selected case plan.")
 

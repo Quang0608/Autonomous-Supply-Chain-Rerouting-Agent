@@ -1,0 +1,41 @@
+{
+  "configuration_id": "phase6-2F5-schema41-compound-port-linker-v1",
+  "status": "PINNED_BEFORE_COMPLETE_MATRIX",
+  "model_snapshot": "gpt-5.4-mini-2026-03-17",
+  "generation_settings": {
+    "temperature": 0,
+    "max_output_tokens": 4000,
+    "reasoning_effort": "none",
+    "provider_retries": 0,
+    "interpretation_attempts": 1,
+    "external_tracing": false
+  },
+  "prompt": {
+    "version": "maritime-notice-interpreter-v5-phase6-2F2b",
+    "sha256": "0d00f077a5448353e58237affc78c4d99cc052a3779c176caa51a2a6aada5339"
+  },
+  "structured_schema": {
+    "version": "4.1",
+    "provider_schema_sha256": "6e4e40f32c325339d042009f7c9c680c83c0a3ef8835a9d65116a1b0adde359e"
+  },
+  "implementation_sha256": {
+    "entity_linking.py": "f3ef21d3a80b5afa2cd8251be5cd10e78563f052eb0706dbdd0824263a47d327",
+    "interpretation.py": "110a4c2fb2611e0f7fc783c68a848eddd10c9602e7e8a9ddc88a856c7de86955",
+    "models.py": "dec8d67d76c7e1bb50e8c9c94d64b9750295f6f2117b252a68698985ace0e130",
+    "llm.py": "eb6827417bc06590fa641ef9f4d209efe08a95ccb3901fc107324491364842e3"
+  },
+  "entity_metadata": {
+    "version": "port-entity-metadata-v1",
+    "sha256": "fe146743b905fc1f2626b424721a25741155a4fb623baa5b4101155776f5fb45"
+  },
+  "operational_identity": {
+    "dataset_manifest_sha256": "b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46",
+    "recovery_policy_sha256": "93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
+  },
+  "evaluation_plan": {
+    "matrix_sha256": "2af3e550cd988ed566b5531ce7e0c6bec3cee7dac09342095a66d62ac02964ab",
+    "cases": 20,
+    "new_live_calls_authorized": 20,
+    "compatible_captures_reused": ["SC-001", "SC-002", "D06"]
+  }
+}
