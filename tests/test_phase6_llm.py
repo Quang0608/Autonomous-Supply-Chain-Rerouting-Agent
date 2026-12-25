@@ -14,7 +14,7 @@ from src.maritime.agent.llm import (
     InterpreterInvocationError, LLMConfig, LangChainNoticeInterpreter, PROMPT_SHA256, SYSTEM_PROMPT,
     build_chat_model, interpreter_from_environment,
 )
-from src.maritime.agent.models import NoticeInterpretation, NoticeSpan, PartialEvent, PreferenceEvidence
+from src.maritime.agent.models import FollowUpInterpretation, NoticeInterpretation, NoticeSpan, PartialEvent, PreferenceEvidence
 from src.maritime.agent.semantic import SemanticClarification, parse_duration_hours, parse_temporal_evidence
 from src.maritime.repository import JsonMaritimeRepository
 
@@ -696,3 +696,18 @@ def test_optional_evidence_with_zero_offsets_does_not_fail_structured_parsing():
     assert normalized.events[0].evidence[0].source_end == 0
     assert normalized.preference_evidence[0].source_end == 0
     assert INTERPRETATION_SCHEMA_VERSION == "4.1"
+
+
+def test_followup_schema_rejects_unpermitted_paths_and_canonical_ids_on_new_event():
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        FollowUpInterpretation.model_validate({
+            "intent": "ANSWER_CLARIFICATION",
+            "updates": [{"event_id": "e1", "field": "backend", "value": "neo4j"}],
+        })
+    with pytest.raises(ValidationError):
+        FollowUpInterpretation.model_validate({
+            "intent": "ANSWER_CLARIFICATION",
+            "new_events": [{"question_id": "q1", "type": "PORT_CLOSURE", "target_port_id": "P-A"}],
+        })

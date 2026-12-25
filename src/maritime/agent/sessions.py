@@ -43,6 +43,9 @@ class SessionRegistry:
         with self._connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.execute("CREATE TABLE IF NOT EXISTS sessions (session_id TEXT PRIMARY KEY, revision INTEGER NOT NULL, status TEXT NOT NULL, owner TEXT, updated_at TEXT NOT NULL, budgets TEXT NOT NULL, counters TEXT NOT NULL, config_identity TEXT NOT NULL, stop_reason TEXT, last_fingerprint TEXT)")
+            columns = {row[1] for row in db.execute("PRAGMA table_info(sessions)")}
+            if "no_progress_count" not in columns:
+                db.execute("ALTER TABLE sessions ADD COLUMN no_progress_count INTEGER NOT NULL DEFAULT 0")
 
     def _connect(self):
         db = sqlite3.connect(self.path, timeout=15, isolation_level=None)
@@ -54,7 +57,7 @@ class SessionRegistry:
                counters: dict[str, int], fingerprint: str) -> None:
         with self._connect() as db:
             try:
-                db.execute("INSERT INTO sessions VALUES (?, 0, 'RUNNING', ?, ?, ?, ?, ?, NULL, ?)",
+                db.execute("INSERT INTO sessions (session_id,revision,status,owner,updated_at,budgets,counters,config_identity,stop_reason,last_fingerprint,no_progress_count) VALUES (?, 0, 'RUNNING', ?, ?, ?, ?, ?, NULL, ?, 0)",
                            (session_id, owner, now(), json.dumps(budgets), json.dumps(counters),
                             json.dumps(config_identity, sort_keys=True), fingerprint))
             except sqlite3.IntegrityError as exc:
@@ -87,8 +90,15 @@ class SessionRegistry:
                 db.rollback()
                 raise SessionError("SESSION_NOT_WAITING", "Only a waiting session can be resumed.")
             if row["last_fingerprint"] == fingerprint:
-                db.rollback()
-                raise SessionError("NO_PROGRESS", "The same unresolved request cannot be repeated.")
+                no_progress = row["no_progress_count"] + 1
+                stop = no_progress >= budgets.get("no_progress", 2)
+                db.execute("UPDATE sessions SET revision = revision + 1, status = ?, owner = NULL, updated_at = ?, no_progress_count = ?, stop_reason = ? WHERE session_id = ?",
+                           ("BLOCKED" if stop else "WAITING_FOR_USER", now(), no_progress,
+                            "NO_PROGRESS_LIMIT" if stop else None, session_id))
+                db.commit()
+                if stop:
+                    raise SessionError("NO_PROGRESS_LIMIT", "Clarification stopped after repeated unchanged replies.")
+                raise SessionError("NO_PROGRESS", "This reply was already supplied; answer a pending question with new information.")
             if counters["turns"] + 1 > min(max_turns, budgets["turns"]):
                 db.rollback()
                 raise SessionError("TURN_BUDGET_EXHAUSTED", "Session turn budget exhausted.")
@@ -120,6 +130,19 @@ class SessionRegistry:
                        (json.dumps(counters), now(), session_id, owner))
             db.commit()
 
+    def record_progress(self, session_id: str, owner: str, progressed: bool, limit: int) -> int:
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT no_progress_count, owner FROM sessions WHERE session_id = ?", (session_id,)).fetchone()
+            if row is None or row["owner"] != owner:
+                db.rollback()
+                raise SessionError("OWNERSHIP_LOST", "Execution ownership was lost while accounting for progress.")
+            count = 0 if progressed else row["no_progress_count"] + 1
+            db.execute("UPDATE sessions SET no_progress_count = ?, updated_at = ? WHERE session_id = ? AND owner = ?",
+                       (count, now(), session_id, owner))
+            db.commit()
+        return count
+
     def stop_waiting(self, session_id: str, revision: int, reason: str) -> None:
         with self._connect() as db:
             cursor = db.execute("UPDATE sessions SET revision = revision + 1, status = 'BLOCKED', stop_reason = ?, updated_at = ? WHERE session_id = ? AND revision = ? AND status = 'WAITING_FOR_USER' AND owner IS NULL",
@@ -143,7 +166,8 @@ class SessionRegistry:
 
     def state_view(self, session_id: str, checkpoint: dict | None = None, pending: dict | None = None) -> SessionState:
         record = self.load(session_id)
+        counters = {**record["counters"], "consecutive_no_progress": record["no_progress_count"]}
         return SessionState(session_id=session_id, revision=record["revision"], status=record["status"],
-                            stop_reason=record["stop_reason"], counters=record["counters"],
+                            stop_reason=record["stop_reason"], counters=counters,
                             budgets=record["budgets"], config_identity=record["config_identity"],
                             checkpoint=checkpoint, pending_clarification=pending)

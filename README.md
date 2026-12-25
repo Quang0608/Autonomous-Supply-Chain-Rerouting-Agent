@@ -100,6 +100,19 @@ python -m unittest discover -s tests -v
 
 The analyzer writes scenario provenance, event and shipment impacts, no-recovery outcomes, and a summary under the output folder. Scenarios target canonical port/service IDs. Six engineering examples use IDs in the seed-42 build; they are code fixtures, not independent research ground truth. The no-recovery simulator preserves the initial itinerary: it does not allocate alternatives or rewrite shipment/plan records. A delay that makes a downstream transfer infeasible is reported as `UNRESOLVED_CONNECTION`; closures and suspensions are conservatively `BLOCKED` because waiting/rebooking is not represented as a reliable executable sailing. See [`docs/phase3_temporal_disruption_report.md`](docs/phase3_temporal_disruption_report.md) for detailed semantics and limitations.
 
+## Phase 6 interactive clarification
+
+Session mode stores graph state in native LangGraph SQLite checkpoints. Start with `--session-action start`; inspect with `--session-action inspect --session-id <id>`. Continue the same thread with a natural reply (`--reply`) or replace the whole request (`--resume-request`). Supply `--followup-fixture` for offline scripted interpretation. Inspection and uncertain-session marking do not initialize an LLM provider. See [`docs/phase6_3B_interactive_clarification_report.md`](docs/phase6_3B_interactive_clarification_report.md) for the workflow, budgets, tests, and live verification status.
+
+```powershell
+python scripts/phase6_agent.py --interpreter mock --fixture tests/fixtures/phase6/clarification.json --session-action start --output data/agent-runs
+python scripts/phase6_agent.py --interpreter mock --fixture tests/fixtures/phase6/clarification.json --session-action inspect --session-id <session-id> --output data/agent-runs
+python scripts/phase6_agent.py --interpreter mock --fixture tests/fixtures/phase6/clarification.json --session-action resume --session-id <session-id> --reply "Singapore, 2027-01-05 00:00 UTC, arrivals only" --followup-fixture <followup.json> --output data/agent-runs
+python scripts/phase6_3b_live_integration.py --execute --call-budget 12
+```
+
+The live integration command uses the configured OpenAI model and requires `.env.benchmark` plus the audited local Neo4j benchmark service. It runs eight bounded development sessions and writes evidence and a summary beneath `data/agent-runs/`.
+
 ## Phase 4 deterministic recovery
 
 Phase 4 searches the existing directed modeled service graph from the first reachable recovery port. It uses canonical service frequency, transit time, modeled cost, cargo classes, and individual shipment capacity. Departures repeat from simulation day zero at each service's modeled frequency; these are synthetic schedules, not carrier bookings. The solver validates every selected route independently and keeps Phase 3 No Recovery results for comparison.

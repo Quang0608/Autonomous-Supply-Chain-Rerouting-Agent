@@ -196,6 +196,92 @@ class NoticeInterpretation(Schema):
     errors: list[AgentError] = Field(default_factory=list)
 
 
+FollowUpEventField = Literal[
+    "type", "target_port_text", "target_service_text", "target_country_hint", "target_region_hint",
+    "start_time", "end_time", "start_time_text", "end_time_text", "duration_value", "duration_unit",
+    "duration_components", "affected_operations", "excluded_operations", "operation_scope_status",
+    "semantics", "delay_value", "delay_unit", "delay_components",
+]
+FollowUpPreferenceField = Literal[
+    "objective", "top_k", "max_additional_cost_usd", "max_transfers", "latest_arrival", "diversity_mode",
+]
+
+
+class FollowUpEventUpdate(Schema):
+    event_id: Annotated[str, Field(min_length=1)]
+    field: FollowUpEventField
+    value: JsonValue
+
+
+class FollowUpPreferenceUpdate(Schema):
+    field: FollowUpPreferenceField
+    value: JsonValue
+
+
+class FollowUpNewEvent(Schema):
+    """Supported event facts newly affirmed by a reply; no canonical IDs are accepted."""
+    question_id: Annotated[str, Field(min_length=1)]
+    type: EventType
+    target_port_text: str | None = None
+    target_service_text: str | None = None
+    target_country_hint: str | None = None
+    target_region_hint: str | None = None
+    start_time: str | None = None
+    end_time: str | None = None
+    start_time_text: str | None = None
+    end_time_text: str | None = None
+    duration_value: StrictFloat | StrictInt | None = Field(default=None, ge=0, allow_inf_nan=False)
+    duration_unit: Literal["MINUTES", "HOURS", "DAYS"] | None = None
+    duration_components: list[QuantityComponent] = Field(default_factory=list)
+    affected_operations: list[Operation] | None = None
+    excluded_operations: list[Operation] = Field(default_factory=list)
+    operation_scope_status: Literal["EXPLICIT", "UNAMBIGUOUS", "UNKNOWN", "AMBIGUOUS"] | None = None
+    semantics: Literal["DEPARTURE_WINDOW"] | None = None
+    delay_value: StrictFloat | StrictInt | None = Field(default=None, ge=0, allow_inf_nan=False)
+    delay_unit: Literal["MINUTES", "HOURS", "DAYS"] | None = None
+    delay_components: list[QuantityComponent] = Field(default_factory=list)
+
+
+class CandidateConfirmation(Schema):
+    event_id: Annotated[str, Field(min_length=1)]
+    candidate_id: Annotated[str, Field(min_length=1)]
+
+
+class FollowUpInterpretation(Schema):
+    """Untrusted proposed clarification update; Python validates every association and value."""
+    intent: Literal[
+        "ANSWER_CLARIFICATION", "CORRECT_FACT", "CONFIRM_CANDIDATE", "UPDATE_PREFERENCE",
+        "NO_AFFIRMATIVE_DISRUPTION", "UNSUPPORTED", "CANCEL_SESSION", "IRRELEVANT", "UNCLEAR",
+    ]
+    updates: list[FollowUpEventUpdate] = Field(default_factory=list)
+    new_events: list[FollowUpNewEvent] = Field(default_factory=list)
+    preference_updates: list[FollowUpPreferenceUpdate] = Field(default_factory=list)
+    candidate_confirmations: list[CandidateConfirmation] = Field(default_factory=list)
+    unsupported_conditions: list[str] = Field(default_factory=list)
+    remaining_uncertainties: list[str] = Field(default_factory=list)
+
+
+class PendingQuestion(Schema):
+    question_id: str
+    field: str
+    event_id: str | None = None
+    event_index: int | None = None
+    kind: Literal["MISSING", "AMBIGUOUS"]
+    question: str
+    candidates: list[Record] = Field(default_factory=list)
+
+
+class FieldProvenance(Schema):
+    event_id: str | None = None
+    field: str
+    turn_id: str
+    reply: str
+    previous_value: JsonValue | None = None
+    new_value: JsonValue | None = None
+    intent: str
+    authorization: str = "USER_REPLY"
+
+
 class CanonicalEvent(Schema):
     event_id: Annotated[str, Field(min_length=1)]
     type: EventType
@@ -368,6 +454,16 @@ class AgentState(TypedDict, total=False):
     turn_id: str
     input_fingerprint: str
     session_evidence_refs: list[EvidenceRef]
+    event_ids: list[str]
+    pending_questions: list[PendingQuestion]
+    field_provenance: list[FieldProvenance]
+    pending_reply: str
+    continuation_mode: Literal["REPLY", "REPLACE_REQUEST"]
+    followup_interpretation: FollowUpInterpretation
+    session_preference_overrides: dict[str, JsonValue]
+    initial_notice: str
+    model_call_history: list[Record]
+    user_turns: list[Record]
     run_id: str
     request_id: str
     notice: str

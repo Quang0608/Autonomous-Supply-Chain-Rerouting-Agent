@@ -27,6 +27,8 @@ class Artifact(Enum):
     REQUEST = ("request", "request.json")
     INTERPRETER_INPUT = ("interpreter", "interpretation_input.json")
     INTERPRETATION = ("interpreter", "interpretation.json")
+    FOLLOWUP_INPUT = ("interpreter", "followup_input.json")
+    FOLLOWUP_OUTPUT = ("interpreter", "followup_interpretation.json")
     NORMALIZED_INTERPRETATION = ("validation", "normalized_interpretation.json")
     SEMANTIC_VALIDATION = ("validation", "semantic_validation.json")
     SCENARIO = ("validation", "validated_scenario.json")

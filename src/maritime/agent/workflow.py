@@ -3,14 +3,16 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from json import dumps
 import hashlib
 import json
 from pathlib import Path
+import re
 from time import perf_counter
 from typing import Callable, Literal
-from uuid import uuid4
+from uuid import UUID, uuid4, uuid5
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
@@ -20,19 +22,20 @@ from langgraph.types import Command, interrupt
 from langsmith import tracing_context
 from pydantic import ValidationError
 
+from ..phase3 import ScenarioError, iso, parse_time
 from ..phase4 import policy_at
 from ..repository import open_maritime_repository
 from ..recovery_preferences import RecoveryPreferences
 from .evidence import Artifact, RunEvidence, sha256, utc_now
 from .interpretation import (
     CanonicalDataError, CanonicalEntities, EntityResolutionIssue, EventValidationError,
-    NoticeInterpreter, normalize_requested_objectives, prepare_events, unexplained_conditions,
+    FollowUpInterpreter, NoticeInterpreter, normalize_requested_objectives, prepare_events, unexplained_conditions,
     validate_extracted_preferences,
 )
 from .models import (
     DEFAULT_MAX_REQUEST_BYTES, AgentError, AgentRequest, AgentResponse, AgentState,
-    EvidenceRef, ExecutionMetadata, FieldVerification, NodeTransition, NoticeInterpretation, Record, Status, ToolCall,
-    UnresolvedField,
+    EvidenceRef, ExecutionMetadata, FieldProvenance, FieldVerification, FollowUpInterpretation, NodeTransition,
+    NoticeInterpretation, PartialEvent, PendingQuestion, Record, Status, ToolCall, UnresolvedField,
 )
 from .tools import (
     EmbeddedImpactMismatch, MaritimeTools, OperationalRepository, ToolIntegrityError, read_dataset_identity,
@@ -70,10 +73,12 @@ class AgentConfig:
     max_request_bytes: int = DEFAULT_MAX_REQUEST_BYTES
     session_store_path: Path | None = None
     checkpoint_store_path: Path | None = None
-    max_session_turns: int = 4
-    max_controller_steps: int = 8
-    max_session_tool_invocations: int = 4
+    max_session_turns: int = 5
+    max_controller_steps: int = 24
+    max_session_tool_invocations: int = 12
     max_session_model_attempts: int = 8
+    max_consecutive_no_progress: int = 2
+    max_followup_context_bytes: int = 16_000
 
     def __post_init__(self):
         dataset = guard_input_path(self.dataset_dir)
@@ -84,7 +89,8 @@ class AgentConfig:
             raise ValueError("Evidence directory overlaps protected inputs or repository data.")
         if (self.backend not in ("json", "neo4j") or self.max_request_bytes < 1
                 or min(self.max_session_turns, self.max_controller_steps,
-                       self.max_session_tool_invocations, self.max_session_model_attempts) < 1):
+                       self.max_session_tool_invocations, self.max_session_model_attempts,
+                       self.max_consecutive_no_progress, self.max_followup_context_bytes) < 1):
             raise ValueError("Invalid backend or request size configuration.")
         object.__setattr__(self, "dataset_dir", dataset)
         object.__setattr__(self, "policy_path", policy)
@@ -133,6 +139,7 @@ class _Run:
     registry: SessionRegistry | None = None
     session_config_identity: dict | None = None
     session_action_id: str | None = None
+    followup_interpreter: FollowUpInterpreter | None = None
     started_at: str = field(default_factory=utc_now)
     started_tick: float = field(default_factory=perf_counter)
     repository: OperationalRepository | None = None
@@ -271,6 +278,13 @@ def _interpret_notice(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                     message="The interpreter reported errors. See the interpretation evidence.",
                 ))
             result["interpretation"] = interpretation
+            if state.get("session_id"):
+                result["event_ids"] = [str(uuid5(UUID(state["session_id"]),
+                                                   f'{state.get("turn_id", "turn")}:event:{index + 1}'))
+                                        for index in range(len(interpretation.events))]
+                result["model_call_history"] = [*state.get("model_call_history", []), {
+                    "turn_id": state.get("turn_id"), "kind": "INITIAL_NOTICE", **run.model_call,
+                }]
     except _StageFailure as exc:
         result["errors"] = [exc.error]
     return result
@@ -315,6 +329,8 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 merged = state["preferences"].as_dict()
                 current = state["preferences"].as_dict()
                 for key, value in extracted.items():
+                    if key in state.get("session_preference_overrides", {}):
+                        continue
                     incoming = RecoveryPreferences.from_mapping({key: value}).as_dict()[key]
                     existing = RecoveryPreferences.from_mapping({key: current[key]}).as_dict()[key]
                     equal = (Decimal(str(incoming)) == Decimal(str(existing))
@@ -521,7 +537,9 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
             status = "FAILED"
         finally:
             run.repository = None
-    questions = [item.question for item in state["unresolved_fields"]]
+    questions = ([item.question for item in state.get("pending_questions", [])]
+                 if status == "CLARIFICATION_REQUIRED" and state.get("pending_questions")
+                 else [item.question for item in state["unresolved_fields"]])
     summary = "More information is required before impact analysis."
     interpretation = state.get("interpretation")
     unsupported = unexplained_conditions(
@@ -565,7 +583,8 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
         policy_sha256=run.store.policy_sha256, started_at=run.started_at, ended_at=utc_now(),
         elapsed_seconds=perf_counter() - run.started_tick, nodes=run.nodes, tool_calls=run.tool_calls,
         engine_executions=run.engine_executions,
-        model_call=run.model_call,
+        model_call=({"status": "SESSION_CALLS", "calls": state.get("model_call_history", [])}
+                    if state.get("session_id") else run.model_call),
         llm_telemetry=telemetry,
     )
     run.store.write(Artifact.TRACE, {
@@ -597,24 +616,48 @@ def _request_clarification(state: AgentState, runtime: Runtime[_Run]) -> AgentSt
     if not run.session_id:
         return _respond(state, run, "request_clarification", "CLARIFICATION_REQUIRED")
     continuation = interrupt({
-        "kind": "COMPLETE_CORRECTED_REQUEST_REQUIRED",
+        "kind": "REPLY_OR_REPLACE_REQUEST",
         "session_id": run.session_id,
-        "questions": state.get("clarification_request", []),
-        "unresolved_fields": [item.model_dump(mode="json") for item in state.get("unresolved_fields", [])],
+        "questions": [item.model_dump(mode="json") for item in state.get("pending_questions", [])],
     })
     result = run.enter("request_clarification")
     if result.get("errors"):
         return result
-    request = AgentRequest.model_validate(continuation, context={"max_request_bytes": run.config.max_request_bytes})
-    run.store.write(Artifact.REQUEST, request.payload())
     next_turn_id = str(uuid4())
+    if not isinstance(continuation, dict):
+        return {"errors": [AgentError(code="INVALID_CONTINUATION", stage="request_clarification",
+                                      message="Continuation must be a typed reply or complete request.")]}
+    if continuation.get("mode") == "REPLY":
+        reply = continuation.get("reply")
+        if not isinstance(reply, str) or not reply.strip():
+            return {"errors": [AgentError(code="INVALID_CONTINUATION", stage="request_clarification",
+                                          message="A nonempty clarification reply is required.")]}
+        fingerprint = hashlib.sha256(json.dumps({"mode": "REPLY", "reply": reply}, sort_keys=True).encode()).hexdigest()
+        return {
+            "turn_id": next_turn_id, "input_fingerprint": fingerprint, "pending_reply": reply,
+            "continuation_mode": "REPLY", "current_stage": "interpret_followup",
+            "user_turns": [*state.get("user_turns", []), {
+                "turn_id": next_turn_id, "reply": reply, "created_at": utc_now(),
+            }],
+        }
+    if continuation.get("mode") != "REPLACE_REQUEST":
+        return {"errors": [AgentError(code="INVALID_CONTINUATION", stage="request_clarification",
+                                      message="Unsupported continuation mode.")]}
+    try:
+        request = AgentRequest.model_validate(continuation.get("request"),
+                                              context={"max_request_bytes": run.config.max_request_bytes})
+    except Exception:
+        return {"errors": [AgentError(code="INVALID_CONTINUATION", stage="request_clarification",
+                                      message="A complete corrected request is required.")]}
+    run.store.write(Artifact.REQUEST, request.payload())
     fingerprint = hashlib.sha256(json.dumps(request.payload(), sort_keys=True).encode()).hexdigest()
     return {
         "run_id": run.store.run_id, "request_id": str(uuid4()), "turn_id": next_turn_id,
-        "input_fingerprint": fingerprint, "notice": request.notice,
+        "input_fingerprint": fingerprint, "notice": request.notice, "initial_notice": request.notice,
         "preferences": request.preferences, "explicit_preference_fields": sorted(request.explicit_preference_fields),
-        "current_stage": "resume_interpretation", "errors": [], "unresolved_fields": [],
-        "affected_shipment_ids": None,
+        "continuation_mode": "REPLACE_REQUEST", "current_stage": "resume_interpretation", "errors": [], "unresolved_fields": [],
+        "affected_shipment_ids": None, "event_ids": [], "session_preference_overrides": {},
+        "field_provenance": state.get("field_provenance", []), "pending_questions": [],
         "user_turns": [*state.get("user_turns", []), {
             "turn_id": next_turn_id, "request": request.payload(), "created_at": utc_now(),
         }],
@@ -624,7 +667,395 @@ def _request_clarification(state: AgentState, runtime: Runtime[_Run]) -> AgentSt
 def _save_clarification(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     if not runtime.context.session_id:
         return {}
-    return _respond(state, runtime.context, "save_clarification", "CLARIFICATION_REQUIRED")
+    questions = _build_pending_questions(state)
+    question_text = [question.question for question in questions]
+    response_state = {**state, "pending_questions": questions, "clarification_request": question_text}
+    result = _respond(response_state, runtime.context, "save_clarification", "CLARIFICATION_REQUIRED")
+    result.update(pending_questions=questions, clarification_request=question_text)
+    return result
+
+
+def _build_pending_questions(state: AgentState) -> list[PendingQuestion]:
+    session_id = state.get("session_id")
+    event_ids = state.get("event_ids", [])
+    questions = []
+    for unresolved in state.get("unresolved_fields", []):
+        index = unresolved.event_index
+        event_id = event_ids[index] if index is not None and index < len(event_ids) else None
+        code = unresolved.code or unresolved.kind
+        material = f"{event_id or 'session'}:{unresolved.field}:{code}"
+        question_id = str(uuid5(UUID(session_id), material)) if session_id else hashlib.sha256(material.encode()).hexdigest()[:24]
+        question = unresolved.question
+        if unresolved.field == "event_confirmation":
+            question = "Did an active maritime disruption occur? Describe what happened, or say there was no disruption."
+        if unresolved.candidates:
+            labels = []
+            for candidate in unresolved.candidates[:5]:
+                identity = candidate.get("port_id") or candidate.get("service_id") or candidate.get("candidate_id")
+                name = candidate.get("name") or identity
+                geography = ", ".join(str(candidate[key]) for key in ("country", "region") if candidate.get(key))
+                labels.append(f"{name} ({identity})" + (f", {geography}" if geography else ""))
+            question = f"{question} Candidates: " + "; ".join(labels) + ". Reply with a name or ID to confirm."
+        questions.append(PendingQuestion(
+            question_id=question_id, field=unresolved.field, event_id=event_id, event_index=index,
+            kind=unresolved.kind, question=question, candidates=unresolved.candidates,
+        ))
+    return questions
+
+
+def _fast_followup(state: AgentState, reply: str) -> FollowUpInterpretation | None:
+    normalized = " ".join(reply.casefold().strip().strip(" .,!?:;").split())
+    if normalized in {"cancel", "cancel session", "stop", "stop this session", "end session"}:
+        return FollowUpInterpretation(intent="CANCEL_SESSION")
+    questions: list[PendingQuestion] = state.get("pending_questions", [])
+    if any(question.field == "event_confirmation" for question in questions) and normalized in {
+            "no", "no disruption", "there was no disruption", "it did not happen", "it didn't happen",
+            "no active disruption", "there was no active disruption", "no disruption occurred",
+            "not an active disruption", "none"}:
+        return FollowUpInterpretation(intent="NO_AFFIRMATIVE_DISRUPTION")
+    candidate_questions = [question for question in questions if question.event_id and question.candidates]
+    if len(candidate_questions) != 1:
+        return None
+    question = candidate_questions[0]
+    candidates = question.candidates
+    selected = None
+    for candidate in candidates:
+        candidate_id = candidate.get("port_id") or candidate.get("service_id") or candidate.get("candidate_id")
+        display = str(candidate.get("name") or "").casefold().strip()
+        if normalized in {str(candidate_id).casefold(), display, f"{display} ({str(candidate_id).casefold()})"}:
+            selected = candidate_id
+            break
+    positions = {"first": 0, "1st": 0, "1": 0, "second": 1, "2nd": 1, "2": 1,
+                 "third": 2, "3rd": 2, "3": 2, "fourth": 3, "4th": 3, "4": 3, "last": len(candidates) - 1}
+    positions.update({f"{phrase} {noun}": index
+                      for index, ordinal in enumerate(("first", "second", "third", "fourth"))
+                      for phrase in (ordinal, f"the {ordinal}")
+                      for noun in ("port", "service", "candidate")})
+    if selected is None and normalized in positions:
+        index = positions[normalized]
+        if 0 <= index < len(candidates):
+            candidate = candidates[index]
+            selected = candidate.get("port_id") or candidate.get("service_id") or candidate.get("candidate_id")
+    if selected is None and normalized in {"yes", "yes that one", "correct", "confirm"} and len(candidates) == 1:
+        candidate = candidates[0]
+        selected = candidate.get("port_id") or candidate.get("service_id") or candidate.get("candidate_id")
+    if selected:
+        return FollowUpInterpretation(intent="CONFIRM_CANDIDATE", candidate_confirmations=[
+            {"event_id": question.event_id, "candidate_id": selected},
+        ])
+    return None
+
+
+def _followup_context(state: AgentState, reply: str, max_bytes: int) -> dict:
+    interpretation: NoticeInterpretation = state["interpretation"]
+    event_ids = state.get("event_ids", [])
+    context = {
+        "original_notice": state.get("initial_notice", state.get("notice", "")),
+        "prior_turns": state.get("user_turns", [])[-5:-1],
+        "accumulated_events": [
+            {"event_id": event_ids[index] if index < len(event_ids) else None,
+             "fields": event.model_dump(mode="json", exclude_none=True)}
+            for index, event in enumerate(interpretation.events)
+        ],
+        "effective_preferences": state["preferences"].as_dict(),
+        "pending_questions": [question.model_dump(mode="json") for question in state.get("pending_questions", [])],
+        "latest_reply": reply,
+    }
+    encoded = json.dumps(context, ensure_ascii=False, sort_keys=True, allow_nan=False)
+    if len(encoded.encode("utf-8")) > max_bytes:
+        # Keep recent context and never discard active restrictions or pending fields.
+        context["prior_turns"] = context["prior_turns"][-2:]
+        encoded = json.dumps(context, ensure_ascii=False, sort_keys=True, allow_nan=False)
+    if len(encoded.encode("utf-8")) > max_bytes:
+        raise ValueError("Relevant clarification context exceeds the configured byte limit.")
+    return context
+
+
+def _related_event_fields(field_name: str) -> set[str]:
+    aliases = {
+        "target_port_text": {"target_port_text", "target_port_id"},
+        "target_service_text": {"target_service_text", "target_service_id"},
+        "start_time_text": {"start_time_text", "start_time"},
+        "end_time_text": {"end_time_text", "end_time"},
+        "duration_value": {"duration", "duration_value", "duration_unit", "duration_components", "duration_hours"},
+        "duration_unit": {"duration", "duration_value", "duration_unit", "duration_components", "duration_hours"},
+        "duration_components": {"duration", "duration_value", "duration_unit", "duration_components", "duration_hours"},
+        "delay_value": {"delay_hours", "delay_value", "delay_unit", "delay_components"},
+        "delay_unit": {"delay_hours", "delay_value", "delay_unit", "delay_components"},
+        "delay_components": {"delay_hours", "delay_value", "delay_unit", "delay_components"},
+    }
+    return aliases.get(field_name, {field_name})
+
+
+def _normalize_followup_event_row(row: dict) -> dict:
+    """Normalize an explicitly zoned ISO or written timestamp; leave uncertainty unresolved."""
+    for text_field, instant_field in (("start_time_text", "start_time"), ("end_time_text", "end_time")):
+        value = row.get(text_field)
+        if not isinstance(value, str) or not value.strip():
+            continue
+        try:
+            row[instant_field] = iso(parse_time(value))
+        except (ScenarioError, ValueError, OverflowError):
+            written = re.fullmatch(
+                r"(?P<month>[A-Za-z]+)\s+(?P<day>\d{1,2}),?\s+(?P<year>\d{4})"
+                r"\s+(?:at\s+)?(?P<hour>\d{1,2}):(?P<minute>\d{2})"
+                r"(?::(?P<second>\d{2}))?\s*(?P<zone>UTC|GMT|Z|[+-]\d{2}:?\d{2})",
+                value.strip(), re.IGNORECASE,
+            )
+            if not written:
+                continue
+            try:
+                try:
+                    parsed = datetime.strptime(
+                        f"{written['month']} {written['day']} {written['year']}", "%B %d %Y",
+                    )
+                except ValueError:
+                    parsed = datetime.strptime(
+                        f"{written['month']} {written['day']} {written['year']}", "%b %d %Y",
+                    )
+                parsed = parsed.replace(
+                    hour=int(written["hour"]), minute=int(written["minute"]),
+                    second=int(written["second"] or 0),
+                )
+                zone = written["zone"].upper()
+                if zone in {"UTC", "GMT", "Z"}:
+                    tz = timezone.utc
+                else:
+                    sign = 1 if zone[0] == "+" else -1
+                    digits = zone[1:].replace(":", "")
+                    tz = timezone(sign * timedelta(hours=int(digits[:2]), minutes=int(digits[2:])))
+                row[instant_field] = iso(parsed.replace(tzinfo=tz))
+            except (ValueError, OverflowError):
+                # A missing zone or malformed timestamp cannot become executable.
+                continue
+    return row
+
+
+def _interpret_followup(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
+    run = runtime.context
+    result = run.enter("interpret_followup")
+    if result.get("errors"):
+        return result
+    reply = state.get("pending_reply", "")
+    try:
+        context = _followup_context(state, reply, run.config.max_followup_context_bytes)
+        with run.tool_call("interpret_followup", Artifact.FOLLOWUP_INPUT, context,
+                           "FOLLOWUP_INTERPRETER_FAILURE", "Clarification reply could not be interpreted safely.") as call:
+            proposed = _fast_followup(state, reply)
+            telemetry = {"status": "NOT_REQUIRED", "attempts": [], "attempt_count": 0} if proposed else None
+            if proposed is None:
+                try:
+                    if run.followup_interpreter is None:
+                        raise SessionError("FOLLOWUP_INTERPRETER_UNAVAILABLE", "Natural-language follow-up interpretation is not configured.")
+                    attempt_limit = getattr(run.followup_interpreter, "max_attempts", None)
+                    if attempt_limit is None:
+                        attempt_limit = getattr(getattr(run.followup_interpreter, "config", None), "max_attempts", 1)
+                    if attempt_limit:
+                        run.registry.reserve(run.session_id, run.session_owner, "model_attempts", attempt_limit)
+                    proposed, telemetry = run.followup_interpreter.interpret_followup(context)
+                    proposed = (proposed if isinstance(proposed, FollowUpInterpretation)
+                                else FollowUpInterpretation.model_validate(proposed))
+                except Exception as exc:
+                    failed_telemetry = getattr(exc, "telemetry", None)
+                    if failed_telemetry is not None:
+                        run.model_call = failed_telemetry
+                        result["model_call_history"] = [*state.get("model_call_history", []), {
+                            "turn_id": state.get("turn_id"), "kind": "FOLLOWUP_REPLY", **failed_telemetry,
+                        }]
+                        call.output(Artifact.FOLLOWUP_OUTPUT, {
+                            "schema_version": "1.0", "interpretation": None,
+                            "telemetry": failed_telemetry, "error_type": type(exc).__name__,
+                        })
+                    raise
+            run.model_call = telemetry or {"status": "NOT_APPLICABLE", "attempts": []}
+            call.output(Artifact.FOLLOWUP_OUTPUT, {
+                "schema_version": "1.0", "interpretation": proposed.model_dump(mode="json"),
+                "telemetry": run.model_call,
+            })
+        result["followup_interpretation"] = proposed
+        result["model_call_history"] = [*state.get("model_call_history", []), {
+            "turn_id": state.get("turn_id"), "kind": "FOLLOWUP_REPLY", **run.model_call,
+        }]
+    except SessionError as exc:
+        result["errors"] = [AgentError(code=exc.code, stage="interpret_followup", message=str(exc))]
+    except _StageFailure as exc:
+        result["errors"] = [exc.error]
+    except Exception as exc:
+        result["errors"] = [run.error("interpret_followup", "FOLLOWUP_INTERPRETER_FAILURE",
+                                      "Clarification reply could not be interpreted safely.", exc)]
+    return result
+
+
+def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
+    run = runtime.context
+    result = run.enter("apply_followup_updates")
+    if state.get("errors") or result.get("errors"):
+        return result if result.get("errors") else {}
+    proposed: FollowUpInterpretation = state["followup_interpretation"]
+    if proposed.intent == "CANCEL_SESSION":
+        return {"errors": [AgentError(code="USER_CANCELLED", stage="apply_followup_updates",
+                                       message="The user stopped this recovery session.")]}
+    if proposed.intent == "NO_AFFIRMATIVE_DISRUPTION":
+        return {"errors": [AgentError(code="NO_AFFIRMATIVE_DISRUPTION", stage="apply_followup_updates",
+                                       message="No active disruption was confirmed; downstream analysis was not run.")]}
+    if proposed.intent == "UNSUPPORTED" or proposed.unsupported_conditions:
+        return {"errors": [AgentError(code="UNSUPPORTED_FOLLOWUP_CONDITION", stage="apply_followup_updates",
+                                       message="The reply adds an operational condition this system cannot represent.")]}
+    interpretation: NoticeInterpretation = state["interpretation"]
+    event_ids = state.get("event_ids", [])
+    pending: list[PendingQuestion] = state.get("pending_questions", [])
+    events = list(interpretation.events)
+    event_ids = list(event_ids)
+    preferences = state["preferences"]
+    provenance: list[FieldProvenance] = list(state.get("field_provenance", []))
+    reply = state.get("pending_reply", "")
+    event_changed = False
+    preference_changed = False
+    override_map = dict(state.get("session_preference_overrides", {}))
+    pending_fields = {(question.event_id, question.field) for question in pending}
+    touched: set[tuple[str | None, str]] = set()
+    try:
+        for new_event in proposed.new_events:
+            question = next((item for item in pending if item.question_id == new_event.question_id
+                             and item.field in {"event_confirmation", "events"}), None)
+            if question is None:
+                raise ValueError("A new event must answer a pending affirmative-event question.")
+            if len(events) >= 10:
+                raise ValueError("A clarification reply cannot add more than ten events to a session.")
+            event_id = str(uuid5(UUID(state["session_id"]),
+                                 f'{state["turn_id"]}:affirmed-event:{new_event.question_id}'))
+            fields = new_event.model_dump(mode="json", exclude_unset=True, exclude={"question_id"})
+            events.append(PartialEvent.model_validate(_normalize_followup_event_row(fields)))
+            event_ids.append(event_id)
+            event_changed = True
+            for field_name, value in fields.items():
+                provenance.append(FieldProvenance(event_id=event_id, field=field_name,
+                    turn_id=state["turn_id"], reply=reply, new_value=value,
+                    intent=proposed.intent))
+                touched.add((event_id, field_name))
+        for update in proposed.updates:
+            if update.event_id not in event_ids:
+                raise ValueError("Proposed update references an unknown event.")
+            index = event_ids.index(update.event_id)
+            related_fields = _related_event_fields(update.field)
+            if not any((update.event_id, field) in pending_fields for field in related_fields) and proposed.intent != "CORRECT_FACT":
+                raise ValueError("A non-pending event fact requires an explicit correction intent.")
+            if update.value is None:
+                raise ValueError("A clarification cannot erase an established value; use complete request replacement.")
+            previous = getattr(events[index], update.field)
+            row = events[index].model_dump(mode="json")
+            row[update.field] = update.value
+            events[index] = type(events[index]).model_validate(_normalize_followup_event_row(row))
+            touched.add((update.event_id, update.field))
+            if previous != update.value:
+                event_changed = True
+                provenance.append(FieldProvenance(
+                    event_id=update.event_id, field=update.field, turn_id=state["turn_id"], reply=reply,
+                    previous_value=previous, new_value=update.value, intent=proposed.intent,
+                ))
+        for confirmation in proposed.candidate_confirmations:
+            if confirmation.event_id not in event_ids:
+                raise ValueError("Candidate confirmation references an unknown event.")
+            index = event_ids.index(confirmation.event_id)
+            question = next((item for item in pending if item.event_id == confirmation.event_id and item.candidates), None)
+            candidate = next((item for item in (question.candidates if question else [])
+                              if confirmation.candidate_id in {item.get("port_id"), item.get("service_id"), item.get("candidate_id")}), None)
+            if candidate is None:
+                raise ValueError("Candidate confirmation is outside the presented KG-backed candidate list.")
+            if events[index].type == "PORT_CLOSURE":
+                field_name, mention_field = "target_port_id", "target_port_text"
+            else:
+                field_name, mention_field = "target_service_id", "target_service_text"
+            previous = getattr(events[index], field_name)
+            row = events[index].model_dump(mode="json")
+            row[field_name], row[mention_field] = confirmation.candidate_id, None
+            events[index] = type(events[index]).model_validate(row)
+            touched.add((confirmation.event_id, field_name))
+            if previous != confirmation.candidate_id:
+                event_changed = True
+                provenance.append(FieldProvenance(event_id=confirmation.event_id, field=field_name,
+                    turn_id=state["turn_id"], reply=reply, previous_value=previous,
+                    new_value=confirmation.candidate_id, intent="CONFIRM_CANDIDATE"))
+        for update in proposed.preference_updates:
+            field_name = update.field
+            pending_preference = any(q.field in {field_name, f"preferences.{field_name}"} for q in pending)
+            if not pending_preference and proposed.intent not in {"UPDATE_PREFERENCE", "CORRECT_FACT"}:
+                raise ValueError("A preference change must answer a pending question or be an explicit revision.")
+            previous = preferences.as_dict()[field_name]
+            merged = preferences.as_dict()
+            merged[field_name] = update.value
+            preferences = RecoveryPreferences.from_mapping(merged)
+            normalized = preferences.as_dict()[field_name]
+            if previous != normalized:
+                preference_changed = True
+                override_map[field_name] = normalized
+                provenance.append(FieldProvenance(event_id=None, field=f"preferences.{field_name}",
+                    turn_id=state["turn_id"], reply=reply, previous_value=previous,
+                    new_value=normalized, intent=proposed.intent))
+            touched.add((None, f"preferences.{field_name}"))
+        if proposed.intent == "CONFIRM_CANDIDATE" and not proposed.candidate_confirmations:
+            raise ValueError("Candidate confirmation did not select a presented candidate.")
+        pref_values = dict(interpretation.extracted_preferences)
+        objectives = list(interpretation.requested_objectives)
+        for update in proposed.preference_updates:
+            pref_values[update.field] = preferences.as_dict()[update.field]
+            if update.field == "objective":
+                objectives = []
+        event_index_by_id = {event_id: index for index, event_id in enumerate(event_ids)}
+        fields_by_index = {event_index_by_id[event_id]: field_name for event_id, field_name in touched
+                           if event_id in event_index_by_id}
+        cleaned_events = []
+        for index, event in enumerate(events):
+            changed_fields = _related_event_fields(fields_by_index[index]) if index in fields_by_index else set()
+            row = event.model_dump(mode="json")
+            row["unresolved_fields"] = [field for field in event.unresolved_fields if field not in changed_fields]
+            cleaned_events.append(PartialEvent.model_validate(row))
+        events = cleaned_events
+        answered_question_fields = {
+            (event_id, related)
+            for event_id, field_name in touched
+            for related in _related_event_fields(field_name)
+        }
+        if proposed.new_events:
+            answered_question_fields |= {(None, "event_confirmation"), (None, "events")}
+
+        def keep_unresolved(item: UnresolvedField) -> bool:
+            if item.field.startswith("preferences."):
+                return (None, item.field) not in touched
+            event_id = (event_ids[item.event_index]
+                        if item.event_index is not None and item.event_index < len(event_ids) else None)
+            return (event_id, item.field) not in answered_question_fields
+
+        next_interpretation = NoticeInterpretation.model_validate({
+            **interpretation.model_dump(mode="json"), "events": events,
+            "extracted_preferences": pref_values, "requested_objectives": objectives,
+            "unresolved_fields": [item.model_dump(mode="json") for item in interpretation.unresolved_fields if keep_unresolved(item)],
+            "missing_information": [item.model_dump(mode="json") for item in interpretation.missing_information if keep_unresolved(item)],
+            "ambiguous_information": [item.model_dump(mode="json") for item in interpretation.ambiguous_information if keep_unresolved(item)],
+            "unsupported_conditions": interpretation.unsupported_conditions + proposed.unsupported_conditions,
+        })
+    except Exception as exc:
+        return {"errors": [run.error("apply_followup_updates", "INVALID_FOLLOWUP_UPDATE",
+                                      "The clarification reply contained an invalid or unsupported update.", exc)]}
+    before = {"events": [event.model_dump(mode="json") for event in interpretation.events],
+              "preferences": state["preferences"].as_dict()}
+    after = {"events": [event.model_dump(mode="json") for event in next_interpretation.events],
+             "preferences": preferences.as_dict()}
+    progressed = before != after
+    no_progress_count = run.registry.record_progress(
+        state["session_id"], run.session_owner, progressed, run.config.max_consecutive_no_progress,
+    )
+    if not progressed and no_progress_count >= run.config.max_consecutive_no_progress:
+        return {"errors": [AgentError(code="NO_PROGRESS_LIMIT", stage="apply_followup_updates",
+                                       message="Clarification stopped after repeated replies that did not change a validated fact.")]}
+    result.update({
+        "interpretation": next_interpretation, "event_ids": event_ids, "preferences": preferences,
+        "session_preference_overrides": override_map, "field_provenance": provenance,
+        "unresolved_fields": [], "clarification_request": [], "pending_questions": [],
+        "followup_progress": progressed, "errors": [], "affected_shipment_ids": None,
+        "current_stage": "revalidate_accumulated_request",
+    })
+    return result
 
 
 def _finalize_response(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
@@ -641,11 +1072,21 @@ def _after_validation(state: AgentState) -> Literal["handle_failure", "save_clar
     return "save_clarification" if state["unresolved_fields"] else "analyze_impact"
 
 
-def _after_clarification(state: AgentState) -> Literal["handle_failure", "interpret_notice", "__end__"]:
+def _after_clarification(state: AgentState) -> Literal["handle_failure", "interpret_followup", "interpret_notice", "__end__"]:
     # Non-session callers retain the original terminal clarification response.
     if state.get("errors"):
         return "handle_failure"
-    return "interpret_notice" if state.get("session_id") else "__end__"
+    if not state.get("session_id"):
+        return "__end__"
+    return "interpret_followup" if state.get("continuation_mode") == "REPLY" else "interpret_notice"
+
+
+def _after_followup(state: AgentState) -> Literal["handle_failure", "apply_followup_updates"]:
+    return "handle_failure" if state.get("errors") else "apply_followup_updates"
+
+
+def _after_followup_updates(state: AgentState) -> Literal["handle_failure", "validate_event"]:
+    return "handle_failure" if state.get("errors") else "validate_event"
 
 
 def _after_impact(state: AgentState) -> Literal["handle_failure", "finalize_response", "compute_recovery"]:
@@ -660,7 +1101,8 @@ def _after_recovery(state: AgentState) -> Literal["handle_failure", "finalize_re
 
 def _compile_graph(checkpointer=None):
     graph = StateGraph(AgentState, context_schema=_Run)
-    for node in (_interpret_notice, _validate_event, _request_clarification, _analyze_impact,
+    for node in (_interpret_notice, _validate_event, _request_clarification, _interpret_followup,
+                 _apply_followup_updates, _analyze_impact,
                  _compute_recovery, _finalize_response, _handle_failure, _save_clarification):
         graph.add_node(node.__name__.removeprefix("_"), node)
     graph.add_edge(START, "interpret_notice")
@@ -668,6 +1110,8 @@ def _compile_graph(checkpointer=None):
     graph.add_conditional_edges("validate_event", _after_validation)
     graph.add_edge("save_clarification", "request_clarification")
     graph.add_conditional_edges("request_clarification", _after_clarification)
+    graph.add_conditional_edges("interpret_followup", _after_followup)
+    graph.add_conditional_edges("apply_followup_updates", _after_followup_updates)
     graph.add_conditional_edges("analyze_impact", _after_impact)
     graph.add_conditional_edges("compute_recovery", _after_recovery)
     for terminal in ("finalize_response", "handle_failure"):
@@ -686,9 +1130,13 @@ class MaritimeAgent:
     def __init__(
         self, config: AgentConfig, interpreter: NoticeInterpreter,
         repository_factory: Callable[[AgentConfig], OperationalRepository] = _open_repository,
+        followup_interpreter: FollowUpInterpreter | None = None,
     ):
         self.config = config
         self.interpreter = interpreter
+        self.followup_interpreter = followup_interpreter or (
+            interpreter if hasattr(interpreter, "interpret_followup") else None
+        )
         self._repository_factory = repository_factory
         self._graph = _compile_graph()
 
@@ -696,7 +1144,10 @@ class MaritimeAgent:
         return SessionRegistry(self.config.session_store_path)
 
     def _session_config_identity(self) -> dict:
-        from .llm import INTERPRETATION_SCHEMA_VERSION, PROMPT_SHA256, PROMPT_VERSION, PROVIDER_SCHEMA_SHA256
+        from .llm import (
+            FOLLOWUP_PROMPT_SHA256, FOLLOWUP_PROMPT_VERSION, FOLLOWUP_SCHEMA_SHA256, FOLLOWUP_SCHEMA_VERSION,
+            INTERPRETATION_SCHEMA_VERSION, PROMPT_SHA256, PROMPT_VERSION, PROVIDER_SCHEMA_SHA256,
+        )
         identity = read_dataset_identity(self.config.dataset_dir).model_dump(mode="json")
         policy_hash = sha256(self.config.policy_path.read_bytes())
         metadata_path = _ROOT / "data/reference/port_entity_metadata_v1.json"
@@ -705,10 +1156,10 @@ class MaritimeAgent:
         llm_values = ({key: value for key, value in vars(llm_config).items() if key != "credential_env"}
                       if llm_config is not None else None)
         return {
-            "implementation": "phase6-3A-native-checkpoint-v1",
+            "implementation": "phase6-3B-contextual-checkpoint-v1",
             "implementation_hashes": {
                 name: sha256(Path(__file__).with_name(name).read_bytes())
-                for name in ("workflow.py", "models.py", "interpretation.py", "entity_linking.py", "tools.py")
+                for name in ("workflow.py", "models.py", "interpretation.py", "entity_linking.py", "tools.py", "llm.py", "sessions.py")
             },
             "dataset_identity": identity, "policy_sha256": policy_hash,
             "backend": self.config.backend, "neo4j_database": self.config.neo4j_database,
@@ -721,6 +1172,14 @@ class MaritimeAgent:
             "llm_config": llm_values, "prompt_version": PROMPT_VERSION,
             "prompt_sha256": PROMPT_SHA256, "extraction_schema_version": INTERPRETATION_SCHEMA_VERSION,
             "extraction_schema_sha256": PROVIDER_SCHEMA_SHA256,
+            "followup_interpreter": getattr(self.followup_interpreter, "identity", None),
+            "followup_llm_config": ({key: value for key, value in vars(getattr(self.followup_interpreter, "config", None)).items()
+                                     if key != "credential_env"}
+                                    if getattr(self.followup_interpreter, "config", None) is not None else None),
+            "followup_prompt_version": FOLLOWUP_PROMPT_VERSION,
+            "followup_prompt_sha256": FOLLOWUP_PROMPT_SHA256,
+            "followup_schema_version": FOLLOWUP_SCHEMA_VERSION,
+            "followup_schema_sha256": FOLLOWUP_SCHEMA_SHA256,
         }
 
     @contextmanager
@@ -732,11 +1191,25 @@ class MaritimeAgent:
             from inspect import isclass
             from pydantic import BaseModel
             from . import models as agent_models
-            from ..recovery_preferences import RecoveryPreferences
+            from ..recovery_preferences import DiversityMode, RankingObjective, RecoveryPreferences
             allowed = [value for value in vars(agent_models).values()
                        if isclass(value) and value.__module__ == agent_models.__name__
                        and issubclass(value, BaseModel)]
-            allowed.append(RecoveryPreferences)
+            allowed.extend((RecoveryPreferences, RankingObjective, DiversityMode))
+            # Test and CLI entry points can load the same source tree under either
+            # `src.maritime` or `maritime`; native checkpoints must accept both.
+            try:
+                from src.maritime.agent import models as src_models
+                from src.maritime.recovery_preferences import (
+                    DiversityMode as SrcDiversityMode, RankingObjective as SrcRankingObjective,
+                    RecoveryPreferences as SrcRecoveryPreferences,
+                )
+                allowed.extend(value for value in vars(src_models).values()
+                               if isclass(value) and value.__module__ == src_models.__name__
+                               and issubclass(value, BaseModel))
+                allowed.extend((SrcRecoveryPreferences, SrcRankingObjective, SrcDiversityMode))
+            except ImportError:
+                pass
             checkpointer.serde = JsonPlusSerializer(allowed_msgpack_modules=allowed)
             yield _compile_graph(checkpointer)
         finally:
@@ -763,6 +1236,7 @@ class MaritimeAgent:
             "session_id", "turn_id", "input_fingerprint", "run_id", "request_id", "notice", "current_stage", "interpretation",
             "validated_scenario", "unresolved_fields", "preferences", "affected_shipment_ids", "impacts",
             "recovery", "errors", "session_evidence_refs", "final_response", "user_turns",
+            "pending_questions", "event_ids", "field_provenance", "model_call_history",
         ) if key in values})
         pending = None
         if snapshot.tasks:
@@ -786,7 +1260,10 @@ class MaritimeAgent:
                 status, reason = "UNCERTAIN", "NO_TERMINAL_CHECKPOINT"
             elif response["status"] == "FAILED":
                 codes = {item["code"] for item in response.get("errors", [])}
-                status = "BLOCKED" if codes & {"UNSUPPORTED_EVENT_TYPE", "INVALID_EVENT", "INVALID_PREFERENCE"} else "FAILED"
+                blocked = {"UNSUPPORTED_EVENT_TYPE", "INVALID_EVENT", "INVALID_PREFERENCE",
+                           "USER_CANCELLED", "NO_AFFIRMATIVE_DISRUPTION", "UNSUPPORTED_FOLLOWUP_CONDITION",
+                           "NO_PROGRESS_LIMIT"}
+                status = "BLOCKED" if codes & blocked else "FAILED"
                 reason = next(iter(codes), "RUN_FAILED")
             else:
                 status, reason = "COMPLETED", None
@@ -801,7 +1278,8 @@ class MaritimeAgent:
         identity = self._session_config_identity()
         budgets = {"turns": self.config.max_session_turns, "controller_steps": self.config.max_controller_steps,
                    "tool_invocations": self.config.max_session_tool_invocations,
-                   "model_attempts": self.config.max_session_model_attempts}
+                   "model_attempts": self.config.max_session_model_attempts,
+                   "no_progress": self.config.max_consecutive_no_progress}
         counters = {"turns": 1, "controller_steps": 0, "tool_invocations": 0, "model_attempts": 0}
         fingerprint = hashlib.sha256(json.dumps(validated.payload(), sort_keys=True).encode()).hexdigest()
         self._session_store().create(session_id, owner, budgets, identity, counters, fingerprint)
@@ -809,7 +1287,8 @@ class MaritimeAgent:
         run_evidence = RunEvidence(self.config.artifact_root, run_id)
         run = _Run(self.config, self.interpreter, run_evidence, self._repository_factory,
                    session_id=session_id, session_owner=owner, registry=self._session_store(),
-                   session_config_identity=identity, session_action_id=str(uuid4()))
+                   session_config_identity=identity, session_action_id=str(uuid4()),
+                   followup_interpreter=self.followup_interpreter)
         run.identify_inputs()
         initial: AgentState = {
             "session_id": session_id, "turn_id": turn_id, "run_id": run_id, "request_id": request_id,
@@ -817,6 +1296,8 @@ class MaritimeAgent:
             "errors": [], "unresolved_fields": [], "affected_shipment_ids": None,
             "explicit_preference_fields": sorted(validated.explicit_preference_fields), "session_evidence_refs": [],
             "user_turns": [{"turn_id": turn_id, "request": validated.payload(), "created_at": utc_now()}],
+            "initial_notice": validated.notice, "field_provenance": [], "pending_questions": [],
+            "session_preference_overrides": {}, "model_call_history": [],
         }
         run_evidence.write(Artifact.REQUEST, validated.payload())
         try:
@@ -842,20 +1323,33 @@ class MaritimeAgent:
         self._session_store().mark_uncertain(session_id, expected_revision)
         return self.inspect_session(session_id)
 
-    def resume_session(self, session_id: str, corrected_request: AgentRequest | dict) -> SessionState:
-        """Resume only with a complete corrected request; natural-language patching is deferred."""
+    def resume_session(self, session_id: str, continuation: AgentRequest | dict | str) -> SessionState:
+        """Continue with a contextual natural reply or an explicit complete-request replacement."""
         store = self._session_store()
         state = self.inspect_session(session_id)
         if state.status != "WAITING_FOR_USER":
             raise SessionError("SESSION_NOT_WAITING", "Only a session waiting for user input can be resumed.")
-        request = corrected_request if isinstance(corrected_request, AgentRequest) else AgentRequest.model_validate(
-            corrected_request, context={"max_request_bytes": self.config.max_request_bytes},
-        )
+        if isinstance(continuation, AgentRequest):
+            continuation_payload = {"mode": "REPLACE_REQUEST", "request": continuation.payload()}
+        elif isinstance(continuation, str):
+            continuation_payload = {"mode": "REPLY", "reply": continuation}
+        elif isinstance(continuation, dict) and "notice" in continuation:
+            request = AgentRequest.model_validate(
+                continuation, context={"max_request_bytes": self.config.max_request_bytes},
+            )
+            continuation_payload = {"mode": "REPLACE_REQUEST", "request": request.payload()}
+        elif isinstance(continuation, dict) and isinstance(continuation.get("reply"), str):
+            continuation_payload = {"mode": "REPLY", "reply": continuation["reply"]}
+        else:
+            raise ValueError("Resume with a natural-language reply or a complete request containing notice.")
+        encoded = json.dumps(continuation_payload, ensure_ascii=False).encode("utf-8")
+        if len(encoded) > self.config.max_request_bytes:
+            raise ValueError(f"Continuation exceeds {self.config.max_request_bytes} UTF-8 bytes.")
         config_identity = self._session_config_identity()
         if state.config_identity != config_identity:
             self._session_store().stop_waiting(session_id, state.revision, "CONFIGURATION_MISMATCH")
             raise SessionError("CONFIGURATION_MISMATCH", "Dataset, policy, backend, entity metadata, interpreter, prompt, schema, or workflow identity changed.")
-        fingerprint = hashlib.sha256(json.dumps(request.payload(), sort_keys=True).encode()).hexdigest()
+        fingerprint = hashlib.sha256(json.dumps(continuation_payload, sort_keys=True).encode()).hexdigest()
         owner = str(uuid4())
         record = self._session_store().claim(
             session_id, state.revision, owner, fingerprint,
@@ -867,10 +1361,11 @@ class MaritimeAgent:
         run = _Run(self.config, self.interpreter, run_evidence, self._repository_factory,
                    session_id=session_id, session_owner=owner, registry=self._session_store(),
                    session_config_identity=config_identity, session_action_id=str(uuid4()))
+        run.followup_interpreter = self.followup_interpreter
         run.identify_inputs()
         try:
             with self._session_graph() as graph, tracing_context(enabled=False):
-                graph.invoke(Command(resume=request.payload()), config=self._thread_config(session_id), context=run)
+                graph.invoke(Command(resume=continuation_payload), config=self._thread_config(session_id), context=run)
                 return self._finish_graph_session(graph, session_id, owner)
         except Exception as exc:
             try:

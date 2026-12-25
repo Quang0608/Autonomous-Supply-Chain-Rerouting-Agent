@@ -9,10 +9,12 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(dotenv_path=ROOT / ".env", override=False)
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
-from maritime.agent.interpretation import MockNoticeInterpreter
+from maritime.agent.interpretation import MockNoticeInterpreter, ScriptedFollowUpInterpreter
 from maritime.agent.models import DEFAULT_MAX_REQUEST_BYTES, NoticeInterpretation, Schema
+from maritime.agent.sessions import SessionError
 from maritime.agent.workflow import AgentConfig, MaritimeAgent, guard_input_path
 from maritime.agent.llm import interpreter_from_environment
 
@@ -44,12 +46,20 @@ def main() -> int:
                         help="Opt in to durable session start, inspection, or continuation.")
     parser.add_argument("--session-id", help="Existing session ID for inspect or resume.")
     parser.add_argument("--resume-request", help="Complete corrected request JSON for session resume.")
+    parser.add_argument("--reply", help="Natural-language reply to pending session questions.")
+    parser.add_argument("--followup-fixture", type=Path,
+                        help="Optional scripted follow-up outputs for mock-mode session resumes.")
     parser.add_argument("--expected-revision", type=int,
                         help="Required compare-and-set revision when marking an abandoned running session uncertain.")
     args = parser.parse_args()
     try:
         fixture = None
-        if args.interpreter == "mock":
+        inspection_only = args.session_action in {"inspect", "mark-uncertain"}
+        if inspection_only:
+            # Checkpoint inspection and uncertain-session marking need no provider setup.
+            request = None
+            interpreter = MockNoticeInterpreter(NoticeInterpretation())
+        elif args.interpreter == "mock":
             if args.fixture is None or args.notice is not None or args.notice_file is not None:
                 parser.error("mock mode requires --fixture and accepts no direct notice arguments")
             fixture = DevelopmentFixture.model_validate_json(guard_input_path(args.fixture).read_bytes())
@@ -74,15 +84,20 @@ def main() -> int:
             expected_policy_sha256="93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0"
             if args.policy.resolve() == POLICY else None,
         )
-        agent = MaritimeAgent(config, interpreter)
+        followup_interpreter = None
+        if args.followup_fixture is not None:
+            scripted = json.loads(guard_input_path(args.followup_fixture).read_text(encoding="utf-8"))
+            followup_interpreter = ScriptedFollowUpInterpreter(scripted if isinstance(scripted, list) else [scripted])
+        agent = MaritimeAgent(config, interpreter, followup_interpreter=followup_interpreter)
         if args.session_action == "inspect":
             if not args.session_id:
                 parser.error("session inspection requires --session-id")
             result = agent.inspect_session(args.session_id)
         elif args.session_action == "resume":
-            if not args.session_id or not args.resume_request:
-                parser.error("session resume requires --session-id and --resume-request with a complete request JSON object")
-            result = agent.resume_session(args.session_id, json.loads(args.resume_request))
+            if not args.session_id or ((args.resume_request is None) == (args.reply is None)):
+                parser.error("session resume requires --session-id and exactly one of --reply or --resume-request")
+            continuation = args.reply if args.reply is not None else json.loads(args.resume_request)
+            result = agent.resume_session(args.session_id, continuation)
         elif args.session_action == "mark-uncertain":
             if not args.session_id or args.expected_revision is None:
                 parser.error("mark-uncertain requires --session-id and --expected-revision")
@@ -97,6 +112,9 @@ def main() -> int:
                           "issues": [{"location": item["loc"], "type": item["type"]}
                                      for item in exc.errors(include_input=False, include_context=False)]}),
               file=sys.stderr)
+        return 2
+    except SessionError as exc:
+        print(json.dumps({"status": "FAILED", "error": str(exc), "code": exc.code}), file=sys.stderr)
         return 2
     except (OSError, ValueError) as exc:
         print(json.dumps({"status": "FAILED", "error": "Development configuration or evidence I/O failed.",

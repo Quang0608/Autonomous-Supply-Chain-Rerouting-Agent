@@ -8,7 +8,10 @@ from typing import Protocol
 from ..phase3 import EVENT_TYPES, OPERATIONS, ScenarioError, iso, parse_time, validate_scenario
 from ..recovery_preferences import RecoveryPreferences
 from .entity_linking import EntityLinker
-from .models import EventEvidence, FieldVerification, NoticeInterpretation, PartialEvent, Record, UnresolvedField, ValidatedScenario
+from .models import (
+    EventEvidence, FieldVerification, FollowUpInterpretation, NoticeInterpretation, PartialEvent, Record,
+    UnresolvedField, ValidatedScenario,
+)
 
 
 class NoticeInterpreter(Protocol):
@@ -19,6 +22,31 @@ class NoticeInterpreter(Protocol):
     def mode(self) -> str: ...
 
     def interpret(self, notice: str) -> NoticeInterpretation: ...
+
+
+class FollowUpInterpreter(Protocol):
+    def interpret_followup(self, context: dict) -> tuple[FollowUpInterpretation, dict]: ...
+
+
+class ScriptedFollowUpInterpreter:
+    """Deterministic test adapter for proposed contextual clarification updates."""
+    identity = "ScriptedFollowUpInterpreter/v1"
+    max_attempts = 0
+
+    def __init__(self, outputs):
+        self._outputs = list(outputs)
+        self.calls: list[dict] = []
+
+    def interpret_followup(self, context: dict) -> tuple[FollowUpInterpretation, dict]:
+        self.calls.append(context)
+        if not self._outputs:
+            raise RuntimeError("No scripted follow-up output remains.")
+        result = self._outputs.pop(0)
+        if callable(result):
+            result = result(context)
+        parsed = result if isinstance(result, FollowUpInterpretation) else FollowUpInterpretation.model_validate(result)
+        return parsed, {"status": "SUCCEEDED", "attempts": [], "attempt_count": 0,
+                        "usage_metadata": None, "interpreter": self.identity}
 
 
 class MockNoticeInterpreter:
@@ -145,11 +173,11 @@ _QUESTIONS = {
     "type": "What type of disruption occurred?",
     "start_time": "When does the disruption start, including its timezone?",
     "end_time": "When does the disruption end, including its timezone?",
-    "target_port_id": "Which canonical port ID is affected?",
-    "target_service_id": "Which canonical service ID is affected?",
+    "target_port_id": "Which port is affected? Give its name, country or region, or canonical ID.",
+    "target_service_id": "Which service is affected? Give its name, route, or canonical ID.",
     "affected_operations": "Which operations are closed: arrival, departure, or transshipment?",
     "semantics": "Does the service window apply to scheduled departures?",
-    "delay_hours": "How many hours is the service delayed?",
+    "delay_hours": "How long is the service delayed? Include a unit such as minutes, hours, or days.",
     "duration": "What is the disruption duration and unit?",
     "affected_operations": "Which operations are restricted: arrival, departure, or transshipment?",
     "preferences.objective": "Which recovery objective should take priority?",
@@ -231,7 +259,9 @@ def prepare_events(
     events = []
     if not interpretation.events and not unresolved:
         unresolved[None, "events"] = UnresolvedField(
-            field="events", question="What disruption should be analyzed?"
+            field="event_confirmation", question=(
+                "Did an active maritime disruption occur? Describe what happened, or say there was no disruption."
+            )
         )
     for index, raw_candidate in enumerate(interpretation.events):
         label = f"Event {index + 1}"
@@ -383,9 +413,14 @@ def prepare_events(
                         values[field] = getattr(linked, field)
             except EntityResolutionIssue as exc:
                 values.pop(exc.field, None)
+                prior = unresolved.get((index, exc.field))
+                candidates = exc.candidates or (prior.candidates if prior else [])
                 unresolved[(index, exc.field)] = UnresolvedField(
-                    event_index=index, field=exc.field, code=exc.code,
-                    question=exc.question, candidates=exc.candidates,
+                    event_index=index, field=exc.field,
+                    kind=(prior.kind if prior and prior.candidates else "MISSING"),
+                    code=(prior.code if prior and prior.candidates and not exc.candidates else exc.code),
+                    question=(prior.question if prior and prior.candidates and not exc.candidates else exc.question),
+                    candidates=candidates,
                 )
         missing_required = required - values.keys()
         if duration_hours is not None and start is not None:
