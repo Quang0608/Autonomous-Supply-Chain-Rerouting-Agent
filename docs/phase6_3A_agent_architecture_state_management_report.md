@@ -1,48 +1,58 @@
-# Phase 6.3-A verification report: agent architecture and state management
+# Phase 6.3-A verification report: native LangGraph refinement
 
 ## Implementation summary
 
-Added an opt-in resumable session layer around the existing deterministic F5 LangGraph workflow. Existing `MaritimeAgent.run` and response contracts remain intact. Session start, inspect, and resume use versioned Pydantic JSON in a local SQLite database. Resume requires a complete corrected `AgentRequest` and runs the established interpreter, validation, impact, and recovery path again under a fresh immutable run ID. This preserves the original run and evidence while avoiding stale derived results.
+Replaced the custom authoritative session snapshot with native LangGraph SQLite checkpoints. `SqliteSaver` stores graph `AgentState` by `thread_id=session_id`; LangGraph `interrupt` and `Command(resume=...)` implement clarification pause and continuation. The application SQLite registry now stores only execution ownership, lifecycle metadata, configuration identity, cumulative budgets, counters, and the last input fingerprint. Existing `MaritimeAgent.run` behavior and its response schema remain compatible.
 
-## State model and persistence
+## Previous custom store and revised architecture
 
-`SessionState` stores schema version, session/request/turn IDs, monotonic revision, lifecycle status and stop reason, original request and ordered turns, pending continuation input, last response, persistent counters and budgets, typed action records, dataset identity, policy hash, and evidence references. It contains no clients, credentials, repositories, drivers, or filesystem handles. The session database defaults to a sibling of the evidence root, outside individual run directories. SQLite WAL, `BEGIN IMMEDIATE`, and revision-conditional updates serialize writers and reject stale writes. Existing immutable run evidence stays in its original run directory.
+| Concern | Previous implementation | Revised implementation |
+|---|---|---|
+| Graph state | Application serialized a parallel `SessionState` snapshot | LangGraph checkpoint is authoritative |
+| Pause/resume | Ended the graph and reran the complete request | Native `interrupt` and `Command(resume=...)` continue the saved thread |
+| SQLite | One custom session database held graph-derived state | `SqliteSaver` checkpoint DB plus a metadata-only registry DB |
+| Concurrency | Revision checked after work, allowing duplicate side effects | Registry atomically claims ownership before `graph.invoke` |
+| Interruption uncertainty | A stuck RUNNING row required manual file inspection | Inspect checkpoint and explicitly mark abandoned execution `UNCERTAIN`; never auto retry |
 
-LangGraph's SQLite checkpointer is not present in the pinned dependencies and the current graph is acyclic. The implementation uses Python's built-in SQLite store instead of adding an unverified package; session state and continuation survive process restarts, while the existing graph remains the sole execution path.
+The old `agent-sessions.sqlite3` file is not deleted, migrated, or interpreted. New defaults are `agent-checkpoints-v1.sqlite3` and `agent-session-registry-v2.sqlite3`, beside the evidence root and outside operational data. `SqliteSaver`'s connection remains open for the compiled graph's full operation. The typed checkpoint serializer allows only the agent Pydantic models and `RecoveryPreferences` classes needed by the state.
 
-## Lifecycle and control
+## State, lifecycle, and configuration
 
-Lifecycle values are `RUNNING`, `WAITING_FOR_USER`, `COMPLETED`, `BLOCKED`, and `FAILED`. Clarification persists the response and waits. Unsupported or invalid requests are blocked; operational errors are failed. Configured finite budgets track turns, graph steps, tool calls, and observable model attempts. Turns, controller steps, and tool calls are checked cumulatively before resume. A complete corrected request is mandatory; automatic patching or merging is not implemented. Dataset or policy identity mismatch stops resume.
+LangGraph state persists session/turn/request IDs, ordered complete user turns, raw and normalized interpretation, canonical scenarios, unresolved fields, effective preferences, impacts/recovery, control fields, final response, and immutable evidence references. Clients, repositories, drivers, credentials, and handles stay in trusted `_Run` invocation context. Clarification evidence is committed before interrupt; the interrupt node itself has no side effects before it suspends. A complete corrected `AgentRequest` resumes through `Command`, then interpretation and validation run again. 6.3-B contextual natural-language merging is not implemented.
 
-## Example start, pause, and resume trace
+The registry enforces single active ownership with `BEGIN IMMEDIATE` and an owner token before external work. Competing resumes are rejected before calling the interpreter or maritime tools. Counters and budgets are persistent: turn count is reserved on resume, controller steps on node entry, interpreter attempts before invoking the model, and tool invocations before tool input/effect. Phase 3 and Phase 4 are separate tool invocations; failed reservations remain consumed. Graph recursion limit 32 is only a secondary safeguard.
 
-1. `start_session` persists a `RUNNING` row and initial complete request.
-2. The existing graph validates the request, returns `CLARIFICATION_REQUIRED`, and writes a unique run manifest and response. The session is saved as `WAITING_FOR_USER` with the clarification response and evidence IDs.
-3. A new agent process loads the session by ID, verifies dataset and policy identities, checks the saved revision and cumulative budgets, and requires a complete corrected request.
-4. The corrected request executes through the existing graph under a new run ID. The previous run remains immutable; the session records both action records and finishes as `COMPLETED`, `BLOCKED`, or `FAILED`.
+Resume compares dataset manifest and canonical file hashes, policy hash, backend, port metadata hash, interpreter identity, model generation settings, prompt and extraction schema identities, and workflow/model implementation hashes. An incompatible waiting session is marked blocked. A crash can leave ownership as `RUNNING`; operators can inspect and explicitly mark it uncertain using an expected revision. That operation never retries possibly completed actions.
+
+## Example lifecycle
+
+1. Start creates an owner token and an independent LangGraph thread, then executes interpretation and validation.
+2. Missing or ambiguous input produces an immutable clarification response and evidence manifest. LangGraph suspends at `interrupt`; inspection reads that thread and pending interrupt without an LLM call.
+3. A new process loads the same checkpoint. The caller supplies a complete corrected request; an atomic registry claim reserves its turn before `Command(resume=...)` continues the existing thread.
+4. Interpretation/validation run on the corrected complete request; valid state continues through Phase 3 and 4. Previous clarification evidence remains referenced, while new evidence uses a fresh run ID.
 
 ## Changed files
 
-- `src/maritime/agent/sessions.py`: typed persistent state, action and SQLite store.
-- `src/maritime/agent/workflow.py`: opt-in lifecycle API, configuration checks, cumulative controls.
-- `scripts/phase6_agent.py`: session start, inspection, and resume CLI options.
-- `tests/test_phase6_sessions.py`: lifecycle, restart, terminal, unknown-session, and identity mismatch regression cases.
-- `docs/phase6_architecture.md`: persistence and session usage documentation.
+- `requirements.txt`, `requirements-py312.lock`: pinned `langgraph-checkpoint-sqlite==3.2.0` and its resolved dependencies.
+- `src/maritime/agent/workflow.py`: native checkpoint lifetime, thread APIs, interrupt/resume graph, budgets, identity and ownership checks.
+- `src/maritime/agent/models.py`: session/turn/evidence fields in the persistent graph state.
+- `src/maritime/agent/sessions.py`: metadata-only registry and atomic ownership/budget operations.
+- `scripts/phase6_agent.py`: start, inspect, resume, and explicit mark-uncertain actions.
+- `tests/test_phase6_sessions.py`: native pause/resume, process restart, thread separation, configuration, budgets, and concurrency.
+- `docs/phase6_architecture.md`: native checkpoint and session operations.
 
-## Verification and baseline comparison
+## Verification
 
-The checkout is at baseline `619daf87c7fcf4ae8ca2ab8131689070062b37e0` on `phase6-agent-dev`, with no pre-existing working-tree changes. The 6.2-F5 report and prior artifacts were left untouched. No live provider call or Neo4j operation was performed. The local Python environment does not have LangGraph installed (`ModuleNotFoundError`), so the Phase 6 pytest suite and F5 parity/replay cases could not execute in this environment. The new tests are committed as source but their passing status is unverified. No baseline parity result is claimed for this implementation.
+- Pinned dependency installation: passed in `.venv`.
+- `pip check`: passed after installing `langgraph-checkpoint-sqlite==3.2.0`.
+- Focused native session tests: **8 passed**, including a separate-process CLI inspection and concurrent claim race.
+- Focused native session tests: **8 passed**.
+- Focused Phase 6 regression selection (agent, LLM, entity linking, final edges, ingestion optimization, and sessions): **201 passed** after the clarification node was made side-effect-free before `interrupt`.
+- Full repository suite on the final implementation: **383 passed, 25 subtests passed**.
+- No live provider/API request, Neo4j integration run, or formal benchmark was performed. Existing structured mocks and offline tests cover this architecture change; no paid API invocation was needed.
 
-## Known limitations
+## Remaining limitations and readiness
 
-- Resume replays the corrected complete request through the existing workflow; it does not resume at an internal graph node or implement natural-language contextual merge.
-- A crash after a tool action and before session publication can leave a `RUNNING` session with a separate immutable run artifact. The system does not claim exactly-once external execution; an operator must inspect and reconcile before retry.
-- Model-attempt accounting uses interpreter telemetry; before resume, the controller reserves the interpreter's configured maximum attempts. Existing provider-level retries remain unchanged and are separate from interpretation attempts.
-- The CLI resume path uses the currently configured interpreter. Mock mode requires a fixture whose interpretation corresponds to the corrected request.
-- Neo4j and full-suite regression coverage remain unavailable until dependencies and any required backend are provisioned.
+The corrected request is complete notice input; natural-language merge into prior fields is deferred. A process crash during an external call remains uncertain; explicit operator marking closes the thread without retry. Native checkpoint continuation can replay the interrupted clarification node, which is deliberately side-effect-free before `interrupt`. Configuration identity is intentionally strict: workflow or model schema changes require a new session. JSON backend regression is covered by tests; a verified Neo4j integration was not run.
 
-## Next step
-
-After installing the pinned dependencies, run the focused session tests, existing `tests/test_phase6_agent.py` F5 regressions, and the full repository suite. Resolve any failures before 6.3-B. Contextual clarification merging remains the next implementation stage and is not started here.
-
-**NOT_READY_FOR_PHASE_6_3B** — durable sessions and explicit continuation are implemented, but the required runtime regression evidence is unavailable because pytest and LangGraph are not installed in the active Python environment. Install the pinned dependency set, establish passing focused and full-suite results, and review the interruption reconciliation path before marking this phase ready.
+**READY_FOR_PHASE_6_3B** — the complete suite and focused Phase 6 regressions passed. Neo4j/live-provider and formal benchmark runs were outside this architecture change and were not required. No 6.3-B work or formal benchmark has started.

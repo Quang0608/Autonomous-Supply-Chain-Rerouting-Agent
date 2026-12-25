@@ -14,6 +14,9 @@ from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+from langgraph.types import Command, interrupt
 from langsmith import tracing_context
 from pydantic import ValidationError
 
@@ -34,7 +37,7 @@ from .models import (
 from .tools import (
     EmbeddedImpactMismatch, MaritimeTools, OperationalRepository, ToolIntegrityError, read_dataset_identity,
 )
-from .sessions import SessionAction, SessionError, SessionState, SessionStore, new_session, response_dict
+from .sessions import SessionError, SessionRegistry, SessionState
 
 
 _ROOT = Path(__file__).resolve().parents[3]
@@ -66,6 +69,7 @@ class AgentConfig:
     expected_policy_sha256: str | None = None
     max_request_bytes: int = DEFAULT_MAX_REQUEST_BYTES
     session_store_path: Path | None = None
+    checkpoint_store_path: Path | None = None
     max_session_turns: int = 4
     max_controller_steps: int = 8
     max_session_tool_invocations: int = 4
@@ -85,11 +89,16 @@ class AgentConfig:
         object.__setattr__(self, "dataset_dir", dataset)
         object.__setattr__(self, "policy_path", policy)
         object.__setattr__(self, "artifact_root", output)
-        session_path = (self.session_store_path or output.parent / "agent-sessions.sqlite3").resolve()
+        session_path = (self.session_store_path or output.parent / "agent-session-registry-v2.sqlite3").resolve()
+        checkpoint_path = (self.checkpoint_store_path or output.parent / "agent-checkpoints-v1.sqlite3").resolve()
         if (session_path.is_relative_to(output) or session_path.is_relative_to(dataset)
-                or any(session_path.is_relative_to(_ROOT / directory) for directory in _READ_ONLY)):
-            raise ValueError("Session database must be outside evidence, operational data, and protected repository directories.")
+                or checkpoint_path.is_relative_to(output) or checkpoint_path.is_relative_to(dataset)
+                or any(path.is_relative_to(_ROOT / directory) for path in (session_path, checkpoint_path)
+                       for directory in _READ_ONLY)
+                or session_path == checkpoint_path):
+            raise ValueError("Session databases must be separate and outside evidence, operational data, and protected repository directories.")
         object.__setattr__(self, "session_store_path", session_path)
+        object.__setattr__(self, "checkpoint_store_path", checkpoint_path)
         parity_path = (self.parity_report_path or _OPERATIONAL_PARITY_REPORT).resolve()
         if self.backend == "neo4j":
             if parity_path != _OPERATIONAL_PARITY_REPORT:
@@ -119,6 +128,11 @@ class _Run:
     interpreter: NoticeInterpreter
     store: RunEvidence
     repository_factory: Callable[[AgentConfig], OperationalRepository]
+    session_id: str | None = None
+    session_owner: str | None = None
+    registry: SessionRegistry | None = None
+    session_config_identity: dict | None = None
+    session_action_id: str | None = None
     started_at: str = field(default_factory=utc_now)
     started_tick: float = field(default_factory=perf_counter)
     repository: OperationalRepository | None = None
@@ -178,6 +192,14 @@ class _Run:
 
     def enter(self, name: str) -> AgentState:
         self.nodes.append(NodeTransition(node=name, entered_at=utc_now()))
+        if self.registry and self.session_id and self.session_owner and name not in {
+                "finalize_response", "handle_failure", "save_clarification"}:
+            try:
+                self.registry.reserve(self.session_id, self.session_owner, "controller_steps")
+            except SessionError as exc:
+                return {"current_stage": name, "errors": [AgentError(
+                    code=exc.code, stage=name, message=str(exc),
+                )]}
         return {"current_stage": name}
 
     @contextmanager
@@ -189,11 +211,15 @@ class _Run:
         error = None
         artifacts = _ToolArtifacts(self.store)
         try:
+            if self.registry and self.session_id and self.session_owner:
+                self.registry.reserve(self.session_id, self.session_owner, "tool_invocations")
             input_ref = self.store.write(artifact, payload)
             yield artifacts
         except Exception as exc:
             if isinstance(exc, _StageFailure):
                 error = exc.error
+            elif isinstance(exc, SessionError):
+                error = AgentError(code=exc.code, stage=stage, message=str(exc))
             else:
                 error = self.error(stage, "ENGINE_INTEGRITY_ERROR" if isinstance(exc, ToolIntegrityError)
                                    else code, message, exc)
@@ -211,11 +237,17 @@ class _Run:
 def _interpret_notice(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     run = runtime.context
     result = run.enter("interpret_notice")
+    if result.get("errors"):
+        return result
     try:
         with run.tool_call("interpret_notice", Artifact.INTERPRETER_INPUT, {"notice": state["notice"]},
                            "INTERPRETER_FAILURE", "The configured interpreter did not return a valid result.") as call:
             run.model_call = {"status": "STARTED", "attempts": []}
             try:
+                if run.registry and run.session_id and run.session_owner:
+                    attempt_limit = getattr(getattr(run.interpreter, "config", None), "max_attempts", 0)
+                    if attempt_limit:
+                        run.registry.reserve(run.session_id, run.session_owner, "model_attempts", attempt_limit)
                 if hasattr(run.interpreter, "interpret_with_telemetry"):
                     parsed, run.model_call = run.interpreter.interpret_with_telemetry(state["notice"])
                 else:
@@ -247,7 +279,9 @@ def _interpret_notice(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
 def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     run = runtime.context
     result = run.enter("validate_event")
-    if state["errors"]:
+    if state["errors"] or result.get("errors"):
+        if result.get("errors"):
+            return result
         return result
     interpretation = None
     events = []
@@ -410,6 +444,8 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
 def _analyze_impact(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     run = runtime.context
     result = run.enter("analyze_impact")
+    if result.get("errors"):
+        return result
     scenario = state["validated_scenario"]
     assert run.tools is not None
     try:
@@ -435,6 +471,8 @@ def _analyze_impact(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
 def _compute_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     run = runtime.context
     result = run.enter("compute_recovery")
+    if result.get("errors"):
+        return result
     scenario = state["validated_scenario"]
     assert run.tools is not None
     try:
@@ -532,6 +570,10 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
     )
     run.store.write(Artifact.TRACE, {
         "execution": execution.model_dump(mode="json"), "errors": [error.model_dump() for error in errors],
+        "session": ({"session_id": state.get("session_id"), "turn_id": state.get("turn_id"),
+                     "action_id": run.session_action_id, "input_fingerprint": state.get("input_fingerprint"),
+                     "configuration_identity": run.session_config_identity}
+                    if state.get("session_id") else None),
     })
     scenario = state.get("validated_scenario")
     response = AgentResponse(
@@ -545,12 +587,44 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
     ref = run.store.write(Artifact.RESPONSE, response.model_dump(mode="json"))
     run.store.finish()
     result.update(execution_status=status, clarification_request=questions,
-                  errors=errors, final_response=AgentResponse.model_validate(run.store.read(ref)))
+                  errors=errors, final_response=AgentResponse.model_validate(run.store.read(ref)),
+                  session_evidence_refs=[*state.get("session_evidence_refs", []), *run.store.refs])
     return result
 
 
 def _request_clarification(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
-    return _respond(state, runtime.context, "request_clarification", "CLARIFICATION_REQUIRED")
+    run = runtime.context
+    if not run.session_id:
+        return _respond(state, run, "request_clarification", "CLARIFICATION_REQUIRED")
+    continuation = interrupt({
+        "kind": "COMPLETE_CORRECTED_REQUEST_REQUIRED",
+        "session_id": run.session_id,
+        "questions": state.get("clarification_request", []),
+        "unresolved_fields": [item.model_dump(mode="json") for item in state.get("unresolved_fields", [])],
+    })
+    result = run.enter("request_clarification")
+    if result.get("errors"):
+        return result
+    request = AgentRequest.model_validate(continuation, context={"max_request_bytes": run.config.max_request_bytes})
+    run.store.write(Artifact.REQUEST, request.payload())
+    next_turn_id = str(uuid4())
+    fingerprint = hashlib.sha256(json.dumps(request.payload(), sort_keys=True).encode()).hexdigest()
+    return {
+        "run_id": run.store.run_id, "request_id": str(uuid4()), "turn_id": next_turn_id,
+        "input_fingerprint": fingerprint, "notice": request.notice,
+        "preferences": request.preferences, "explicit_preference_fields": sorted(request.explicit_preference_fields),
+        "current_stage": "resume_interpretation", "errors": [], "unresolved_fields": [],
+        "affected_shipment_ids": None,
+        "user_turns": [*state.get("user_turns", []), {
+            "turn_id": next_turn_id, "request": request.payload(), "created_at": utc_now(),
+        }],
+    }
+
+
+def _save_clarification(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
+    if not runtime.context.session_id:
+        return {}
+    return _respond(state, runtime.context, "save_clarification", "CLARIFICATION_REQUIRED")
 
 
 def _finalize_response(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
@@ -561,10 +635,17 @@ def _handle_failure(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     return _respond(state, runtime.context, "handle_failure", "FAILED")
 
 
-def _after_validation(state: AgentState) -> Literal["handle_failure", "request_clarification", "analyze_impact"]:
+def _after_validation(state: AgentState) -> Literal["handle_failure", "save_clarification", "analyze_impact"]:
     if state["errors"]:
         return "handle_failure"
-    return "request_clarification" if state["unresolved_fields"] else "analyze_impact"
+    return "save_clarification" if state["unresolved_fields"] else "analyze_impact"
+
+
+def _after_clarification(state: AgentState) -> Literal["handle_failure", "interpret_notice", "__end__"]:
+    # Non-session callers retain the original terminal clarification response.
+    if state.get("errors"):
+        return "handle_failure"
+    return "interpret_notice" if state.get("session_id") else "__end__"
 
 
 def _after_impact(state: AgentState) -> Literal["handle_failure", "finalize_response", "compute_recovery"]:
@@ -577,19 +658,21 @@ def _after_recovery(state: AgentState) -> Literal["handle_failure", "finalize_re
     return "handle_failure" if state["errors"] else "finalize_response"
 
 
-def _compile_graph():
+def _compile_graph(checkpointer=None):
     graph = StateGraph(AgentState, context_schema=_Run)
     for node in (_interpret_notice, _validate_event, _request_clarification, _analyze_impact,
-                 _compute_recovery, _finalize_response, _handle_failure):
+                 _compute_recovery, _finalize_response, _handle_failure, _save_clarification):
         graph.add_node(node.__name__.removeprefix("_"), node)
     graph.add_edge(START, "interpret_notice")
     graph.add_edge("interpret_notice", "validate_event")
     graph.add_conditional_edges("validate_event", _after_validation)
+    graph.add_edge("save_clarification", "request_clarification")
+    graph.add_conditional_edges("request_clarification", _after_clarification)
     graph.add_conditional_edges("analyze_impact", _after_impact)
     graph.add_conditional_edges("compute_recovery", _after_recovery)
-    for terminal in ("request_clarification", "finalize_response", "handle_failure"):
+    for terminal in ("finalize_response", "handle_failure"):
         graph.add_edge(terminal, END)
-    return graph.compile()
+    return graph.compile(checkpointer=checkpointer)
 
 
 def _open_repository(config: AgentConfig) -> OperationalRepository:
@@ -609,120 +692,195 @@ class MaritimeAgent:
         self._repository_factory = repository_factory
         self._graph = _compile_graph()
 
-    def _session_store(self) -> SessionStore:
-        return SessionStore(self.config.session_store_path)
+    def _session_store(self) -> SessionRegistry:
+        return SessionRegistry(self.config.session_store_path)
+
+    def _session_config_identity(self) -> dict:
+        from .llm import INTERPRETATION_SCHEMA_VERSION, PROMPT_SHA256, PROMPT_VERSION, PROVIDER_SCHEMA_SHA256
+        identity = read_dataset_identity(self.config.dataset_dir).model_dump(mode="json")
+        policy_hash = sha256(self.config.policy_path.read_bytes())
+        metadata_path = _ROOT / "data/reference/port_entity_metadata_v1.json"
+        metadata_hash = sha256(metadata_path.read_bytes()) if metadata_path.exists() else None
+        llm_config = getattr(self.interpreter, "config", None)
+        llm_values = ({key: value for key, value in vars(llm_config).items() if key != "credential_env"}
+                      if llm_config is not None else None)
+        return {
+            "implementation": "phase6-3A-native-checkpoint-v1",
+            "implementation_hashes": {
+                name: sha256(Path(__file__).with_name(name).read_bytes())
+                for name in ("workflow.py", "models.py", "interpretation.py", "entity_linking.py", "tools.py")
+            },
+            "dataset_identity": identity, "policy_sha256": policy_hash,
+            "backend": self.config.backend, "neo4j_database": self.config.neo4j_database,
+            "neo4j_endpoint_fingerprint": (sha256(self.config.neo4j_uri.encode())
+                                            if self.config.neo4j_uri else None),
+            "entity_metadata_sha256": metadata_hash,
+            "expected_dataset_sha256": self.config.expected_dataset_sha256,
+            "expected_policy_sha256": self.config.expected_policy_sha256,
+            "interpreter": getattr(self.interpreter, "identity", type(self.interpreter).__name__),
+            "llm_config": llm_values, "prompt_version": PROMPT_VERSION,
+            "prompt_sha256": PROMPT_SHA256, "extraction_schema_version": INTERPRETATION_SCHEMA_VERSION,
+            "extraction_schema_sha256": PROVIDER_SCHEMA_SHA256,
+        }
+
+    @contextmanager
+    def _session_graph(self):
+        self.config.checkpoint_store_path.parent.mkdir(parents=True, exist_ok=True)
+        manager = SqliteSaver.from_conn_string(str(self.config.checkpoint_store_path))
+        checkpointer = manager.__enter__()
+        try:
+            from inspect import isclass
+            from pydantic import BaseModel
+            from . import models as agent_models
+            from ..recovery_preferences import RecoveryPreferences
+            allowed = [value for value in vars(agent_models).values()
+                       if isclass(value) and value.__module__ == agent_models.__name__
+                       and issubclass(value, BaseModel)]
+            allowed.append(RecoveryPreferences)
+            checkpointer.serde = JsonPlusSerializer(allowed_msgpack_modules=allowed)
+            yield _compile_graph(checkpointer)
+        finally:
+            manager.__exit__(None, None, None)
+
+    @staticmethod
+    def _thread_config(session_id: str) -> dict:
+        return {"configurable": {"thread_id": session_id}, "recursion_limit": 32}
+
+    def _checkpoint_data(self, graph, session_id: str) -> tuple[dict | None, dict | None]:
+        snapshot = graph.get_state(self._thread_config(session_id))
+        if not snapshot or not snapshot.values:
+            return None, None
+        values = snapshot.values
+        def serializable(value):
+            if hasattr(value, "model_dump"):
+                return value.model_dump(mode="json")
+            if isinstance(value, dict):
+                return {str(k): serializable(v) for k, v in value.items()}
+            if isinstance(value, (list, tuple)):
+                return [serializable(v) for v in value]
+            return value
+        checkpoint = serializable({key: values[key] for key in (
+            "session_id", "turn_id", "input_fingerprint", "run_id", "request_id", "notice", "current_stage", "interpretation",
+            "validated_scenario", "unresolved_fields", "preferences", "affected_shipment_ids", "impacts",
+            "recovery", "errors", "session_evidence_refs", "final_response", "user_turns",
+        ) if key in values})
+        pending = None
+        if snapshot.tasks:
+            for task in snapshot.tasks:
+                if task.interrupts:
+                    pending = serializable(task.interrupts[0].value)
+                    break
+        return checkpoint, pending
+
+    def _session_view(self, graph, session_id: str) -> SessionState:
+        checkpoint, pending = self._checkpoint_data(graph, session_id)
+        return self._session_store().state_view(session_id, checkpoint, pending)
+
+    def _finish_graph_session(self, graph, session_id: str, owner: str) -> SessionState:
+        checkpoint, pending = self._checkpoint_data(graph, session_id)
+        if pending is not None:
+            status, reason = "WAITING_FOR_USER", "CLARIFICATION_REQUIRED"
+        else:
+            response = (checkpoint or {}).get("final_response")
+            if not response:
+                status, reason = "UNCERTAIN", "NO_TERMINAL_CHECKPOINT"
+            elif response["status"] == "FAILED":
+                codes = {item["code"] for item in response.get("errors", [])}
+                status = "BLOCKED" if codes & {"UNSUPPORTED_EVENT_TYPE", "INVALID_EVENT", "INVALID_PREFERENCE"} else "FAILED"
+                reason = next(iter(codes), "RUN_FAILED")
+            else:
+                status, reason = "COMPLETED", None
+        self._session_store().finish(session_id, owner, status, reason)
+        return self._session_view(graph, session_id)
 
     def start_session(self, request: AgentRequest | dict) -> SessionState:
         validated = request if isinstance(request, AgentRequest) else AgentRequest.model_validate(
             request, context={"max_request_bytes": self.config.max_request_bytes},
         )
-        state = new_session(validated, {
-            "turns": self.config.max_session_turns,
-            "controller_steps": self.config.max_controller_steps,
-            "tool_invocations": self.config.max_session_tool_invocations,
-            "model_attempts": self.config.max_session_model_attempts,
-        })
-        store = self._session_store()
-        store.create(state)
-        executed = self._execute_session_request(state, validated, "Initial complete request.")
-        return store.save(executed, state.revision)
+        session_id, owner = str(uuid4()), str(uuid4())
+        identity = self._session_config_identity()
+        budgets = {"turns": self.config.max_session_turns, "controller_steps": self.config.max_controller_steps,
+                   "tool_invocations": self.config.max_session_tool_invocations,
+                   "model_attempts": self.config.max_session_model_attempts}
+        counters = {"turns": 1, "controller_steps": 0, "tool_invocations": 0, "model_attempts": 0}
+        fingerprint = hashlib.sha256(json.dumps(validated.payload(), sort_keys=True).encode()).hexdigest()
+        self._session_store().create(session_id, owner, budgets, identity, counters, fingerprint)
+        run_id, request_id, turn_id = str(uuid4()), str(uuid4()), str(uuid4())
+        run_evidence = RunEvidence(self.config.artifact_root, run_id)
+        run = _Run(self.config, self.interpreter, run_evidence, self._repository_factory,
+                   session_id=session_id, session_owner=owner, registry=self._session_store(),
+                   session_config_identity=identity, session_action_id=str(uuid4()))
+        run.identify_inputs()
+        initial: AgentState = {
+            "session_id": session_id, "turn_id": turn_id, "run_id": run_id, "request_id": request_id,
+            "input_fingerprint": fingerprint, "notice": validated.notice, "preferences": validated.preferences, "current_stage": "start",
+            "errors": [], "unresolved_fields": [], "affected_shipment_ids": None,
+            "explicit_preference_fields": sorted(validated.explicit_preference_fields), "session_evidence_refs": [],
+            "user_turns": [{"turn_id": turn_id, "request": validated.payload(), "created_at": utc_now()}],
+        }
+        run_evidence.write(Artifact.REQUEST, validated.payload())
+        try:
+            with self._session_graph() as graph, tracing_context(enabled=False):
+                graph.invoke(initial, config=self._thread_config(session_id), context=run)
+                return self._finish_graph_session(graph, session_id, owner)
+        except Exception as exc:
+            try:
+                self._session_store().finish(session_id, owner, "UNCERTAIN", type(exc).__name__)
+            except SessionError:
+                pass
+            raise
+        finally:
+            if run.repository is not None:
+                run.repository.close()
 
     def inspect_session(self, session_id: str) -> SessionState:
-        return self._session_store().load(session_id)
+        with self._session_graph() as graph:
+            return self._session_view(graph, session_id)
+
+    def mark_uncertain_session(self, session_id: str, expected_revision: int) -> SessionState:
+        """Explicitly close an abandoned RUNNING thread without retrying any tool action."""
+        self._session_store().mark_uncertain(session_id, expected_revision)
+        return self.inspect_session(session_id)
 
     def resume_session(self, session_id: str, corrected_request: AgentRequest | dict) -> SessionState:
         """Resume only with a complete corrected request; natural-language patching is deferred."""
         store = self._session_store()
-        state = store.load(session_id)
-        revision = state.revision
+        state = self.inspect_session(session_id)
         if state.status != "WAITING_FOR_USER":
             raise SessionError("SESSION_NOT_WAITING", "Only a session waiting for user input can be resumed.")
         request = corrected_request if isinstance(corrected_request, AgentRequest) else AgentRequest.model_validate(
             corrected_request, context={"max_request_bytes": self.config.max_request_bytes},
         )
-        try:
-            current_dataset = read_dataset_identity(self.config.dataset_dir).model_dump(mode="json")
-            current_policy = sha256(self.config.policy_path.read_bytes())
-        except Exception as exc:
-            stopped = self._stop_session(state, "CONFIGURATION_UNAVAILABLE", "Configured dataset or policy could not be verified.")
-            return store.save(stopped, revision)
-        if ((self.config.expected_dataset_sha256 and current_dataset["manifest_sha256"] != self.config.expected_dataset_sha256)
-                or (self.config.expected_policy_sha256 and current_policy != self.config.expected_policy_sha256)):
-            stopped = self._stop_session(state, "CONFIGURATION_MISMATCH",
-                                          "Configured dataset or recovery policy does not match its trusted expected identity.")
-            return store.save(stopped, revision)
-        if ((state.dataset_identity is not None and state.dataset_identity != current_dataset)
-                or (state.policy_sha256 is not None and state.policy_sha256 != current_policy)):
-            stopped = self._stop_session(state, "CONFIGURATION_MISMATCH",
-                                          "Dataset or recovery policy identity changed during this session.")
-            return store.save(stopped, revision)
-        if state.counters["turns"] + 1 > state.budgets["turns"]:
-            stopped = self._stop_session(state, "TURN_BUDGET_EXHAUSTED", "Session turn budget exhausted.")
-            return store.save(stopped, revision)
-        if state.counters["controller_steps"] + 4 > state.budgets["controller_steps"]:
-            stopped = self._stop_session(state, "CONTROLLER_BUDGET_EXHAUSTED", "Controller step budget exhausted.")
-            return store.save(stopped, revision)
-        # A complete pass can invoke interpretation, Phase 3, and Phase 4.
-        if state.counters["tool_invocations"] + 3 > state.budgets["tool_invocations"]:
-            stopped = self._stop_session(state, "TOOL_BUDGET_EXHAUSTED", "Tool invocation budget exhausted.")
-            return store.save(stopped, revision)
-        model_attempt_limit = getattr(getattr(self.interpreter, "config", None), "max_attempts", 0)
-        if state.counters["model_attempts"] + model_attempt_limit > state.budgets["model_attempts"]:
-            stopped = self._stop_session(state, "MODEL_BUDGET_EXHAUSTED", "Model attempt budget exhausted.")
-            return store.save(stopped, revision)
+        config_identity = self._session_config_identity()
+        if state.config_identity != config_identity:
+            self._session_store().stop_waiting(session_id, state.revision, "CONFIGURATION_MISMATCH")
+            raise SessionError("CONFIGURATION_MISMATCH", "Dataset, policy, backend, entity metadata, interpreter, prompt, schema, or workflow identity changed.")
         fingerprint = hashlib.sha256(json.dumps(request.payload(), sort_keys=True).encode()).hexdigest()
-        if state.actions and state.actions[-1].input_fingerprint == fingerprint:
-            stopped = self._stop_session(state, "NO_PROGRESS", "The same complete request was already executed without resolving the waiting state.")
-            return store.save(stopped, revision)
-        resumed = state.model_copy(update={
-            "status": "RUNNING", "pending_resume_input": request.payload(),
-            "turn_id": str(uuid4()),
-            "turns": [*state.turns, {"turn_id": str(uuid4()), "request": request.payload(),
-                                    "created_at": utc_now()}],
-            "counters": {**state.counters, "turns": state.counters["turns"] + 1},
-        })
-        completed = self._execute_session_request(resumed, request, "Explicit corrected full request supplied.")
-        return store.save(completed, revision)
-
-    def _stop_session(self, state: SessionState, reason: str, message: str) -> SessionState:
-        from .sessions import SessionAction
-        action = SessionAction(action_id=str(uuid4()), kind="STOP", input_fingerprint="",
-                               reason=message, outcome=reason)
-        return state.model_copy(update={"status": "BLOCKED", "stop_reason": reason,
-                                        "actions": [*state.actions, action]})
-
-    def _execute_session_request(self, state: SessionState, request: AgentRequest, reason: str) -> SessionState:
-        started = perf_counter()
-        response = self.run(request)
-        action = SessionAction(
-            action_id=str(uuid4()), kind="RUN_REQUEST",
-            input_fingerprint=hashlib.sha256(json.dumps(request.payload(), sort_keys=True).encode()).hexdigest(),
-            reason=reason, outcome=response.status, run_id=response.execution.run_id,
-            evidence_refs=[ref.evidence_id for ref in response.evidence_refs],
-            duration_seconds=perf_counter() - started,
+        owner = str(uuid4())
+        record = self._session_store().claim(
+            session_id, state.revision, owner, fingerprint,
+            {"controller_steps": 0, "tool_invocations": 0, "model_attempts": 0},
+            self.config.max_session_turns,
         )
-        tool_count = len(response.execution.tool_calls)
-        model_attempts = len(response.execution.model_call.get("attempts", []))
-        if response.status == "CLARIFICATION_REQUIRED":
-            status, stop_reason = "WAITING_FOR_USER", "CLARIFICATION_REQUIRED"
-        elif response.status == "FAILED":
-            blocked_codes = {"UNSUPPORTED_EVENT_TYPE", "INVALID_EVENT", "INVALID_PREFERENCE"}
-            status = "BLOCKED" if any(error.code in blocked_codes for error in response.errors) else "FAILED"
-            stop_reason = response.errors[0].code if response.errors else "RUN_FAILED"
-        else:
-            status, stop_reason = "COMPLETED", None
-        return state.model_copy(update={
-            "status": status, "stop_reason": stop_reason, "response": response_dict(response),
-            "pending_resume_input": None,
-            "counters": {**state.counters,
-                         "controller_steps": state.counters["controller_steps"] + len(response.execution.nodes),
-                         "tool_invocations": state.counters["tool_invocations"] + tool_count,
-                         "model_attempts": state.counters["model_attempts"] + model_attempts},
-            "actions": [*state.actions, action],
-            "dataset_identity": (response.execution.dataset_identity.model_dump(mode="json")
-                                 if response.execution.dataset_identity else None),
-            "policy_sha256": response.execution.policy_sha256,
-        })
+        run_id = str(uuid4())
+        run_evidence = RunEvidence(self.config.artifact_root, run_id)
+        run = _Run(self.config, self.interpreter, run_evidence, self._repository_factory,
+                   session_id=session_id, session_owner=owner, registry=self._session_store(),
+                   session_config_identity=config_identity, session_action_id=str(uuid4()))
+        run.identify_inputs()
+        try:
+            with self._session_graph() as graph, tracing_context(enabled=False):
+                graph.invoke(Command(resume=request.payload()), config=self._thread_config(session_id), context=run)
+                return self._finish_graph_session(graph, session_id, owner)
+        except Exception as exc:
+            try:
+                self._session_store().finish(session_id, owner, "UNCERTAIN", type(exc).__name__)
+            except SessionError:
+                pass
+            raise
+        finally:
+            if run.repository is not None:
+                run.repository.close()
 
     def run(self, request: AgentRequest | dict) -> AgentResponse:
         if isinstance(request, AgentRequest):

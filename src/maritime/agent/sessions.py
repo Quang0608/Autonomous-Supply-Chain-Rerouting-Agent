@@ -1,4 +1,4 @@
-"""Versioned, local SQLite persistence for resumable Phase 6 sessions."""
+"""Small ownership and budget registry; graph state lives in LangGraph checkpoints."""
 from __future__ import annotations
 
 import json
@@ -6,46 +6,12 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
-from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
-
-from .models import AgentRequest, AgentResponse
-
-SESSION_SCHEMA_VERSION = 1
+from pydantic import BaseModel, ConfigDict
 
 
-class SessionAction(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-    action_id: str
-    kind: Literal["RUN_REQUEST", "WAIT_FOR_USER", "STOP"]
-    input_fingerprint: str
-    reason: str
-    outcome: str
-    run_id: str | None = None
-    evidence_refs: list[str] = Field(default_factory=list)
-    duration_seconds: float = 0
-
-
-class SessionState(BaseModel):
-    """Serializable session record; only JSON data and artifact references belong here."""
-    model_config = ConfigDict(extra="forbid", frozen=True)
-    schema_version: Literal[1] = SESSION_SCHEMA_VERSION
-    session_id: str
-    request_id: str
-    turn_id: str
-    revision: int = Field(ge=0)
-    status: Literal["RUNNING", "WAITING_FOR_USER", "COMPLETED", "BLOCKED", "FAILED"]
-    stop_reason: str | None = None
-    original_request: dict
-    turns: list[dict]
-    pending_resume_input: dict | None = None
-    response: dict | None = None
-    counters: dict[str, int]
-    budgets: dict[str, int]
-    actions: list[SessionAction]
-    dataset_identity: dict | None = None
-    policy_sha256: str | None = None
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 class SessionError(ValueError):
@@ -54,83 +20,130 @@ class SessionError(ValueError):
         self.code = code
 
 
-class SessionStore:
-    """SQLite store with transaction serialized writes and optimistic revisions."""
+class SessionState(BaseModel):
+    """Read view assembled from the ownership registry and native graph checkpoint."""
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    session_id: str
+    revision: int
+    status: Literal["RUNNING", "WAITING_FOR_USER", "COMPLETED", "BLOCKED", "FAILED", "UNCERTAIN"]
+    stop_reason: str | None = None
+    counters: dict[str, int]
+    budgets: dict[str, int]
+    config_identity: dict
+    checkpoint: dict | None = None
+    pending_clarification: dict | None = None
+
+
+class SessionRegistry:
+    """Atomic execution ownership, cumulative reservations, and lifecycle metadata only."""
 
     def __init__(self, path: Path):
         self.path = path.resolve()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
-            db.execute("CREATE TABLE IF NOT EXISTS sessions (session_id TEXT PRIMARY KEY, revision INTEGER NOT NULL, state TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS sessions (session_id TEXT PRIMARY KEY, revision INTEGER NOT NULL, status TEXT NOT NULL, owner TEXT, updated_at TEXT NOT NULL, budgets TEXT NOT NULL, counters TEXT NOT NULL, config_identity TEXT NOT NULL, stop_reason TEXT, last_fingerprint TEXT)")
 
     def _connect(self):
-        db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
+        db = sqlite3.connect(self.path, timeout=15, isolation_level=None)
         db.row_factory = sqlite3.Row
-        db.execute("PRAGMA busy_timeout=10000")
+        db.execute("PRAGMA busy_timeout=15000")
         return db
 
-    def create(self, state: SessionState) -> None:
+    def create(self, session_id: str, owner: str, budgets: dict[str, int], config_identity: dict,
+               counters: dict[str, int], fingerprint: str) -> None:
         with self._connect() as db:
             try:
-                db.execute("INSERT INTO sessions VALUES (?, ?, ?)",
-                           (state.session_id, state.revision, state.model_dump_json()))
+                db.execute("INSERT INTO sessions VALUES (?, 0, 'RUNNING', ?, ?, ?, ?, ?, NULL, ?)",
+                           (session_id, owner, now(), json.dumps(budgets), json.dumps(counters),
+                            json.dumps(config_identity, sort_keys=True), fingerprint))
             except sqlite3.IntegrityError as exc:
                 raise SessionError("SESSION_CONFLICT", "Session ID already exists.") from exc
 
-    def load(self, session_id: str) -> SessionState:
+    def load(self, session_id: str) -> dict:
         with self._connect() as db:
-            row = db.execute("SELECT state FROM sessions WHERE session_id = ?", (session_id,)).fetchone()
+            row = db.execute("SELECT * FROM sessions WHERE session_id = ?", (session_id,)).fetchone()
         if row is None:
             raise SessionError("UNKNOWN_SESSION", "Session does not exist.")
-        try:
-            return SessionState.model_validate_json(row["state"])
-        except Exception as exc:
-            raise SessionError("INVALID_SESSION_STATE", "Saved session state failed schema validation.") from exc
+        return {**dict(row), "budgets": json.loads(row["budgets"]), "counters": json.loads(row["counters"]),
+                "config_identity": json.loads(row["config_identity"])}
 
-    def save(self, state: SessionState, expected_revision: int) -> SessionState:
-        next_state = state.model_copy(update={"revision": expected_revision + 1})
+    def claim(self, session_id: str, expected_revision: int, owner: str, fingerprint: str,
+              reserve: dict[str, int], max_turns: int) -> dict:
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            cursor = db.execute("UPDATE sessions SET revision = ?, state = ? WHERE session_id = ? AND revision = ?",
-                                (next_state.revision, next_state.model_dump_json(), next_state.session_id, expected_revision))
-            if cursor.rowcount != 1:
+            row = db.execute("SELECT * FROM sessions WHERE session_id = ?", (session_id,)).fetchone()
+            if row is None:
                 db.rollback()
-                raise SessionError("STALE_REVISION", "Session changed during this operation; inspect it before retrying.")
+                raise SessionError("UNKNOWN_SESSION", "Session does not exist.")
+            counters, budgets = json.loads(row["counters"]), json.loads(row["budgets"])
+            if row["revision"] != expected_revision:
+                db.rollback()
+                raise SessionError("STALE_REVISION", "Session revision changed; inspect before retrying.")
+            if row["owner"] is not None or row["status"] == "RUNNING":
+                db.rollback()
+                raise SessionError("SESSION_BUSY", "Another execution owns this session or a prior execution is uncertain.")
+            if row["status"] != "WAITING_FOR_USER":
+                db.rollback()
+                raise SessionError("SESSION_NOT_WAITING", "Only a waiting session can be resumed.")
+            if row["last_fingerprint"] == fingerprint:
+                db.rollback()
+                raise SessionError("NO_PROGRESS", "The same unresolved request cannot be repeated.")
+            if counters["turns"] + 1 > min(max_turns, budgets["turns"]):
+                db.rollback()
+                raise SessionError("TURN_BUDGET_EXHAUSTED", "Session turn budget exhausted.")
+            for key, amount in reserve.items():
+                if counters[key] + amount > budgets[key]:
+                    db.rollback()
+                    raise SessionError(f"{key.upper()}_BUDGET_EXHAUSTED", f"Session {key} budget exhausted.")
+            for key, amount in reserve.items():
+                counters[key] += amount
+            counters["turns"] += 1
+            db.execute("UPDATE sessions SET revision = revision + 1, status = 'RUNNING', owner = ?, updated_at = ?, counters = ?, last_fingerprint = ?, stop_reason = NULL WHERE session_id = ?",
+                       (owner, now(), json.dumps(counters), fingerprint, session_id))
             db.commit()
-        return next_state
+        return self.load(session_id)
 
+    def reserve(self, session_id: str, owner: str, key: str, amount: int = 1) -> None:
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT counters, budgets, owner FROM sessions WHERE session_id = ?", (session_id,)).fetchone()
+            if row is None or row["owner"] != owner:
+                db.rollback()
+                raise SessionError("OWNERSHIP_LOST", "Execution ownership was lost.")
+            counters, budgets = json.loads(row["counters"]), json.loads(row["budgets"])
+            if counters[key] + amount > budgets[key]:
+                db.rollback()
+                raise SessionError(f"{key.upper()}_BUDGET_EXHAUSTED", f"Session {key} budget exhausted.")
+            counters[key] += amount
+            db.execute("UPDATE sessions SET counters = ?, updated_at = ? WHERE session_id = ? AND owner = ?",
+                       (json.dumps(counters), now(), session_id, owner))
+            db.commit()
 
-def request_payload(request: AgentRequest) -> dict:
-    return request.payload()
+    def stop_waiting(self, session_id: str, revision: int, reason: str) -> None:
+        with self._connect() as db:
+            cursor = db.execute("UPDATE sessions SET revision = revision + 1, status = 'BLOCKED', stop_reason = ?, updated_at = ? WHERE session_id = ? AND revision = ? AND status = 'WAITING_FOR_USER' AND owner IS NULL",
+                                (reason, now(), session_id, revision))
+            if cursor.rowcount != 1:
+                raise SessionError("STALE_REVISION", "Session changed before it could be safely stopped.")
 
+    def mark_uncertain(self, session_id: str, revision: int) -> None:
+        with self._connect() as db:
+            cursor = db.execute("UPDATE sessions SET revision = revision + 1, status = 'UNCERTAIN', owner = NULL, stop_reason = 'OPERATOR_MARKED_UNCERTAIN', updated_at = ? WHERE session_id = ? AND revision = ? AND status = 'RUNNING'",
+                                (now(), session_id, revision))
+            if cursor.rowcount != 1:
+                raise SessionError("SESSION_NOT_ABANDONED", "Only an abandoned running session at the expected revision can be marked uncertain.")
 
-def new_session(request: AgentRequest, budgets: dict[str, int]) -> SessionState:
-    now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-    turn_id = str(uuid4())
-    return SessionState(
-        session_id=str(uuid4()), request_id=str(uuid4()), turn_id=turn_id, revision=0,
-        status="RUNNING", original_request=request_payload(request), turns=[{
-            "turn_id": turn_id, "created_at": now, "request": request_payload(request),
-        }], counters={"turns": 1, "controller_steps": 0, "tool_invocations": 0, "model_attempts": 0},
-        budgets=budgets, actions=[],
-    )
+    def finish(self, session_id: str, owner: str, status: str, stop_reason: str | None = None) -> None:
+        with self._connect() as db:
+            cursor = db.execute("UPDATE sessions SET revision = revision + 1, status = ?, owner = NULL, updated_at = ?, stop_reason = ? WHERE session_id = ? AND owner = ?",
+                                (status, now(), stop_reason, session_id, owner))
+            if cursor.rowcount != 1:
+                raise SessionError("OWNERSHIP_LOST", "Could not commit session status because execution ownership was lost.")
 
-
-def response_dict(response: AgentResponse) -> dict:
-    """Keep the session index small; complete response data remains in immutable run evidence."""
-    summary = {
-        "status": response.status,
-        "events": [event.model_dump(mode="json") for event in response.events],
-        "unresolved_fields": [item.model_dump(mode="json") for item in response.unresolved_fields],
-        "clarification_request": response.clarification_request,
-        "summary": response.summary,
-        "errors": [error.model_dump(mode="json") for error in response.errors],
-        "run_id": response.execution.run_id,
-        "evidence_refs": [ref.model_dump(mode="json") for ref in response.evidence_refs],
-    }
-    if response.affected_shipment_ids is None:
-        summary["affected_shipment_ids"] = None
-    else:
-        summary["affected_shipment_count"] = len(response.affected_shipment_ids)
-    return summary
+    def state_view(self, session_id: str, checkpoint: dict | None = None, pending: dict | None = None) -> SessionState:
+        record = self.load(session_id)
+        return SessionState(session_id=session_id, revision=record["revision"], status=record["status"],
+                            stop_reason=record["stop_reason"], counters=record["counters"],
+                            budgets=record["budgets"], config_identity=record["config_identity"],
+                            checkpoint=checkpoint, pending_clarification=pending)

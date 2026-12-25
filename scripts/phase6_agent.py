@@ -40,10 +40,12 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=ROOT / "data/agent-runs")
     parser.add_argument("--preferences", help="JSON object replacing the fixture's recovery preferences")
     parser.add_argument("--max-request-bytes", type=int, default=DEFAULT_MAX_REQUEST_BYTES)
-    parser.add_argument("--session-action", choices=("start", "inspect", "resume"),
+    parser.add_argument("--session-action", choices=("start", "inspect", "resume", "mark-uncertain"),
                         help="Opt in to durable session start, inspection, or continuation.")
     parser.add_argument("--session-id", help="Existing session ID for inspect or resume.")
     parser.add_argument("--resume-request", help="Complete corrected request JSON for session resume.")
+    parser.add_argument("--expected-revision", type=int,
+                        help="Required compare-and-set revision when marking an abandoned running session uncertain.")
     args = parser.parse_args()
     try:
         fixture = None
@@ -81,6 +83,10 @@ def main() -> int:
             if not args.session_id or not args.resume_request:
                 parser.error("session resume requires --session-id and --resume-request with a complete request JSON object")
             result = agent.resume_session(args.session_id, json.loads(args.resume_request))
+        elif args.session_action == "mark-uncertain":
+            if not args.session_id or args.expected_revision is None:
+                parser.error("mark-uncertain requires --session-id and --expected-revision")
+            result = agent.mark_uncertain_session(args.session_id, args.expected_revision)
         elif args.session_action == "start":
             result = agent.start_session(request)
         else:

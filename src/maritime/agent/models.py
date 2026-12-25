@@ -364,6 +364,10 @@ class AgentResponse(Schema):
 
 
 class AgentState(TypedDict, total=False):
+    session_id: str
+    turn_id: str
+    input_fingerprint: str
+    session_evidence_refs: list[EvidenceRef]
     run_id: str
     request_id: str
     notice: str

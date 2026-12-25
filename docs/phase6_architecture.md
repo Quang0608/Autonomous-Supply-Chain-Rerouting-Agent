@@ -47,11 +47,11 @@ An independently authored 12-case live development suite lives under `examples/p
 
 ### Resumable sessions (Phase 6.3-A)
 
-Sessions are opt-in through `MaritimeAgent.start_session`, `inspect_session`, and `resume_session`, or `scripts/phase6_agent.py --session-action start|inspect|resume`. The default SQLite database is `agent-sessions.sqlite3` beside the configured evidence directory, outside individual immutable run directories. `--session-id` selects an existing session. Resume requires `--resume-request` containing a complete JSON request with `notice` and optional `preferences`; a fragment or follow-up sentence is interpreted as a new complete notice. Contextual natural-language merging is reserved for 6.3-B.
+Sessions are opt-in through `MaritimeAgent.start_session`, `inspect_session`, and `resume_session`, or `scripts/phase6_agent.py --session-action start|inspect|resume`. LangGraph `SqliteSaver` checkpoints use a thread ID equal to the session ID. The database is `agent-checkpoints-v1.sqlite3` beside the configured evidence directory. `--session-id` selects an existing thread. Resume requires `--resume-request` containing a complete JSON request with `notice` and optional `preferences`; a fragment or follow-up sentence is interpreted as a new complete notice. Contextual natural-language merging is reserved for 6.3-B.
 
-The local SQLite store contains versioned Pydantic JSON, session/request/turn IDs, revisions, status and stop reason, ordered full request turns, cumulative counters and budgets, action fingerprints, response projections, configuration identities, and immutable evidence IDs. Runtime clients and filesystem handles are never persisted. SQLite `BEGIN IMMEDIATE` plus an expected revision makes each state update single-writer and rejects stale writes. On resume, the dataset and policy identities are rechecked; the supplied complete request is interpreted, validated, and executed through the existing graph as a new immutable run. This deliberate replay approach uses Python's built-in SQLite because `langgraph-checkpoint-sqlite` is not in the pinned dependency set; it preserves restart and continuation semantics without changing the existing graph or adding an unverified checkpoint dependency.
+LangGraph checkpoints are the authoritative source for interpretation, canonical validation, unresolved fields, impact/recovery state, user turns and evidence references. A separate small registry at `agent-session-registry-v2.sqlite3` stores only lifecycle metadata, configuration identity, ownership, budgets and counters. The previous `agent-sessions.sqlite3` file is preserved and never loaded as a new checkpoint or silently migrated. `SqliteSaver` and the compiled graph share one connection lifetime per operation. Runtime clients and filesystem handles remain in trusted invocation context. The session checkpoint serializer allowlists the project's typed Pydantic state models and recovery preferences.
 
-The current controller has finite turn, controller-step, tool-invocation, and model-attempt counters. Clarification consumes a persisted turn and waits. A resumed request does not reset counters; the controller reserves the interpreter's configured maximum attempts before starting it and checks turn/controller/tool budgets before execution. The graph itself remains acyclic. Completed or blocked sessions reject continuation. If a process dies after an external engine action but before the session index is updated, the immutable run evidence may exist while the session remains `RUNNING`; inspect it and reconcile manually rather than blindly rerunning. No exactly-once claim is made.
+Missing or ambiguous input writes an immutable clarification response, then invokes LangGraph `interrupt` with the pending questions. `Command(resume=...)` continues the saved thread at that point and then re-enters interpretation/validation for the complete corrected request. It does not repeat the earlier clarification interpretation. The original evidence refs stay in checkpoint state; each turn writes a separate immutable run namespace. The registry atomically claims the session before graph execution; concurrent resumes are rejected before model or tool invocation. Controller, interpreter attempt, and tool-call budgets are reserved before the relevant node action; failed reservations remain consumed. Phase 3 and Phase 4 count as separate tool invocations. Completed and blocked threads reject continuation. A process crash leaves the registry owned/running; inspect it and explicitly mark it uncertain with the expected revision before closure. This action never retries a possibly completed tool call. No exactly-once claim is made.
 
 ```powershell
 # Start using the existing mock fixture, then copy the session_id from output.
@@ -59,6 +59,8 @@ python scripts/phase6_agent.py --fixture tests/fixtures/phase6/clarification.jso
 python scripts/phase6_agent.py --fixture tests/fixtures/phase6/clarification.json --dataset tests/fixtures/phase4/minimal --session-action inspect --session-id <session-id>
 # Resume with a complete corrected request; the active interpreter is configured as usual.
 python scripts/phase6_agent.py --fixture tests/fixtures/phase6/departure_closure.json --dataset tests/fixtures/phase4/minimal --session-action resume --session-id <session-id> --resume-request '{"notice":"Complete corrected notice"}'
+# After inspecting an abandoned RUNNING thread, close it as uncertain without retrying.
+python scripts/phase6_agent.py --fixture tests/fixtures/phase6/clarification.json --dataset tests/fixtures/phase4/minimal --session-action mark-uncertain --session-id <session-id> --expected-revision <revision>
 ```
 
 ## Runtime modules and dependencies
@@ -82,7 +84,9 @@ The dependency flow is CLI → graph → interpreter interface, repository, engi
 flowchart TD
     S([START]) --> I[interpret_notice]
     I --> V[validate_event]
-    V -->|Essential fields missing| C[request_clarification]
+    V -->|Essential fields missing| SC[save clarification evidence]
+    SC --> C[interrupt with pending questions]
+    C -->|Command resume: complete corrected request| I
     V -->|Invalid or failed| F[handle_failure]
     V -->|Validated scenario| A[analyze_impact]
     A -->|Failed| F
@@ -90,7 +94,6 @@ flowchart TD
     A -->|Affected shipments| P[compute_recovery]
     P -->|Failed| F
     P -->|Analytical result| R
-    C --> E([END])
     F --> E
     R --> E
 ```
