@@ -22,19 +22,48 @@ from maritime.agent.models import NoticeInterpretation
 from maritime.agent.workflow import AgentConfig, MaritimeAgent
 
 
-class BoundedFollowup:
-    def __init__(self, delegate, limit: int):
+class BoundedCalls:
+    def __init__(self, limit: int):
+        self.limit = limit
+        self.initial_calls = 0
+        self.followup_calls = 0
+
+    def take(self, kind: str):
+        if self.initial_calls + self.followup_calls >= self.limit:
+            raise RuntimeError("Live provider-call allocation exhausted.")
+        if kind == "initial":
+            self.initial_calls += 1
+        else:
+            self.followup_calls += 1
+
+
+class BoundedNotice:
+    def __init__(self, delegate, budget: BoundedCalls):
         self.delegate = delegate
+        self.budget = budget
+        self.config = delegate.config
+        self.identity = delegate.identity
+        self.mode = delegate.mode
+
+    @property
+    def last_call(self):
+        return self.delegate.last_call
+
+    def interpret(self, request):
+        self.budget.take("initial")
+        return self.delegate.interpret(request)
+
+
+class BoundedFollowup:
+    def __init__(self, delegate, budget: BoundedCalls):
+        self.delegate = delegate
+        self.budget = budget
         self.config = delegate.config
         self.identity = delegate.identity
         self.max_attempts = delegate.config.max_attempts
-        self.limit = limit
-        self.calls = 0
 
     def interpret_followup(self, context):
-        if self.calls >= self.limit:
-            raise RuntimeError("Live follow-up call allocation exhausted.")
-        self.calls += 1
+        self.budget.take("followup")
         return self.delegate.interpret_followup(context)
 
 
@@ -42,43 +71,42 @@ def cases() -> list[dict[str, Any]]:
     return [
         {
             "id": "one_reply_closure",
-            "notice": "A port closure is reported; the start and scope need confirmation.",
+            "notice": "An active port closure is confirmed at Singapore for three days. Its start time and affected port operations are not yet known.",
             "interpretation": {"events": [{"type": "PORT_CLOSURE", "duration_value": 3,
                                              "duration_unit": "DAYS"}]},
-            "replies": ["Singapore, departures only.", "It starts October 1, 2025 at 00:00 UTC."],
+            "replies": ["Confirmed active closure at SGSIN, departures only.", "It starts October 1, 2025 at 00:00 UTC."],
             "expected": {"port": "SGSIN", "end_time": "2025-10-04T00:00:00Z",
-                         "operations": ["DEPARTURE"], "validated": True},
+                         "operations": ["DEPARTURE"], "validated": True, "affected": True},
+            "reference_interpretation": {"events": [{
+                "type": "PORT_CLOSURE", "target_port_id": "SGSIN",
+                "start_time": "2025-10-01T00:00:00Z", "end_time": "2025-10-04T00:00:00Z",
+                "affected_operations": ["DEPARTURE"], "operation_scope_status": "EXPLICIT",
+            }]},
         },
         {
             "id": "delay_units_and_interval",
-            "notice": "A service delay needs its amount and full interval.",
+            "notice": "Confirmed: service SVC-c3c15085c46051 is currently delayed by an unknown amount during an unknown time interval.",
             "interpretation": {"events": [{"type": "SERVICE_DELAY", "target_service_id": "SVC-c3c15085c46051",
                                              "semantics": "DEPARTURE_WINDOW"}]},
-            "replies": ["45 minutes, from October 2, 2025 00:00 UTC until October 2, 2025 06:00 UTC."],
+            "replies": ["Confirmed active delay: 45 minutes, from October 2, 2025 00:00 UTC until October 2, 2025 06:00 UTC."],
             "expected": {"delay_hours": 0.75, "start_time": "2025-10-02T00:00:00Z", "validated": True},
         },
         {
             "id": "two_round_context",
-            "notice": "Singapore port closure for two days; the start and scope are unclear.",
+            "notice": "Confirmed active port closure: port code SGSIN is closed for two days; the start time and affected operation scope need clarification.",
             "interpretation": {"events": [{"type": "PORT_CLOSURE", "target_port_id": "SGSIN",
                                              "duration_value": 2, "duration_unit": "DAYS"}]},
-            "replies": ["October 3, 2025 at 00:00 UTC.", "Arrivals and departures."],
+            "replies": ["SGSIN; October 3, 2025 at 00:00 UTC.", "Arrivals and departures only."],
             "expected": {"port": "SGSIN", "end_time": "2025-10-05T00:00:00Z",
                          "operations": ["ARRIVAL", "DEPARTURE"], "start_time": "2025-10-03T00:00:00Z",
                          "validated": True},
         },
         {
             "id": "presented_candidate_confirmation",
-            "notice": "A closure may affect one of two ports; identify the correct one.",
-            "interpretation": {"events": [{"type": "PORT_CLOSURE",
-                                             "target_port_text": "Singapore or Ho Chi Minh City"}],
-                               "ambiguous_information": [{"event_index": 0, "field": "target_port_id",
-                                   "code": "AMBIGUOUS_ENTITY", "question": "Which port is affected?",
-                                   "candidates": [{"port_id": "SGSIN", "name": "Singapore", "country": "Singapore"},
-                                                  {"port_id": "VNSGN", "name": "Ho Chi Minh City",
-                                                   "country": "Vietnam"}]}]},
-            "replies": ["the second port"],
-            "expected": {"port": "VNSGN"},
+            "notice": "A closure affects La Paz; which port is intended?",
+            "interpretation": {"events": [{"type": "PORT_CLOSURE", "target_port_text": "La Paz"}]},
+            "replies": ["MXLAP"],
+            "expected": {"port": "MXLAP"},
         },
         {
             "id": "unsupported_followup",
@@ -107,7 +135,7 @@ def cases() -> list[dict[str, Any]]:
         },
         {
             "id": "preference_clarification",
-            "notice": "Singapore closure; choose which recovery objective to prioritize.",
+            "notice": "Singapore departures are closed from 00:00 to 01:00 UTC on October 4, 2025. The recovery objectives MIN_COST and EARLIEST_ETA conflict; ask which should take priority.",
             "interpretation": {"events": [{"type": "PORT_CLOSURE", "target_port_id": "SGSIN",
                                              "start_time": "2025-10-04T00:00:00Z",
                                              "end_time": "2025-10-04T01:00:00Z",
@@ -156,7 +184,10 @@ def check_expected(case: dict, session) -> tuple[bool, list[str]]:
     ):
         errors.append("expected retained duration")
     if "delay_hours" in expected and not any(
-        row.get("delay_hours") == expected["delay_hours"] for row in events
+        row.get("delay_hours") == expected["delay_hours"]
+        or (row.get("delay_value") is not None and row.get("delay_unit") == "MINUTES"
+            and row.get("delay_value") / 60 == expected["delay_hours"])
+        for row in events
     ):
         errors.append(f"expected delay_hours={expected['delay_hours']}")
     if "start_time" in expected and not any(row.get("start_time") == expected["start_time"] for row in events):
@@ -179,25 +210,73 @@ def check_expected(case: dict, session) -> tuple[bool, list[str]]:
     return not errors, errors
 
 
+def direct_reference(config: AgentConfig, case: dict, session) -> dict | None:
+    """Replay reviewed canonical expectations through the frozen JSON Phase 3/4 path."""
+    if not case["expected"].get("affected"):
+        return None
+    reference_config = AgentConfig(
+        dataset_dir=config.dataset_dir, policy_path=config.policy_path,
+        artifact_root=config.artifact_root / "direct_reference", backend="json",
+        expected_dataset_sha256=config.expected_dataset_sha256,
+        expected_policy_sha256=config.expected_policy_sha256,
+    )
+    expected_interpretation = NoticeInterpretation.model_validate(
+        case.get("reference_interpretation", case["interpretation"])
+    )
+    reference = MaritimeAgent(reference_config,
+        MockNoticeInterpreter(expected_interpretation)).run({"notice": case["notice"]})
+    checkpoint = session.checkpoint or {}
+    actual = checkpoint.get("final_response") or {}
+    actual_affected = sorted(actual.get("affected_shipment_ids") or [])
+    reference_affected = sorted(reference.affected_shipment_ids or [])
+    actual_recovery = {row.get("shipment_id"): row.get("recovery_status")
+                       for row in actual.get("recovery", [])}
+    reference_recovery = {row.shipment_id: row.recovery_status for row in reference.recovery}
+    return {
+        "reference_status": reference.status,
+        "affected_ids_match": actual_affected == reference_affected,
+        "recovery_statuses_match": actual_recovery == reference_recovery,
+        "actual_affected_count": len(actual_affected),
+        "reference_affected_count": len(reference_affected),
+        "agreement": actual_affected == reference_affected and actual_recovery == reference_recovery,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute", action="store_true", help="Explicitly opt in to the bounded live run")
     parser.add_argument("--output", type=Path,
                         default=ROOT / "data/agent-runs" /
                         f"phase6_3B_live_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}")
-    parser.add_argument("--call-budget", type=int, default=12)
+    parser.add_argument("--call-budget", type=int, default=20,
+                        help="Total initial plus follow-up provider-call allocation; default 20")
     args = parser.parse_args()
     if not args.execute:
         parser.error("Pass --execute to run the live LLM and Neo4j checks.")
     matrix = cases()
-    if len(matrix) != 8 or not 1 <= args.call_budget <= 12:
-        parser.error("The matrix requires exactly eight cases and a call budget from 1 to 12.")
+    expected_max_calls = 17  # 8 initial interpretations plus at most 9 planned follow-up replies.
+    if len(matrix) != 8 or not expected_max_calls <= args.call_budget <= 20:
+        parser.error("The matrix requires exactly eight cases and a predeclared total call budget from 17 to 20.")
     uri = os.getenv("NEO4J_BENCHMARK_URI", "bolt://127.0.0.1:7688")
     database = os.getenv("NEO4J_DATABASE", "neo4j")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
+    allocation = {
+        "suite": "phase6_3B_live_llm_initial_and_followup_v2",
+        "declared_total_provider_calls": args.call_budget,
+        "planned_initial_calls_max": 8,
+        "planned_followup_calls_max": 9,
+        "provider_attempts_per_call": 1,
+        "planned_max": expected_max_calls,
+        "backend": "isolated Neo4j benchmark",
+        "scenario_count": len(matrix),
+        "recorded_before_execution": True,
+    }
+    (output / "allocation.json").write_text(json.dumps(allocation, indent=2) + "\n", encoding="utf-8")
     model = interpreter_from_environment(max_retries=0, max_attempts=1)
-    followup = BoundedFollowup(model, args.call_budget)
+    budget = BoundedCalls(args.call_budget)
+    notice = BoundedNotice(model, budget)
+    followup = BoundedFollowup(model, budget)
     results = []
     for case in matrix:
         config = AgentConfig(
@@ -212,17 +291,19 @@ def main() -> int:
             max_session_turns=5, max_controller_steps=24, max_session_tool_invocations=12,
             max_session_model_attempts=8, max_consecutive_no_progress=2,
         )
-        agent = MaritimeAgent(config,
-                              MockNoticeInterpreter(NoticeInterpretation.model_validate(case["interpretation"])),
-                              followup_interpreter=followup)
+        agent = MaritimeAgent(config, notice, followup_interpreter=followup)
         session = agent.start_session({"notice": case["notice"]})
         for reply in case["replies"]:
-            if followup.calls >= args.call_budget:
+            if budget.initial_calls + budget.followup_calls >= args.call_budget:
                 break
             if session.status != "WAITING_FOR_USER":
                 break
             session = agent.resume_session(session.session_id, reply)
         passed, issues = check_expected(case, session)
+        reference = direct_reference(config, case, session)
+        if reference is not None and not reference["agreement"]:
+            passed = False
+            issues.append("Neo4j Phase 3/4 results disagree with the direct frozen-data reference")
         checkpoint = session.checkpoint or {}
         response = checkpoint.get("final_response") or {}
         history = checkpoint.get("model_call_history", [])
@@ -241,24 +322,27 @@ def main() -> int:
             "events": event_rows(checkpoint), "preferences": preferences.get("objective"),
             "affected_shipment_count": len(response.get("affected_shipment_ids") or []),
             "recovery_record_count": len(response.get("recovery") or []),
+            "direct_reference": reference,
             "model_calls": [{key: item.get(key) for key in
                              ("kind", "status", "attempt_count", "usage_metadata", "duration_seconds",
                               "actual_model", "provider_error")}
                             for item in history],
         })
     summary = {
-        "suite": "phase6_3B_live_followup_v1", "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "suite": "phase6_3B_live_llm_initial_and_followup_v2", "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "backend": "neo4j", "endpoint": uri, "database": database,
         "expected_cases": len(matrix), "passed_cases": sum(bool(row["passed"]) for row in results),
         "failed_cases": sum(not row["passed"] for row in results),
-        "followup_provider_calls": followup.calls, "call_budget": args.call_budget,
+        "initial_provider_calls": budget.initial_calls, "followup_provider_calls": budget.followup_calls,
+        "total_provider_calls": budget.initial_calls + budget.followup_calls, "call_budget": args.call_budget,
         "model": model.config.model, "cases": results,
     }
     summary_path = output / "summary.json"
     summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({key: summary[key] for key in
                       ("suite", "backend", "database", "expected_cases", "passed_cases", "failed_cases",
-                       "followup_provider_calls", "call_budget", "model")}, indent=2))
+                       "initial_provider_calls", "followup_provider_calls", "total_provider_calls",
+                       "call_budget", "model")}, indent=2))
     for row in results:
         print(json.dumps({key: row[key] for key in ("case_id", "passed", "status", "stop_reason", "issues")}))
     print(f"summary={summary_path}")

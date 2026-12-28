@@ -108,10 +108,10 @@ Session mode stores graph state in native LangGraph SQLite checkpoints. Start wi
 python scripts/phase6_agent.py --interpreter mock --fixture tests/fixtures/phase6/clarification.json --session-action start --output data/agent-runs
 python scripts/phase6_agent.py --interpreter mock --fixture tests/fixtures/phase6/clarification.json --session-action inspect --session-id <session-id> --output data/agent-runs
 python scripts/phase6_agent.py --interpreter mock --fixture tests/fixtures/phase6/clarification.json --session-action resume --session-id <session-id> --reply "Singapore, 2027-01-05 00:00 UTC, arrivals only" --followup-fixture <followup.json> --output data/agent-runs
-python scripts/phase6_3b_live_integration.py --execute --call-budget 12
+python scripts/phase6_3b_live_integration.py --execute --call-budget 20
 ```
 
-The live integration command uses the configured OpenAI model and requires `.env.benchmark` plus the audited local Neo4j benchmark service. It runs eight bounded development sessions and writes evidence and a summary beneath `data/agent-runs/`.
+The live integration command uses the configured OpenAI model for both initial extraction and follow-up interpretation and requires `.env.benchmark` plus the audited local Neo4j benchmark service. It records a total allocation of up to 20 provider calls before running eight development sessions, then writes the allocation, evidence, and summary beneath `data/agent-runs/`. Run only after that call allocation is approved.
 
 ## Phase 4 deterministic recovery
 

@@ -1,6 +1,7 @@
 """Deterministic Phase 6.1 LangGraph and its public request entry point."""
 from __future__ import annotations
 
+from collections import defaultdict
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -707,31 +708,46 @@ def _fast_followup(state: AgentState, reply: str) -> FollowUpInterpretation | No
     normalized = " ".join(reply.casefold().strip().strip(" .,!?:;").split())
     if normalized in {"cancel", "cancel session", "stop", "stop this session", "end session"}:
         return FollowUpInterpretation(intent="CANCEL_SESSION")
+    revision = state.get("pending_constraint_revision")
+    if revision:
+        if normalized in {"yes", "yes, confirm", "confirm", "i confirm", "apply it", "approve"}:
+            return FollowUpInterpretation(intent="UPDATE_PREFERENCE", preference_updates=[{
+                "field": revision["field"], "value": revision["proposed_value"],
+            }])
+        if normalized in {"no", "no, keep the original", "keep the original", "keep the current limit", "do not change it"}:
+            return FollowUpInterpretation(intent="IRRELEVANT")
     questions: list[PendingQuestion] = state.get("pending_questions", [])
     if any(question.field == "event_confirmation" for question in questions) and normalized in {
             "no", "no disruption", "there was no disruption", "it did not happen", "it didn't happen",
             "no active disruption", "there was no active disruption", "no disruption occurred",
             "not an active disruption", "none"}:
         return FollowUpInterpretation(intent="NO_AFFIRMATIVE_DISRUPTION")
+    exact_id = reply.strip().strip(" .,!?:;").upper()
+    entity_questions = [question for question in questions if question.event_id and not question.candidates
+                        and question.field in {"target_port_id", "target_service_id"}]
+    if len(entity_questions) == 1:
+        question = entity_questions[0]
+        is_port_code = bool(re.fullmatch(r"[A-Z]{2}[A-Z0-9]{3}", exact_id))
+        is_service_code = bool(re.fullmatch(r"SVC-[A-Z0-9-]{5,}", exact_id))
+        if ((question.field == "target_port_id" and is_port_code)
+                or (question.field == "target_service_id" and is_service_code)):
+            field_name = "target_port_text" if question.field == "target_port_id" else "target_service_text"
+            return FollowUpInterpretation(intent="ANSWER_CLARIFICATION", updates=[{
+                "event_id": question.event_id, "field": field_name, "value": exact_id,
+            }])
     candidate_questions = [question for question in questions if question.event_id and question.candidates]
     if len(candidate_questions) != 1:
         return None
     question = candidate_questions[0]
     candidates = question.candidates
-    selected = None
-    for candidate in candidates:
-        candidate_id = candidate.get("port_id") or candidate.get("service_id") or candidate.get("candidate_id")
-        display = str(candidate.get("name") or "").casefold().strip()
-        if normalized in {str(candidate_id).casefold(), display, f"{display} ({str(candidate_id).casefold()})"}:
-            selected = candidate_id
-            break
+    selected = _candidate_selected_by_reply(candidates, reply)
     positions = {"first": 0, "1st": 0, "1": 0, "second": 1, "2nd": 1, "2": 1,
                  "third": 2, "3rd": 2, "3": 2, "fourth": 3, "4th": 3, "4": 3, "last": len(candidates) - 1}
     positions.update({f"{phrase} {noun}": index
                       for index, ordinal in enumerate(("first", "second", "third", "fourth"))
                       for phrase in (ordinal, f"the {ordinal}")
                       for noun in ("port", "service", "candidate")})
-    if selected is None and normalized in positions:
+    if selected is None and normalized in positions and _candidate_list_is_unambiguous(candidates):
         index = positions[normalized]
         if 0 <= index < len(candidates):
             candidate = candidates[index]
@@ -744,6 +760,82 @@ def _fast_followup(state: AgentState, reply: str) -> FollowUpInterpretation | No
             {"event_id": question.event_id, "candidate_id": selected},
         ])
     return None
+
+
+def _candidate_identity(candidate: dict) -> str | None:
+    value = candidate.get("port_id") or candidate.get("service_id") or candidate.get("candidate_id")
+    return str(value) if value else None
+
+
+def _candidate_list_is_unambiguous(candidates: list[dict]) -> bool:
+    identities = [_candidate_identity(candidate) for candidate in candidates]
+    return bool(identities) and all(identities) and len(set(identities)) == len(identities)
+
+
+def _candidate_selected_by_reply(candidates: list[dict], reply: str) -> str | None:
+    """Return an identity only when the reply uniquely names a displayed candidate."""
+    normalized = " ".join(reply.casefold().strip().strip(" .,!?:;").split())
+    positions = {"first": 0, "1st": 0, "1": 0, "second": 1, "2nd": 1, "2": 1,
+                 "third": 2, "3rd": 2, "3": 2, "fourth": 3, "4th": 3, "4": 3,
+                 "last": len(candidates) - 1}
+    positions.update({form: index
+                      for index, ordinal in enumerate(("first", "second", "third", "fourth"))
+                      for noun in ("port", "service", "candidate")
+                      for form in (f"{ordinal} {noun}", f"the {ordinal} {noun}")
+                      })
+    if normalized in positions and _candidate_list_is_unambiguous(candidates):
+        index = positions[normalized]
+        return _candidate_identity(candidates[index]) if 0 <= index < len(candidates) else None
+    matches: list[str] = []
+    for candidate in candidates:
+        candidate_id = _candidate_identity(candidate)
+        if not candidate_id:
+            continue
+        name = " ".join(str(candidate.get("name") or "").casefold().split())
+        geography = [" ".join(str(candidate.get(key) or "").casefold().split())
+                     for key in ("country", "region") if candidate.get(key)]
+        if normalized == candidate_id.casefold() or normalized == name or normalized == f"{name} ({candidate_id.casefold()})":
+            matches.append(candidate_id)
+            continue
+        # A name plus displayed geography is a valid disambiguator. A location
+        # explicitly supplied with a name must agree with this candidate.
+        if name and name in normalized:
+            other_named = [item for item in candidates if item is not candidate and
+                           " ".join(str(item.get("name") or "").casefold().split()) == name]
+            if not other_named:
+                # If a country/region was mentioned, it must match the candidate.
+                mentioned = [place for item in candidates for place in
+                             (item.get("country"), item.get("region"))
+                             if place and " ".join(str(place).casefold().split()) in normalized]
+                if not mentioned or all(place in geography for place in mentioned):
+                    matches.append(candidate_id)
+            elif geography and any(place in normalized for place in geography):
+                matches.append(candidate_id)
+    return matches[0] if len(set(matches)) == 1 else None
+
+
+def _explicit_event_confirmation(reply: str) -> bool:
+    text = " ".join(reply.casefold().split())
+    if re.search(r"\b(?:no|not|never|didn't|did not|isn't|is not)\b.{0,30}\b(?:confirmed|active|occurred|happened)\b", text):
+        return False
+    return bool(re.search(r"\b(?:confirmed|is active|are active|was active|did occur|has occurred|is happening|are happening)\b", text))
+
+
+def _explicit_canonical_entity_update(state: AgentState, reply: str) -> dict | None:
+    """Bind a user-written canonical ID through downstream KG validation when no candidates were shown."""
+    questions = [question for question in state.get("pending_questions", [])
+                 if question.event_id and not question.candidates
+                 and question.field in {"target_port_id", "target_service_id"}]
+    if len(questions) != 1:
+        return None
+    question = questions[0]
+    pattern = r"\b[A-Z]{2}[A-Z0-9]{3}\b" if question.field == "target_port_id" else r"\bSVC-[A-Z0-9-]{5,}\b"
+    matches = {match.group(0) for match in re.finditer(pattern, reply)}
+    if len(matches) != 1:
+        return None
+    return {"event_id": question.event_id,
+            "field": "target_port_text" if question.field == "target_port_id" else "target_service_text",
+            "value": next(iter(matches))}
 
 
 def _followup_context(state: AgentState, reply: str, max_bytes: int) -> dict:
@@ -774,9 +866,17 @@ def _followup_context(state: AgentState, reply: str, max_bytes: int) -> dict:
 def _related_event_fields(field_name: str) -> set[str]:
     aliases = {
         "target_port_text": {"target_port_text", "target_port_id"},
+        "target_port_id": {"target_port_text", "target_port_id"},
         "target_service_text": {"target_service_text", "target_service_id"},
-        "start_time_text": {"start_time_text", "start_time"},
+        "target_service_id": {"target_service_text", "target_service_id"},
+        "start_time_text": {"start_time_text", "start_time", "end_time", "end_time_text", "time_interval", "event_duration"},
+        "start_time": {"start_time_text", "start_time", "end_time", "end_time_text", "time_interval", "event_duration"},
         "end_time_text": {"end_time_text", "end_time"},
+        "end_time": {"end_time_text", "end_time"},
+        "time_interval": {"time_interval", "start_time", "end_time", "start_time_text", "end_time_text"},
+        "event_duration": {"event_duration", "time_interval", "start_time", "end_time", "start_time_text", "end_time_text"},
+        "affected_operations": {"affected_operations", "operation_scope_status"},
+        "operation_scope_status": {"affected_operations", "operation_scope_status"},
         "duration_value": {"duration", "duration_value", "duration_unit", "duration_components", "duration_hours"},
         "duration_unit": {"duration", "duration_value", "duration_unit", "duration_components", "duration_hours"},
         "duration_components": {"duration", "duration_value", "duration_unit", "duration_components", "duration_hours"},
@@ -787,12 +887,24 @@ def _related_event_fields(field_name: str) -> set[str]:
     return aliases.get(field_name, {field_name})
 
 
+def _relaxes_mandatory_constraint(field_name: str, previous, proposed) -> bool:
+    if field_name == "max_additional_cost_usd":
+        return previous is not None and (proposed is None or Decimal(str(proposed)) > Decimal(str(previous)))
+    if field_name == "max_transfers":
+        return previous is not None and (proposed is None or int(proposed) > int(previous))
+    if field_name == "latest_arrival":
+        return previous is not None and (proposed is None or parse_time(proposed) > parse_time(previous))
+    return False
+
+
 def _normalize_followup_event_row(row: dict) -> dict:
     """Normalize an explicitly zoned ISO or written timestamp; leave uncertainty unresolved."""
     for text_field, instant_field in (("start_time_text", "start_time"), ("end_time_text", "end_time")):
         value = row.get(text_field)
         if not isinstance(value, str) or not value.strip():
             continue
+        value = re.sub(r"\bat\s+midnight\b", "at 00:00", value, flags=re.IGNORECASE)
+        value = re.sub(r"\bat\s+noon\b", "at 12:00", value, flags=re.IGNORECASE)
         try:
             row[instant_field] = iso(parse_time(value))
         except (ScenarioError, ValueError, OverflowError):
@@ -867,6 +979,14 @@ def _interpret_followup(state: AgentState, runtime: Runtime[_Run]) -> AgentState
                             "telemetry": failed_telemetry, "error_type": type(exc).__name__,
                         })
                     raise
+            explicit_entity_update = _explicit_canonical_entity_update(state, reply)
+            if explicit_entity_update and not any(
+                    item.event_id == explicit_entity_update["event_id"] and item.field == explicit_entity_update["field"]
+                    for item in proposed.updates):
+                proposed = FollowUpInterpretation.model_validate({
+                    **proposed.model_dump(mode="json"),
+                    "updates": [*proposed.model_dump(mode="json")["updates"], explicit_entity_update],
+                })
             run.model_call = telemetry or {"status": "NOT_APPLICABLE", "attempts": []}
             call.output(Artifact.FOLLOWUP_OUTPUT, {
                 "schema_version": "1.0", "interpretation": proposed.model_dump(mode="json"),
@@ -914,6 +1034,43 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
     override_map = dict(state.get("session_preference_overrides", {}))
     pending_fields = {(question.event_id, question.field) for question in pending}
     touched: set[tuple[str | None, str]] = set()
+    pending_revision = state.get("pending_constraint_revision")
+    if pending_revision and proposed.intent == "IRRELEVANT":
+        negative_reply = " ".join(reply.casefold().strip().strip(" .,!?:;").split())
+        if negative_reply in {"no", "no, keep the original", "keep the original", "keep the current limit", "do not change it"}:
+            field_path = f"preferences.{pending_revision['field']}"
+            unresolved = [item for item in interpretation.unresolved_fields if item.field != field_path]
+            cleared = NoticeInterpretation.model_validate({
+                **interpretation.model_dump(mode="json"),
+                "unresolved_fields": [item.model_dump(mode="json") for item in unresolved],
+                "missing_information": [item.model_dump(mode="json") for item in interpretation.missing_information if item.field != field_path],
+                "ambiguous_information": [item.model_dump(mode="json") for item in interpretation.ambiguous_information if item.field != field_path],
+            })
+            return {"interpretation": cleared, "pending_constraint_revision": None,
+                    "unresolved_fields": [], "clarification_request": [], "pending_questions": [],
+                    "current_stage": "revalidate_accumulated_request", "followup_progress": True}
+    for update in proposed.preference_updates:
+        field_name = update.field
+        current = preferences.as_dict()[field_name]
+        if _relaxes_mandatory_constraint(field_name, current, update.value):
+            if pending_revision and pending_revision.get("field") == field_name:
+                continue
+            proposed_preferences = preferences.as_dict()
+            proposed_preferences[field_name] = update.value
+            proposed_value = RecoveryPreferences.from_mapping(proposed_preferences).as_dict()[field_name]
+            field_path = f"preferences.{field_name}"
+            unresolved = UnresolvedField(field=field_path,
+                question=f"This would relax the existing {field_name} limit from {current} to {proposed_value}. Confirm explicitly to apply this change, or reply no to keep the current limit.",
+                kind="AMBIGUOUS", code="MANDATORY_CONSTRAINT_REVISION_CONFIRMATION")
+            updated_interpretation = NoticeInterpretation.model_validate({
+                **interpretation.model_dump(mode="json"),
+                "unresolved_fields": [item.model_dump(mode="json") for item in interpretation.unresolved_fields if item.field != field_path] + [unresolved.model_dump(mode="json")],
+                "ambiguous_information": [item.model_dump(mode="json") for item in interpretation.ambiguous_information if item.field != field_path] + [unresolved.model_dump(mode="json")],
+            })
+            return {"interpretation": updated_interpretation,
+                    "pending_constraint_revision": {"field": field_name, "previous_value": current,
+                                                     "proposed_value": proposed_value},
+                    "current_stage": "revalidate_accumulated_request"}
     try:
         for new_event in proposed.new_events:
             question = next((item for item in pending if item.question_id == new_event.question_id
@@ -962,6 +1119,8 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
                               if confirmation.candidate_id in {item.get("port_id"), item.get("service_id"), item.get("candidate_id")}), None)
             if candidate is None:
                 raise ValueError("Candidate confirmation is outside the presented KG-backed candidate list.")
+            if _candidate_selected_by_reply(question.candidates, reply) != confirmation.candidate_id:
+                raise ValueError("Candidate confirmation is ambiguous or is not supported by the user's reply.")
             if events[index].type == "PORT_CLOSURE":
                 field_name, mention_field = "target_port_id", "target_port_text"
             else:
@@ -986,12 +1145,16 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
             merged[field_name] = update.value
             preferences = RecoveryPreferences.from_mapping(merged)
             normalized = preferences.as_dict()[field_name]
+            if _relaxes_mandatory_constraint(field_name, previous, normalized):
+                if not pending_revision or pending_revision.get("field") != field_name or str(pending_revision.get("proposed_value")) != str(normalized):
+                    raise ValueError("A mandatory constraint change lacks explicit user confirmation.")
             if previous != normalized:
                 preference_changed = True
                 override_map[field_name] = normalized
                 provenance.append(FieldProvenance(event_id=None, field=f"preferences.{field_name}",
                     turn_id=state["turn_id"], reply=reply, previous_value=previous,
-                    new_value=normalized, intent=proposed.intent))
+                    new_value=normalized, intent=proposed.intent,
+                    authorization="USER_EXPLICIT_CONFIRMATION" if pending_revision else "USER_REPLY"))
             touched.add((None, f"preferences.{field_name}"))
         if proposed.intent == "CONFIRM_CANDIDATE" and not proposed.candidate_confirmations:
             raise ValueError("Candidate confirmation did not select a presented candidate.")
@@ -1002,11 +1165,13 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
             if update.field == "objective":
                 objectives = []
         event_index_by_id = {event_id: index for index, event_id in enumerate(event_ids)}
-        fields_by_index = {event_index_by_id[event_id]: field_name for event_id, field_name in touched
-                           if event_id in event_index_by_id}
+        fields_by_index: dict[int, set[str]] = defaultdict(set)
+        for event_id, field_name in touched:
+            if event_id in event_index_by_id:
+                fields_by_index[event_index_by_id[event_id]].update(_related_event_fields(field_name))
         cleaned_events = []
         for index, event in enumerate(events):
-            changed_fields = _related_event_fields(fields_by_index[index]) if index in fields_by_index else set()
+            changed_fields = fields_by_index.get(index, set())
             row = event.model_dump(mode="json")
             row["unresolved_fields"] = [field for field in event.unresolved_fields if field not in changed_fields]
             cleaned_events.append(PartialEvent.model_validate(row))
@@ -1018,12 +1183,22 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
         }
         if proposed.new_events:
             answered_question_fields |= {(None, "event_confirmation"), (None, "events")}
+        if _explicit_event_confirmation(reply):
+            for question in pending:
+                if question.field == "event_confirmation":
+                    answered_question_fields.add((question.event_id, "event_confirmation"))
+            for index, fields in fields_by_index.items():
+                fields.add("event_confirmation")
 
         def keep_unresolved(item: UnresolvedField) -> bool:
             if item.field.startswith("preferences."):
                 return (None, item.field) not in touched
-            event_id = (event_ids[item.event_index]
-                        if item.event_index is not None and item.event_index < len(event_ids) else None)
+            if item.event_index is not None and item.event_index < len(event_ids):
+                event_id = event_ids[item.event_index]
+            elif item.event_index is None and len(event_ids) == 1:
+                event_id = event_ids[0]
+            else:
+                event_id = None
             return (event_id, item.field) not in answered_question_fields
 
         next_interpretation = NoticeInterpretation.model_validate({
@@ -1051,6 +1226,7 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
     result.update({
         "interpretation": next_interpretation, "event_ids": event_ids, "preferences": preferences,
         "session_preference_overrides": override_map, "field_provenance": provenance,
+        "pending_constraint_revision": None,
         "unresolved_fields": [], "clarification_request": [], "pending_questions": [],
         "followup_progress": progressed, "errors": [], "affected_shipment_ids": None,
         "current_stage": "revalidate_accumulated_request",

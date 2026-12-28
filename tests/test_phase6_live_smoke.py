@@ -6,6 +6,7 @@ from scripts.phase6_live_smoke import (build_runtime_request, load_cases,
                                        raw_interpretation_quality, validate_budget, classify_case,
                                        _same_expected_events)
 from maritime.agent.evidence import Artifact
+from scripts.phase6_3b_live_integration import BoundedCalls
 
 
 def test_development_expectations_never_enter_runtime_request():
@@ -28,6 +29,15 @@ def test_live_smoke_requires_explicit_opt_in_and_sufficient_budget():
     with pytest.raises(ValueError, match="exceeds"):
         validate_budget(execute=True, max_calls=1, case_count=2)
     validate_budget(execute=True, max_calls=12, case_count=12)
+
+
+def test_phase6_3b_budget_counts_initial_and_followup_calls_together():
+    budget = BoundedCalls(2)
+    budget.take("initial")
+    budget.take("followup")
+    assert (budget.initial_calls, budget.followup_calls) == (1, 1)
+    with pytest.raises(RuntimeError, match="allocation exhausted"):
+        budget.take("initial")
 
 
 def test_raw_quality_uses_interpreter_evidence_before_validation():

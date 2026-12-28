@@ -461,6 +461,7 @@ class AgentState(TypedDict, total=False):
     continuation_mode: Literal["REPLY", "REPLACE_REQUEST"]
     followup_interpretation: FollowUpInterpretation
     session_preference_overrides: dict[str, JsonValue]
+    pending_constraint_revision: Record
     initial_notice: str
     model_call_history: list[Record]
     user_turns: list[Record]
