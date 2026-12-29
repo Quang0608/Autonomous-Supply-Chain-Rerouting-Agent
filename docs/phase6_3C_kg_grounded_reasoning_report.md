@@ -1,5 +1,67 @@
 # Phase 6.3C KG-grounded reasoning and tool selection
 
+## Final live integration update - 29 December 2026
+
+**Final recommendation: NOT_READY_FOR_PHASE_6_3D**
+
+The final live canary did not pass its predeclared gate. The full 12-case matrix was therefore stopped before case execution. No formal held-out benchmark or Phase 6.3-D work was started. This update supersedes the older recommendation and historical counts below.
+
+### Identity and preparation
+
+- Starting commit: `974928103c5dc39ce3d34288048c02394a1ef540`, branch `phase6-agent-dev`.
+- Final frozen plan: `data/agent-runs/phase6_3C_final_verification_20261229_explicit_gate/predeclared_plan.json`. Its `head` and `working_tree_diff_sha256` identify the evaluated candidate. Planner prompt SHA-256: `69ff1b8ed380108e9d43d57bcaea7f756c1dae7025973b586a9959fd16f56b95`; schema SHA-256: `f55417b212bde0d785075415a59ca57039f572cdb1519abf292872c42e8f9213`.
+- Actual backend: isolated Neo4j 5.26.32, database `neo4j`, `bolt://127.0.0.1:7688`; startup parity PASS with zero mismatches.
+- Canonical dataset manifest SHA-256: `b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46`. Recovery policy SHA-256: `93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0`.
+- The frozen plan has 12 development cases, independently prepared direct Phase 3/4 references, and independent Neo4j facts. It did not use or modify the formal held-out benchmark. Search exhaustion and infrastructure failure cases are controlled fixtures.
+- OpenAI connectivity was confirmed by real structured extraction and planner responses. Configured model `gpt-5.4-mini` resolved to `gpt-5.4-mini-2026-03-17`.
+
+### Canary result
+
+The final candidate's canary was **2/3 passed**. C01 and C02 agreed with direct Phase 3/4 references. C03 failed: after Phase 4, the planner repeatedly selected `COMPLETE` while its explicit graph-fact request had no KG observation. The controller rejected those actions and safely terminated with `KG_DIAGNOSIS_INCOMPLETE`; no recovery result was presented as successful. This failure remained after prompt guidance, an out-of-scope tool repair path, and bounded controller feedback. The planner's failure to perform a relevant KG investigation is in scope and blocks readiness.
+
+| Case | Predeclared expected result | Final canary actual result | Verification |
+|---|---|---|---|
+| C01 straightforward recovery | 1 affected shipment; RECOVERED; no unnecessary KG read | COMPLETED; same ID and status; no read | PASS |
+| C02 indirect service delay | 8 affected; 5 RECOVERED and 3 NO_REROUTE_REQUIRED; direct Phase 3/4 agreement | COMPLETED; same IDs and statuses; no read needed by Phase 4 result | PASS |
+| C03 non-obvious alternate connection | 8 affected; complete recovery plus relevant graph-fact handling | FAILED after four rejected COMPLETE decisions; correct impacted IDs, no recovery rows, no KG observation | FAIL |
+| C04 deadline acceptance | Clarify only because Phase 4 shows latest-arrival rejection; accept and confirm revised deadline | Not run; matrix blocked | NOT RUN |
+| C05 cost decline | Clarify only because Phase 4 shows cost rejection; preserve zero-cost limit on decline | Not run; matrix blocked | NOT RUN |
+| C06 missing schedule/capacity | Inspect relevant graph data and state schedule/capacity are not modeled | Not run; matrix blocked | NOT RUN |
+| C07 missing disruption fields and resume | Ask for missing fields, resume same session, preserve confirmed event | Not run; matrix blocked | NOT RUN |
+| C08 multiple shipments | Seven affected shipments; per-shipment Phase 4 outcomes match reference | Not run; matrix blocked | NOT RUN |
+| C09 bounded search exhaustion | Controlled `max_expansions=1` fixture; expose bounded exhaustion safely | Not run; matrix blocked | NOT RUN |
+| C10 no affected shipments | Complete with zero impact; skip planner and Phase 4 | Not run; matrix blocked | NOT RUN |
+| C11 unsupported notice | Stop before Phase 3 and Phase 4 | Not run; matrix blocked | NOT RUN |
+| C12 tool failure | Controlled read failure; record typed failure and terminate safely | Not run; matrix blocked | NOT RUN |
+
+### Counts and grounding
+
+- Final canary: 2 pass, 1 fail. Full matrix: 0/12 executed.
+- Phase 3 affected-ID and Phase 4 status agreement: 2/3 final canary cases. C03 returned the right affected IDs but no recovery rows after safe termination.
+- KG observation grounding accuracy: not measurable in the final canary; zero KG observations executed. C03 evidence-reference and grounding checks were vacuously true and do not count as grounding success.
+- Autonomous investigation success: 0/1 explicit graph-fact case in the final canary. Clarification success: not tested live. Accept and decline decisions: not tested live.
+- Unsafe downstream execution: 0. Invalid feasible routes: 0. C03 stopped before a recovery result; no route was presented as feasible there.
+- Provider attempts across preserved canary iterations: **38 of 160**. The last candidate consumed 12 attempts; earlier iterations consumed 26. SDK retries were disabled. Input usage: **101,877 tokens**; output usage: **3,160 tokens**. Summed provider-call latency: **69.05 seconds**. No matrix calls occurred.
+- At the recorded standard price snapshot ($0.75/M input and $4.50/M output), usage is at most approximately **$0.091** before cached-input discounts. Pricing source: [OpenAI gpt-5.4-mini model pricing](https://developers.openai.com/api/docs/models/gpt-5.4-mini).
+
+### Three live traces
+
+1. **C01 simple recovery** (`data/agent-runs/phase6_3C_final_live_20261229TcanaryD/C01_simple_recovery.json`): extraction resolved the VNSGN closure. Phase 3 identified `SHIP-000001`; the planner selected `RUN_RECOVERY`, then cited current Phase 3 and Phase 4 evidence and selected `COMPLETE`. The final response matched the direct RECOVERED outcome. No unnecessary graph query occurred.
+2. **C02 indirect disruption** (`data/agent-runs/phase6_3C_final_live_20261229TcanaryD/C02_indirect_delay.json`): extraction resolved the service delay on `SVC-5c819508b9dd64`. Phase 3 identified eight shipments. Phase 4 produced five RECOVERED and three NO_REROUTE_REQUIRED outcomes matching the deterministic reference; the planner completed with current evidence. No tool was needed to change those authoritative outcomes.
+3. **C03 explicit graph question** (`data/agent-runs/phase6_3C_final_live_20261229TcanaryD/C03_nonobvious_alternative.json`): Phase 3 identified eight shipments and Phase 4 ran. The planner attempted `COMPLETE` four times without an observation. Each was rejected as `REJECTED_EXPLICIT_INVESTIGATION_UNANSWERED`; no selected tool ran. The controller terminated with `KG_DIAGNOSIS_INCOMPLETE`, so the response contained no recovery rows. In an earlier preserved attempt (`data/agent-runs/phase6_3C_final_live_20261229TcanaryB/C03_nonobvious_alternative.json`), the model selected `inspect_connected_services` without an allowed port; that run safely failed with `KG_INVESTIGATION_BLOCKED`. These traces show the unresolved autonomy and scope-repair behavior that blocks 6.3-D.
+
+### Offline verification and remediation
+
+The mandatory-constraint clarification gate now uses Phase 4 rejected-candidate evidence to decide whether `latest_arrival` or `max_additional_cost_usd` is relevant. A proposed change remains pending user confirmation; declining preserves the existing constraint. The planner context carries an explicit graph-fact request separately, and invalid investigation scope is rejected with bounded planner feedback.
+
+Focused investigation regressions: **15 passed**. Final full offline suite: **417 passed, 25 subtests passed** in 139.87 seconds. `git diff --check` passed. These checks do not erase the live C03 failure.
+
+The first canary iteration's reference-checker false negatives were corrected to read evidence IDs from the persisted session evidence manifest. C02 verification was corrected to allow a direct Phase 4 result without requiring an unnecessary extra tool call. Those harness issues are documented in the preserved iterations and are not pooled into the final 2/3 result.
+
+The complete matrix and interactive clarification cases remain pending because the frozen plan requires a passing canary first. The next 6.3-C action is to fix the general explicit-investigation planner/controller failure and rerun a version-identified canary within the remaining 122 attempts before considering the matrix.
+
+**NOT_READY_FOR_PHASE_6_3D**
+
 ## Remediation update — 29 December 2026
 
 The repository was audited at HEAD `404374da446d2df118b6caee6c7a6949ac73f188` with a clean starting worktree. This is the implementation reported below; the earlier `a4bcce31...` identity in the historical canary report describes its then-starting state, not this audit point.

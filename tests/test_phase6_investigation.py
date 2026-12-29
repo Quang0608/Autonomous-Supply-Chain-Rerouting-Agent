@@ -1,14 +1,16 @@
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 
 from src.maritime.agent.investigation import (
-    InvestigationAction, InvestigationPlanner, action_fingerprint, inspect_connected, inspect_route,
+    PLANNER_PROMPT, InvestigationAction, InvestigationPlanner, action_fingerprint, inspect_connected, inspect_route,
     validate_action_arguments,
 )
 from src.maritime.agent.models import AgentRequest
 from src.maritime.agent.workflow import (
     _after_diagnosis, _after_impact, _after_recovery, _planner_action_summaries,
+    _declines_user_decision, _explicit_investigation_needs_observation, _relevant_recovery_constraints,
     _planner_observation_summaries,
 )
 from src.maritime.repository import JsonMaritimeRepository, RepositoryQueryError, UnknownEntityError
@@ -132,6 +134,23 @@ class InvestigationTests(unittest.TestCase):
                                            "unresolved_fields": [{"field": "preferences.latest_arrival"}]}),
                          "save_clarification")
 
+    def test_clarification_relevance_requires_matching_phase4_preference_failure(self):
+        recovery = [SimpleNamespace(shipment_id="SHIP-1", search_diagnostics={
+            "rejected_candidates": [
+                {"stage": "MANDATORY", "failure_reasons": ["HARD_DEADLINE"]},
+                {"stage": "REQUEST_PREFERENCES", "failure_reasons": ["REQUEST_LATEST_ARRIVAL"]},
+            ]}), SimpleNamespace(shipment_id="SHIP-2", search_diagnostics={
+                "rejected_candidates": [{"stage": "REQUEST_PREFERENCES",
+                                         "failure_reasons": ["MAX_ADDITIONAL_MODELED_COST"]}]})]
+        self.assertEqual(_relevant_recovery_constraints(recovery), {
+            "latest_arrival": [{"shipment_id": "SHIP-1", "constraint_failure": "REQUEST_LATEST_ARRIVAL"}],
+            "max_additional_cost_usd": [{"shipment_id": "SHIP-2",
+                                         "constraint_failure": "MAX_ADDITIONAL_MODELED_COST"}],
+        })
+        self.assertTrue(_declines_user_decision("No, keep the current limit."))
+        self.assertTrue(_declines_user_decision("Leave the limit unchanged"))
+        self.assertFalse(_declines_user_decision("Yes, revise the limit."))
+
     def test_action_schema_rejects_unregistered_tool_and_extra_fields(self):
         with self.assertRaises(Exception):
             InvestigationAction.model_validate({"action": "INVESTIGATE_KG", "tool_name": "run_cypher",
@@ -152,6 +171,20 @@ class InvestigationTests(unittest.TestCase):
         self.assertEqual(second.action, "RUN_RECOVERY")
         self.assertEqual(telemetry["actual_model"], "test-model")
         self.assertNotEqual(model.chain.contexts[0], model.chain.contexts[1])
+
+    def test_explicit_graph_question_is_separate_planner_context(self):
+        model = _Model([{"action": "COMPLETE", "rationale": "The graph question was answered."}])
+        planner = InvestigationPlanner(model)
+        planner.choose({"current_user_intent": "Which service connects these ports?",
+                        "explicit_investigation_request": "Which service connects these ports?"})
+        self.assertEqual(json.loads(model.chain.contexts[0])["explicit_investigation_request"],
+                         "Which service connects these ports?")
+        self.assertIn("explicit_investigation_request", PLANNER_PROMPT)
+        self.assertIn("when no allowed port", PLANNER_PROMPT)
+        self.assertTrue(_explicit_investigation_needs_observation("Which service is connected?", []))
+        self.assertFalse(_explicit_investigation_needs_observation(
+            "Which service is connected?", [{"observation_id": "obs-1"}]))
+        self.assertFalse(_explicit_investigation_needs_observation(None, []))
 
     def test_langgraph_routes_to_planner_before_and_after_phase4(self):
         state = {"errors": [], "affected_shipment_ids": ["SHIP-1"], "execution_mode": "kg_grounded"}

@@ -566,6 +566,35 @@ def _planner_observation_summaries(observations: list[Record], limit: int = 8) -
     return summaries
 
 
+def _relevant_recovery_constraints(recovery: list[RecoveryRecord]) -> dict[str, list[Record]]:
+    """Expose only user constraints that Phase 4 diagnostics show excluded candidates."""
+    failure_to_field = {
+        "REQUEST_LATEST_ARRIVAL": "latest_arrival",
+        "MAX_ADDITIONAL_MODELED_COST": "max_additional_cost_usd",
+    }
+    relevant: dict[str, list[Record]] = {}
+    for row in recovery:
+        diagnostics = row.search_diagnostics
+        for rejected in diagnostics.get("rejected_candidates", []):
+            if rejected.get("stage") != "REQUEST_PREFERENCES":
+                continue
+            for failure in rejected.get("failure_reasons", []):
+                field_name = failure_to_field.get(failure)
+                if field_name is None:
+                    continue
+                evidence = {"shipment_id": row.shipment_id, "constraint_failure": failure}
+                bucket = relevant.setdefault(field_name, [])
+                if evidence not in bucket:
+                    bucket.append(evidence)
+    return relevant
+
+
+def _explicit_investigation_needs_observation(request: str | None,
+                                              observations: list[Record]) -> bool:
+    """Keep an explicit graph-fact request open until a scoped KG read is recorded."""
+    return bool(request and request.strip()) and not observations
+
+
 def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     """Choose evidence-driven follow-up actions after authoritative Phase 4 results."""
     run = runtime.context
@@ -587,6 +616,11 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     if interpretation is not None:
         user_owned_preferences.update(interpretation.extracted_preferences)
     user_owned_preferences &= {"latest_arrival", "max_additional_cost_usd"}
+    declined_constraints = set(state.get("declined_constraint_revisions", []))
+    user_owned_preferences -= declined_constraints
+    relevant_constraints = {key: value for key, value in
+                            _relevant_recovery_constraints(state.get("recovery", [])).items()
+                            if key not in declined_constraints}
     allowed_shipments = set(state.get("affected_shipment_ids") or [])
     allowed_ports = {event.target_port_id for event in scenario.events if event.target_port_id}
     for observation in observations:
@@ -620,6 +654,7 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             action, telemetry = run.planner.choose({
                 "scenario_revision": 1,
                 "current_user_intent": state.get("investigation_request") or state.get("notice", ""),
+                "explicit_investigation_request": state.get("investigation_request"),
                 "events": [event.model_dump(mode="json") for event in scenario.events],
                 "effective_preferences": state["preferences"].as_dict(),
                 "phase3": {"affected_shipments": len(allowed_shipments),
@@ -632,6 +667,8 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 "allowed_actions": ["inspect_shipment_route", "inspect_connected_services",
                                     "REQUEST_CLARIFICATION", "COMPLETE"],
                 "user_owned_fields": sorted(user_owned_preferences),
+                "phase4_relevant_user_constraints": relevant_constraints,
+                "previously_declined_constraint_revisions": sorted(declined_constraints),
                 "allowed_shipment_ids": sorted(allowed_shipments), "allowed_port_ids": sorted(allowed_ports),
                 "remaining_planner_attempts": run.config.max_planner_attempts - index,
                 "model": getattr(getattr(run.interpreter, "config", None), "model", None),
@@ -661,8 +698,38 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                     raise ValueError("Planner repeated invalid evidence references beyond the repair budget")
                 controller_feedback.append("Rejected action: cite only an ID listed in valid_evidence_refs.")
                 continue
+            scope_error = None
+            if action.action == "INVESTIGATE_KG":
+                if action.tool_name == "inspect_shipment_route":
+                    if action.shipment_id is None or action.shipment_id not in allowed_shipments:
+                        scope_error = "shipment ID is missing or outside allowed_shipment_ids"
+                elif action.tool_name == "inspect_connected_services":
+                    if action.port_id is None or action.port_id not in allowed_ports or action.direction is None:
+                        scope_error = "port ID or direction is missing or outside allowed_port_ids"
+                else:
+                    scope_error = "tool is not allowlisted"
+            if scope_error:
+                action_record["admission"] = "REJECTED_INVALID_TOOL_SCOPE"
+                trace.append(action_record)
+                repairs += 1
+                if repairs > run.config.max_invalid_action_repairs:
+                    raise ValueError("Planner repeatedly supplied an out-of-scope investigation action")
+                controller_feedback.append(
+                    f"Rejected investigation: {scope_error}. Select an in-scope shipment route or provide an allowed port and direction."
+                )
+                continue
             trace.append(action_record)
             if action.action == "COMPLETE":
+                if _explicit_investigation_needs_observation(
+                        state.get("investigation_request"), observations):
+                    trace[-1]["admission"] = "REJECTED_EXPLICIT_INVESTIGATION_UNANSWERED"
+                    repairs += 1
+                    if repairs > run.config.max_invalid_action_repairs:
+                        raise ValueError("Planner attempted to complete an explicit graph investigation without a KG observation")
+                    controller_feedback.append(
+                        "The explicit graph-fact request has no KG observation yet. Use one in-scope read-only investigation before completing."
+                    )
+                    continue
                 if {row.shipment_id for row in state.get("recovery", [])} != allowed_shipments:
                     raise ValueError("Planner completion would omit an affected shipment")
                 trace[-1]["admission"] = "ACCEPTED_ALL_IMPACTED_SHIPMENTS_HAVE_PHASE4_RESULTS"
@@ -673,17 +740,33 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 outcomes_show_gap = any(row.recovery_status != "RECOVERED" for row in state.get("recovery", []))
                 if field not in {"latest_arrival", "max_additional_cost_usd"} or field not in user_fields:
                     raise ValueError("Clarification must target an explicitly supplied user-owned requirement")
+                if field not in relevant_constraints:
+                    trace[-1]["admission"] = "REJECTED_CONSTRAINT_NOT_SHOWN_RELEVANT_BY_PHASE4"
+                    repairs += 1
+                    if repairs > run.config.max_invalid_action_repairs:
+                        raise ValueError("Planner repeatedly requested an irrelevant constraint clarification")
+                    controller_feedback.append("Rejected clarification: Phase 4 did not show that requirement excluding a candidate.")
+                    continue
                 if not outcomes_show_gap or state["phase4_evidence_id"] not in action.evidence_refs:
                     raise ValueError("Clarification requires current Phase 4 evidence of an unresolved recovery outcome")
                 trace[-1]["admission"] = "ACCEPTED_USER_DECISION_REQUIRED"
                 trace[-1]["clarification_field"] = field
+                shipment_ids = sorted({item["shipment_id"] for item in relevant_constraints[field]})
+                if field == "latest_arrival":
+                    question = (f"Phase 4 found replacement candidates for {len(shipment_ids)} affected shipment(s) "
+                                "that violate your latest-arrival requirement. Would you like to revise that "
+                                "requirement? It will remain in force unless you confirm a change.")
+                else:
+                    question = (f"Phase 4 found replacement candidates for {len(shipment_ids)} affected shipment(s) "
+                                "that exceed your additional-cost limit. Would you like to revise that "
+                                "limit? It will remain in force unless you confirm a change.")
                 run.store.write_dynamic("agent", "investigation/post-recovery-trace.json",
                                         {"observations": observations, "decision_trace": trace})
                 return {"investigation_observations": observations, "investigation_trace": trace,
                         "investigation_status": "CLARIFICATION_REQUIRED",
                         "unresolved_fields": [UnresolvedField(
-                            field=f"preferences.{field}", question=action.clarification_question,
-                            kind="MISSING", code="USER_DECISION").model_dump(mode="json")]}
+                            field=f"preferences.{field}", question=question,
+                            kind="MISSING", code="USER_DECISION")]}
             if action.action != "INVESTIGATE_KG":
                 raise ValueError("Only a scoped KG investigation or grounded COMPLETE is legal after Phase 4")
             if investigations >= run.config.max_kg_investigations:
@@ -1098,6 +1181,7 @@ def _request_clarification(state: AgentState, runtime: Runtime[_Run]) -> AgentSt
         "preferences": request.preferences, "explicit_preference_fields": sorted(request.explicit_preference_fields),
         "continuation_mode": "REPLACE_REQUEST", "current_stage": "resume_interpretation", "errors": [], "unresolved_fields": [],
         "affected_shipment_ids": None, "event_ids": [], "session_preference_overrides": {},
+        "declined_constraint_revisions": [],
         "field_provenance": state.get("field_provenance", []), "pending_questions": [],
         "user_turns": [*state.get("user_turns", []), {
             "turn_id": next_turn_id, "request": request.payload(), "created_at": utc_now(),
@@ -1259,6 +1343,14 @@ def _explicit_event_confirmation(reply: str) -> bool:
     if re.search(r"\b(?:no|not|never|didn't|did not|isn't|is not)\b.{0,30}\b(?:confirmed|active|occurred|happened)\b", text):
         return False
     return bool(re.search(r"\b(?:confirmed|is active|are active|was active|did occur|has occurred|is happening|are happening)\b", text))
+
+
+def _declines_user_decision(reply: str) -> bool:
+    normalized = " ".join(reply.casefold().strip().strip(" .,!?:;").split())
+    normalized = re.sub(r"^no[, ]+", "no ", normalized)
+    return normalized in {"no", "no thanks", "no keep the current limit", "keep the current limit",
+                          "keep the existing limit", "keep the original", "do not change it",
+                          "don't change it", "leave the limit unchanged"}
 
 
 def _explicit_canonical_entity_update(state: AgentState, reply: str) -> dict | None:
@@ -1475,6 +1567,25 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
     pending_fields = {(question.event_id, question.field) for question in pending}
     touched: set[tuple[str | None, str]] = set()
     pending_revision = state.get("pending_constraint_revision")
+    decision_fields = {item.field for item in state.get("unresolved_fields", [])
+                       if item.code == "USER_DECISION" and item.field.startswith("preferences.")}
+    if decision_fields and _declines_user_decision(reply):
+        cleared = NoticeInterpretation.model_validate({
+            **interpretation.model_dump(mode="json"),
+            "unresolved_fields": [item.model_dump(mode="json") for item in interpretation.unresolved_fields
+                                  if item.field not in decision_fields],
+            "missing_information": [item.model_dump(mode="json") for item in interpretation.missing_information
+                                    if item.field not in decision_fields],
+            "ambiguous_information": [item.model_dump(mode="json") for item in interpretation.ambiguous_information
+                                      if item.field not in decision_fields],
+        })
+        return {"interpretation": cleared, "pending_constraint_revision": None,
+                "unresolved_fields": [], "clarification_request": [], "pending_questions": [],
+                "investigation_observations": [], "investigation_trace": [],
+                "declined_constraint_revisions": sorted(set(state.get("declined_constraint_revisions", [])) |
+                                                          {field.removeprefix("preferences.")
+                                                           for field in decision_fields}),
+                "current_stage": "revalidate_accumulated_request", "followup_progress": True}
     if pending_revision and proposed.intent == "IRRELEVANT":
         negative_reply = " ".join(reply.casefold().strip().strip(" .,!?:;").split())
         if negative_reply in {"no", "no, keep the original", "keep the original", "keep the current limit", "do not change it"}:
@@ -1948,7 +2059,7 @@ class MaritimeAgent:
             "explicit_preference_fields": sorted(validated.explicit_preference_fields), "session_evidence_refs": [],
             "user_turns": [{"turn_id": turn_id, "request": validated.payload(), "created_at": utc_now()}],
             "initial_notice": validated.notice, "field_provenance": [], "pending_questions": [],
-            "session_preference_overrides": {}, "model_call_history": [],
+            "session_preference_overrides": {}, "declined_constraint_revisions": [], "model_call_history": [],
         }
         run_evidence.write(Artifact.REQUEST, validated.payload())
         try:
