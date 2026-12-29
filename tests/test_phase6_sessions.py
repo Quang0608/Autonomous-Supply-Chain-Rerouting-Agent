@@ -102,6 +102,7 @@ def test_natural_reply_resumes_in_separate_process_without_provider_setup(tmp_pa
         "--session-id", waiting.session_id, "--reply", "The closure is noon to midnight on Jan 2, departures only",
     ], cwd=ROOT, capture_output=True, text=True)
     assert result.returncode in {0, 2}, result.stderr
+    assert result.stdout.strip(), f"returncode={result.returncode}, stderr={result.stderr!r}"
     resumed = json.loads(result.stdout)
     assert resumed["checkpoint"]["validated_scenario"] is not None
     event = resumed["checkpoint"]["validated_scenario"]["events"][0]

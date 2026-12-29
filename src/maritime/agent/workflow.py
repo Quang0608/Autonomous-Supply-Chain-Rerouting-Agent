@@ -365,10 +365,13 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                     "unresolved_fields": [item.model_dump(mode="json") for item in unresolved],
                 })
                 return result
-        unsupported_conditions = unexplained_conditions(
+        all_conditions = unexplained_conditions(
             interpretation,
             [condition for event in interpretation.events for condition in event.unsupported_conditions],
         )
+        unsupported_conditions, information_requests = _separate_unrepresented_information_requests(
+            all_conditions, state.get("investigation_request"))
+        result["unrepresented_information_requests"] = information_requests
         if unsupported_conditions:
             result["errors"] = [run.error(
                 "validate_event", "UNSUPPORTED_EVENT_TYPE", "The notice includes unsupported operational conditions.",
@@ -461,6 +464,7 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 "effective_preferences": result.get("preferences", state["preferences"]).as_dict(),
                 "unresolved_fields": [item.model_dump(mode="json") for item in unresolved_rows],
                 "unsupported_conditions": unsupported_conditions,
+                "unrepresented_information_requests": result.get("unrepresented_information_requests", []),
                 "assistant_directed_instructions": interpretation.assistant_directed_instructions,
                 "semantic_verification": [item.model_dump(mode="json") for item in verifications],
                 "execution_readiness": readiness,
@@ -556,12 +560,14 @@ def _planner_observation_summaries(observations: list[Record], limit: int = 8) -
         elif row.get("tool_name") == "inspect_connected_services" and isinstance(facts, list):
             compact_facts = [{key: service.get(key) for key in
                               ("service_id", "origin_port_id", "destination_port_id",
-                               "departure_frequency_days", "transit_days", "min_transfer_hours")}
+                               "departure_frequency_days", "transit_days", "min_transfer_hours",
+                               "cost_per_teu_usd", "capacity_teu", "cargo_classes")}
                              for service in facts[:24]]
         else:
             compact_facts = facts if isinstance(facts, (str, int, float, bool, type(None))) else {}
         summaries.append({key: row.get(key) for key in
-                          ("observation_id", "tool_name", "status", "completeness", "scope", "missing_fields")}
+                          ("observation_id", "tool_name", "status", "completeness", "scope", "missing_fields",
+                           "capability_limits", "evidence_basis")}
                          | {"facts": compact_facts,
                             "limits": {"truncated": row.get("limits", {}).get("truncated", False)}})
     return summaries
@@ -762,14 +768,39 @@ def _investigation_request_assessment(request: str | None, observations: list[Re
         else:
             continue
         missing = " ".join(str(value).casefold() for value in row.get("missing_fields", []))
-        modeled_limitation_covers_request = ((not schedule_question or "schedule" in missing)
-                                             and (not capacity_question or "capacity" in missing))
+        capabilities = row.get("capability_limits", {})
+        modeled_limitation_covers_request = (
+            (not schedule_question or "schedule" in missing
+             or capabilities.get("actual_next_carrier_sailing") == "NOT_REPRESENTED")
+            and (not capacity_question or "capacity" in missing
+                 or capabilities.get("real_time_residual_carrier_capacity") == "NOT_REPRESENTED")
+        )
         if relevant and complete and status in {"OK", "EMPTY"} and topical and modeled_limitation_covers_request:
             relevant_successes.append(row.get("observation_id"))
     answered = bool(relevant_successes)
     return {"required": True, "answered": answered,
             "reason": "RELEVANT_COMPLETE_OBSERVATION" if answered else "RELEVANT_EVIDENCE_NOT_ESTABLISHED",
             "supporting_observation_ids": relevant_successes}
+
+
+def _separate_unrepresented_information_requests(conditions: list[str], request: str | None
+                                                 ) -> tuple[list[str], list[str]]:
+    """Keep information availability questions separate from unsupported operations."""
+    text = (request or "").casefold()
+    aliases = {
+        "actual_next_carrier_sailing": ("actual next sailing", "actual next carrier sailing",
+                                         "next actual sailing", "sailing time", "departure time", "schedule"),
+        "real_time_residual_carrier_capacity": ("residual capacity", "real-time capacity",
+                                                 "live capacity", "carrier capacity", "capacity available"),
+    }
+    remaining, information = [], []
+    for condition in conditions:
+        lowered = condition.casefold()
+        key = next((name for name, phrases in aliases.items()
+                    if any(phrase in lowered for phrase in phrases)
+                    and any(phrase in text for phrase in phrases)), None)
+        (information if key else remaining).append(condition)
+    return remaining, information
 
 
 def _investigation_targets(scope: Record, attempted: set[str]) -> list[Record]:
@@ -867,8 +898,9 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     result = run.enter("diagnose_recovery")
     if result.get("errors") or run.config.execution_mode != "kg_grounded":
         return result
-    from .investigation import (InvestigationPlanner, PlannerInvocationError, action_fingerprint,
-                                inspect_connected, inspect_route, validate_action_arguments)
+    from .investigation import (KG_DATA_CAPABILITIES, InvestigationPlanner, PlannerInvocationError,
+                                action_fingerprint, inspect_connected, inspect_route,
+                                validate_action_arguments)
     if run.planner is None:
         if not hasattr(run.interpreter, "_model"):
             return {"errors": [AgentError(code="KG_PLANNER_UNAVAILABLE", stage="diagnose_recovery",
@@ -938,6 +970,7 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 "scenario_revision": 1,
                 "current_user_intent": state.get("investigation_request") or state.get("notice", ""),
                 "explicit_investigation_request": state.get("investigation_request"),
+                "kg_data_capabilities": KG_DATA_CAPABILITIES,
                 "investigation_request_status": request_status,
                 "events": [event.model_dump(mode="json") for event in scenario.events],
                 "effective_preferences": state["preferences"].as_dict(),
@@ -1177,8 +1210,9 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     if run.config.backend != "neo4j" or not hasattr(run.interpreter, "_model"):
         return {"errors": [AgentError(code="KG_PLANNER_UNAVAILABLE", stage="investigate_kg",
                                       message="KG-grounded mode requires the configured structured LLM and Neo4j.")]}
-    from .investigation import (InvestigationPlanner, PlannerInvocationError, action_fingerprint,
-                                inspect_connected, inspect_route, validate_action_arguments)
+    from .investigation import (KG_DATA_CAPABILITIES, InvestigationPlanner, PlannerInvocationError,
+                                action_fingerprint, inspect_connected, inspect_route,
+                                validate_action_arguments)
     if run.planner is None:
         run.planner = InvestigationPlanner(run.interpreter._model)
     observations = list(state.get("investigation_observations", []))
@@ -1208,6 +1242,7 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 "scenario_revision": 1, "events": [event.model_dump(mode="json") for event in scenario.events],
                 "current_user_intent": state.get("investigation_request") or state.get("notice", ""),
                 "explicit_investigation_request": state.get("investigation_request"),
+                "kg_data_capabilities": KG_DATA_CAPABILITIES,
                 "effective_preferences": state["preferences"].as_dict(),
                 "verified_scope": scope_context,
                 "phase3": {"affected_shipments": len(state.get("impacts", [])),
@@ -1378,10 +1413,12 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
                  else [item.question for item in state["unresolved_fields"]])
     summary = "More information is required before impact analysis."
     interpretation = state.get("interpretation")
-    unsupported = unexplained_conditions(
+    all_conditions = unexplained_conditions(
         interpretation,
         [condition for event in interpretation.events for condition in event.unsupported_conditions],
     ) if interpretation is not None else []
+    unsupported, unrepresented = _separate_unrepresented_information_requests(
+        all_conditions, state.get("investigation_request"))
     if status == "FAILED" and unsupported:
         descriptions = "; ".join(dict.fromkeys(unsupported))
         summary = ("I identified supported disruption events, but cannot evaluate these additional "
@@ -1407,6 +1444,16 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
             summary = "Affected shipments by recovery status: " + ", ".join(
                 f"{key} ({value})" for key, value in sorted(counts.items())
             ) + "."
+            declined = set(state.get("declined_constraint_revisions", []))
+            if declined and all(row.recovery_status == "NO_FEASIBLE_ROUTE" for row in recovery):
+                if "max_additional_cost_usd" in declined:
+                    value = state["preferences"].max_additional_cost_usd
+                    preserved = "unspecified" if value is None else f"${value:,.2f}"
+                    summary = (f"No feasible route was found for {len(recovery)} affected shipment(s) "
+                               f"within the declared search scope under the preserved additional-cost limit of {preserved}.")
+                elif "latest_arrival" in declined:
+                    summary = (f"No feasible route was found for {len(recovery)} affected shipment(s) "
+                               "within the declared search scope under the preserved latest-arrival requirement.")
     kg_observations = state.get("investigation_observations", []) if run.config.execution_mode == "kg_grounded" else []
     kg_claims = []
     kg_summaries = []
@@ -1427,15 +1474,21 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
         elif observation.get("tool_name") == "inspect_connected_services":
             services = facts if isinstance(facts, list) else []
             ids = [row.get("service_id") for row in services if row.get("service_id")]
+            modeled = [{key: row.get(key) for key in ("service_id", "departure_frequency_days", "transit_days",
+                                                        "cost_per_teu_usd", "capacity_teu") if key in row}
+                       for row in services[:6]]
             kg_summaries.append(
                 f"KG connection inspection at {observation.get('scope', {}).get('port_id')} "
                 f"returned {len(services)} modeled service connection(s) ({', '.join(ids[:6]) or 'none'}); "
-                "real-world schedules and residual capacity are not represented."
+                f"modeled attributes where available: {json.dumps(modeled, separators=(',', ':'))}; "
+                "actual next sailing times and real-time residual capacity are not represented."
             )
             summary_facts = {"scope": observation.get("scope"), "service_count": len(services),
-                             "service_ids": ids[:16], "status": observation.get("status"),
+                             "service_ids": ids[:16], "modeled_service_attributes": modeled,
+                             "status": observation.get("status"),
                              "completeness": observation.get("completeness"),
-                             "missing_fields": observation.get("missing_fields", [])}
+                             "missing_fields": observation.get("missing_fields", []),
+                             "capability_limits": observation.get("capability_limits", {})}
         else:
             continue
         if reference is not None:
@@ -1446,6 +1499,18 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
     limitations = []
     if unsupported:
         limitations.append("The system cannot evaluate all operational conditions in this notice.")
+    if unrepresented:
+        limitations.append(
+            "Actual next carrier sailing times and real-time residual carrier capacity are not represented in the current KG."
+        )
+    if any((row.get("capability_limits") or {}).get("actual_next_carrier_sailing") == "NOT_REPRESENTED"
+           or (row.get("capability_limits") or {}).get("real_time_residual_carrier_capacity") == "NOT_REPRESENTED"
+           for row in state.get("investigation_observations", [])):
+        capability_note = (
+            "Actual next carrier sailing times and real-time residual carrier capacity are not represented in the current KG."
+        )
+        if capability_note not in limitations:
+            limitations.append(capability_note)
     if run.interpreter.mode == "MOCK_STRUCTURED_INPUT":
         limitations.append("This development run used pre-supplied structured interpretation.")
     if any(row.decision == "REPORT_SEARCH_INCONCLUSIVE" for row in recovery):
@@ -1462,13 +1527,33 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
         telemetry = "AVAILABLE" if (
             run.model_call.get("status") == "SUCCEEDED" and run.model_call.get("usage_metadata") is not None
         ) else "PARTIAL"
+    prior_response = state.get("final_response")
+    if isinstance(prior_response, dict):
+        try:
+            prior_response = AgentResponse.model_validate(prior_response)
+        except Exception:
+            prior_response = None
+    prior_execution = prior_response.execution if prior_response else None
+    engine_executions = dict(prior_execution.engine_executions) if prior_execution else {}
+    engine_executions.update(run.engine_executions)
+    prior_nodes = [NodeTransition.model_validate(item.model_dump(mode="json")
+                    if hasattr(item, "model_dump") else item)
+                   for item in (prior_execution.nodes if prior_execution else [])]
+    prior_tool_calls = [ToolCall.model_validate(item.model_dump(mode="json")
+                        if hasattr(item, "model_dump") else item)
+                        for item in (prior_execution.tool_calls if prior_execution else [])]
     execution = ExecutionMetadata(
         run_id=state["run_id"], request_id=state["request_id"], status=status,
-        interpreter=run.interpreter.identity, interpretation_mode=run.interpreter.mode,
+        interpreter=(prior_execution.interpreter if prior_execution else run.interpreter.identity),
+        interpretation_mode=(prior_execution.interpretation_mode if prior_execution else run.interpreter.mode),
         repository_backend=run.config.backend, dataset_identity=run.store.dataset_identity,
-        policy_sha256=run.store.policy_sha256, started_at=run.started_at, ended_at=utc_now(),
-        elapsed_seconds=perf_counter() - run.started_tick, nodes=run.nodes, tool_calls=run.tool_calls,
-        engine_executions=run.engine_executions,
+        policy_sha256=run.store.policy_sha256,
+        started_at=prior_execution.started_at if prior_execution else run.started_at, ended_at=utc_now(),
+        elapsed_seconds=(prior_execution.elapsed_seconds if prior_execution else 0.0)
+                        + perf_counter() - run.started_tick,
+        nodes=[*prior_nodes, *run.nodes],
+        tool_calls=[*prior_tool_calls, *run.tool_calls],
+        engine_executions=engine_executions,
         model_call=({"status": "SESSION_CALLS", "calls": state.get("model_call_history", [])}
                     if state.get("session_id") else run.model_call),
         llm_telemetry=telemetry,
@@ -1487,12 +1572,18 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
         affected_shipment_ids=membership, impacts=state.get("impacts", []),
         impact_summary=state.get("impact_summary"), recovery=recovery, recovery_summary=state.get("recovery_summary"),
         claims=[*state.get("claims", []), *kg_claims], summary=summary, limitations=limitations,
-        execution=execution, errors=errors, evidence_refs=run.store.refs.copy(),
+        execution=execution, errors=errors,
+        evidence_refs=list({ref.evidence_id: ref for ref in
+                            [*(EvidenceRef.model_validate(item.model_dump(mode="json")
+                              if hasattr(item, "model_dump") else item)
+                              for item in state.get("session_evidence_refs", [])),
+                             *(EvidenceRef.model_validate(item.model_dump(mode="json"))
+                               for item in run.store.refs)]}.values()),
     )
     ref = run.store.write(Artifact.RESPONSE, response.model_dump(mode="json"))
     run.store.finish()
     result.update(execution_status=status, clarification_request=questions,
-                  errors=errors, final_response=AgentResponse.model_validate(run.store.read(ref)),
+        errors=errors, final_response=AgentResponse.model_validate(run.store.read(ref)),
                   session_evidence_refs=[*state.get("session_evidence_refs", []), *run.store.refs])
     return result
 
@@ -1710,9 +1801,14 @@ def _explicit_event_confirmation(reply: str) -> bool:
 def _declines_user_decision(reply: str) -> bool:
     normalized = " ".join(reply.casefold().strip().strip(" .,!?:;").split())
     normalized = re.sub(r"^no[, ]+", "no ", normalized)
-    return normalized in {"no", "no thanks", "no keep the current limit", "keep the current limit",
-                          "keep the existing limit", "keep the original", "do not change it",
-                          "don't change it", "leave the limit unchanged"}
+    if normalized in {"no", "no thanks"}:
+        return True
+    normalized = re.sub(r"^no (?:thanks[, ]*)?", "", normalized)
+    normalized = re.sub(r"\bthe\s+", "", normalized)
+    return normalized in {"keep current limit", "keep existing limit",
+                          "keep original", "do not change it", "don't change it",
+                          "leave limit unchanged", "leave it unchanged", "keep it as is",
+                          "keep current requirement", "keep existing requirement"}
 
 
 def _explicit_canonical_entity_update(state: AgentState, reply: str) -> dict | None:
@@ -1847,8 +1943,15 @@ def _interpret_followup(state: AgentState, runtime: Runtime[_Run]) -> AgentState
         context = _followup_context(state, reply, run.config.max_followup_context_bytes)
         with run.tool_call("interpret_followup", Artifact.FOLLOWUP_INPUT, context,
                            "FOLLOWUP_INTERPRETER_FAILURE", "Clarification reply could not be interpreted safely.") as call:
-            proposed = _fast_followup(state, reply)
-            telemetry = {"status": "NOT_REQUIRED", "attempts": [], "attempt_count": 0} if proposed else None
+            decision_fields = {item.field for item in state.get("unresolved_fields", [])
+                               if item.code == "USER_DECISION" and item.field.startswith("preferences.")}
+            if decision_fields and _declines_user_decision(reply):
+                proposed = FollowUpInterpretation(intent="IRRELEVANT")
+                telemetry = {"status": "NOT_REQUIRED", "disposition": "DETERMINISTIC_EXPLICIT_DECLINE",
+                             "attempts": [], "attempt_count": 0}
+            else:
+                proposed = _fast_followup(state, reply)
+                telemetry = {"status": "NOT_REQUIRED", "attempts": [], "attempt_count": 0} if proposed else None
             if proposed is None:
                 try:
                     if run.followup_interpreter is None:
@@ -1941,13 +2044,36 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
             "ambiguous_information": [item.model_dump(mode="json") for item in interpretation.ambiguous_information
                                       if item.field not in decision_fields],
         })
+        declined_fields = {field.removeprefix("preferences.") for field in decision_fields}
+        affected_ids = set(state.get("affected_shipment_ids") or [])
+        recovery_ids = {row.shipment_id for row in state.get("recovery", [])}
+        current_results = bool(state.get("validated_scenario") and state.get("phase3_evidence_id")
+                               and state.get("phase4_evidence_id") and affected_ids
+                               and recovery_ids == affected_ids
+                               and not state.get("errors"))
+        questions = [question for question in state.get("pending_questions", [])
+                     if question.field in decision_fields]
+        reply_turn = (state.get("user_turns") or [{}])[-1]
+        decisions = [{
+            "field": field,
+            "decision": "DECLINED_CHANGE",
+            "question_ids": sorted(question.question_id for question in questions
+                                    if question.field == f"preferences.{field}"),
+            "question_texts": [question.question for question in questions
+                               if question.field == f"preferences.{field}"],
+            "reply_turn_id": reply_turn.get("turn_id"),
+            "reply": reply,
+            "preserved_value": state["preferences"].as_dict().get(field),
+            "phase4_evidence_id": state.get("phase4_evidence_id"),
+        } for field in sorted(declined_fields)]
         return {"interpretation": cleared, "pending_constraint_revision": None,
                 "unresolved_fields": [], "clarification_request": [], "pending_questions": [],
-                "investigation_observations": [], "investigation_trace": [],
+                "user_decision_history": [*state.get("user_decision_history", []), *decisions],
+                "decision_terminal_ready": current_results,
                 "declined_constraint_revisions": sorted(set(state.get("declined_constraint_revisions", [])) |
-                                                          {field.removeprefix("preferences.")
-                                                           for field in decision_fields}),
-                "current_stage": "revalidate_accumulated_request", "followup_progress": True}
+                                                          declined_fields),
+                "current_stage": ("finalize_declined_decision" if current_results
+                                  else "revalidate_accumulated_request"), "followup_progress": True}
     if pending_revision and proposed.intent == "IRRELEVANT":
         negative_reply = " ".join(reply.casefold().strip().strip(" .,!?:;").split())
         if negative_reply in {"no", "no, keep the original", "keep the original", "keep the current limit", "do not change it"}:
@@ -2187,8 +2313,10 @@ def _after_followup(state: AgentState) -> Literal["handle_failure", "apply_follo
     return "handle_failure" if state.get("errors") else "apply_followup_updates"
 
 
-def _after_followup_updates(state: AgentState) -> Literal["handle_failure", "validate_event"]:
-    return "handle_failure" if state.get("errors") else "validate_event"
+def _after_followup_updates(state: AgentState) -> Literal["handle_failure", "validate_event", "finalize_response"]:
+    if state.get("errors"):
+        return "handle_failure"
+    return "finalize_response" if state.get("decision_terminal_ready") else "validate_event"
 
 
 def _after_impact(state: AgentState) -> Literal["handle_failure", "finalize_response", "investigate_kg", "compute_recovery"]:
@@ -2232,7 +2360,9 @@ def _compile_graph(checkpointer=None):
     graph.add_edge("save_clarification", "request_clarification")
     graph.add_conditional_edges("request_clarification", _after_clarification)
     graph.add_conditional_edges("interpret_followup", _after_followup)
-    graph.add_conditional_edges("apply_followup_updates", _after_followup_updates)
+    graph.add_conditional_edges("apply_followup_updates", _after_followup_updates,
+                                {"handle_failure": "handle_failure", "validate_event": "validate_event",
+                                 "finalize_response": "finalize_response"})
     graph.add_conditional_edges("analyze_impact", _after_impact)
     graph.add_conditional_edges("investigate_kg", _after_investigation)
     graph.add_conditional_edges("compute_recovery", _after_recovery)
@@ -2365,11 +2495,13 @@ class MaritimeAgent:
         checkpoint = serializable({key: values[key] for key in (
             "session_id", "turn_id", "input_fingerprint", "run_id", "request_id", "notice", "investigation_request", "current_stage", "interpretation",
             "validated_scenario", "unresolved_fields", "preferences", "affected_shipment_ids", "impacts",
-            "recovery", "errors", "session_evidence_refs", "final_response", "user_turns",
+            "phase3_evidence_id", "phase4_evidence_id", "recovery", "recovery_summary", "claims",
+            "errors", "session_evidence_refs", "final_response", "user_turns",
             "pending_questions", "event_ids", "field_provenance", "model_call_history",
             "investigation_observations", "investigation_trace", "investigation_status",
             "investigation_scope_context", "investigation_scope_evidence_id",
-            "investigation_request_status", "investigation_limitation",
+            "investigation_request_status", "investigation_limitation", "declined_constraint_revisions",
+            "user_decision_history", "decision_terminal_ready",
         ) if key in values})
         pending = None
         if snapshot.tasks:

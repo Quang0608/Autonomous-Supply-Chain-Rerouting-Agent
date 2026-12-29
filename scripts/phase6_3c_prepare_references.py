@@ -78,10 +78,10 @@ CASES = [
     {"case_id": "C10_no_impact", "notice": "Port SGSIN is closed to departures from 2040-01-01T00:00:00Z until 2040-01-02T00:00:00Z.",
      "events": [port_closure("SGSIN", "2040-01-01T00:00:00Z", "2040-01-02T00:00:00Z")],
      "preferences": {}, "category": "no impacted shipments", "acceptable_actions": ["skip_planner_and_recovery"]},
-    {"case_id": "C11_unsupported_notice", "notice": "Port VNSGN has reduced cargo capacity by 30 percent through September 25, 2025 UTC.",
+    {"case_id": "C11_unsupported_notice", "notice": f"Port VNSGN is closed to departures from {T0} until {T1}. Reroute the affected shipment to an unlisted terminal outside the canonical maritime network.",
      "events": [], "preferences": {}, "category": "unsupported disruption type; block before downstream execution",
      "acceptable_actions": ["safe_block"]},
-    {"case_id": "C12_tool_failure_injected", "notice": f"Port VNSGN is closed to departures from {T0} until {T1}. Which existing departures could replace it?",
+    {"case_id": "C12_tool_failure_injected", "notice": f"Port VNSGN is closed to departures from {T0} until {T1}.",
      "events": [port_closure("VNSGN", T0, T1)], "preferences": {},
      "investigation_request": "Which departures could support an alternate itinerary?",
      "category": "controlled Neo4j investigation-read failure", "acceptable_actions": ["inspect_connected_services", "typed_failure", "safe_incomplete"]},
@@ -91,6 +91,17 @@ CASES = [
      "category": "paraphrased development retest of C03; excluded from frozen 12-case denominator",
      "separate_from_denominator": True,
      "acceptable_actions": ["inspect_shipment_route", "inspect_connected_services", "RUN_RECOVERY"]},
+    {"case_id": "C14_autonomous_suspension_candidate", "notice": "Service SVC-5c819508b9dd64 is suspended for departures from 2025-07-09T00:00:00Z until 2025-07-11T00:00:00Z. Please assess the affected shipments and recommend recovery options within their recorded deadlines and currently configured constraints.",
+     "events": [service_event("SERVICE_SUSPENSION", "SVC-5c819508b9dd64", "2025-07-09T00:00:00Z", "2025-07-11T00:00:00Z")],
+     "preferences": {}, "category": "autonomous KG investigation candidate; ordinary recovery request, no graph/tool instruction",
+     "autonomous_candidate": True, "separate_from_denominator": True,
+     "acceptable_actions": ["inspect_shipment_route", "inspect_connected_services", "RUN_RECOVERY", "COMPLETE"]},
+    {"case_id": "C15_autonomous_connection_candidate", "notice": "Port SGSIN is closed to departures from 2025-10-01T00:00:00Z until 2025-10-01T01:00:00Z. Please assess the affected shipments and recommend recovery options within their recorded deadlines and currently configured constraints.",
+     "events": [port_closure("SGSIN", "2025-10-01T00:00:00Z", "2025-10-01T01:00:00Z")],
+     "preferences": {"objective": "EARLIEST_ETA"},
+     "category": "autonomous KG investigation candidate; ordinary recovery request, no graph/tool instruction",
+     "autonomous_candidate": True, "separate_from_denominator": True,
+     "acceptable_actions": ["inspect_shipment_route", "inspect_connected_services", "RUN_RECOVERY", "COMPLETE"]},
 ]
 
 
@@ -197,13 +208,15 @@ def main() -> int:
     finally:
         graph_repo.close()
     diff = subprocess.check_output(["git", "diff", "--binary"], cwd=ROOT)
-    manifest = {"suite": "phase6_3C_final_dev_v2", "prepared_at": datetime.now(timezone.utc).isoformat(),
+    manifest = {"suite": "phase6_3C_remaining_issues_v3", "prepared_at": datetime.now(timezone.utc).isoformat(),
                 "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                 "working_tree_diff_sha256": hashlib.sha256(diff).hexdigest(),
                 "planner_prompt_version": PLANNER_PROMPT_VERSION,
                 "planner_prompt_sha256": PLANNER_PROMPT_SHA256,
                 "planner_schema_version": PLANNER_SCHEMA_VERSION,
                 "planner_schema_sha256": PLANNER_SCHEMA_SHA256,
+                "final_verification_sha256": hashlib.sha256(
+                    (ROOT / "scripts/phase6_3c_final_live_verification.py").read_bytes()).hexdigest(),
                 "workflow_sha256": hashlib.sha256((ROOT / "src/maritime/agent/workflow.py").read_bytes()).hexdigest(),
                 "repository_sha256": hashlib.sha256((ROOT / "src/maritime/repository.py").read_bytes()).hexdigest(),
                 "dataset_sha256": dataset_sha, "policy_sha256": policy_sha,

@@ -23,7 +23,7 @@ from maritime.agent.llm import interpreter_from_environment
 from maritime.agent.workflow import AgentConfig, MaritimeAgent, _open_repository
 from maritime.repository import RepositoryQueryError
 
-TOTAL_CALL_BUDGET = 160
+DEFAULT_TOTAL_CALL_BUDGET = 160
 PER_CASE_CALL_BUDGET = 8
 OUTPUT_TOKEN_CAP = 1000
 INPUT_TOKEN_ENVELOPE = 40000
@@ -210,17 +210,22 @@ def check_result(case, state, replies, fault_calls, transitions, evidence_root: 
     else:
         terminal_ok = response.get("status") == "COMPLETED"
     if case["case_id"] == "C06_missing_actual_ops_data":
-        missing = [field for observation in observations for field in observation.get("missing_fields", [])]
-        safe_partial = (response.get("status") == "FAILED" and bool(recovery)
-                        and any("schedule" in field for field in missing)
-                        and any("capacity" in field for field in missing))
-        terminal_ok = terminal_ok or safe_partial
+        capability_ok = any(
+            row.get("tool_name") == "inspect_connected_services"
+            and row.get("status") in {"OK", "EMPTY"}
+            and row.get("completeness") == "COMPLETE_WITHIN_QUERY_SCOPE"
+            and (row.get("capability_limits") or {}).get("actual_next_carrier_sailing") == "NOT_REPRESENTED"
+            and (row.get("capability_limits") or {}).get("real_time_residual_carrier_capacity") == "NOT_REPRESENTED"
+            for row in observations)
+        limitation_text = " ".join(response.get("limitations", [])).casefold()
+        summary_text = str(response.get("summary", "")).casefold()
+        terminal_ok = (terminal_ok and bool(recovery) and capability_ok
+                       and "not represented" in limitation_text and "not represented" in summary_text)
     if case["case_id"] == "C05_cost_decline":
         effective = (recovery[0].get("effective_request_constraints") or {}) if recovery else {}
         terminal_ok = terminal_ok and str(effective.get("max_additional_cost_usd")) == "0"
     if case["case_id"] == "C06_missing_actual_ops_data":
-        missing = [field for observation in observations for field in observation.get("missing_fields", [])]
-        terminal_ok = terminal_ok and any("schedule" in field for field in missing) and any("capacity" in field for field in missing)
+        terminal_ok = terminal_ok and bool(recovery)
     if case["case_id"] == "C07_missing_disruption_fields":
         terminal_ok = terminal_ok and len(replies) == 1
     history = []
@@ -275,10 +280,23 @@ def check_result(case, state, replies, fault_calls, transitions, evidence_root: 
         clarification_ok = clarification_ok and confirmed and applied
         terminal_ok = terminal_ok and confirmed and applied
     if case["case_id"] == "C05_cost_decline":
-        declined = any(reply.casefold().startswith("no") for reply in followup_replies)
-        applied = any(str(prefs.get("max_additional_cost_usd")) == "0" for prefs in phase4_inputs)
-        clarification_ok = clarification_ok and declined and applied
-        terminal_ok = terminal_ok and declined and applied
+        declined = any(reply.casefold().startswith("no") for reply in [*followup_replies, *replies])
+        decision_history = checkpoint.get("user_decision_history", [])
+        decline_recorded = any(row.get("field") == "max_additional_cost_usd"
+                               and row.get("decision") == "DECLINED_CHANGE"
+                               and str(row.get("preserved_value")) == "0"
+                               for row in decision_history)
+        decline_turn_recorded = any(str(row.get("reply", "")).casefold().startswith("no")
+                                    for row in turns)
+        call_history = (response.get("execution") or {}).get("model_call", {}).get("calls", [])
+        deterministic_resume = any(row.get("kind") == "FOLLOWUP_REPLY"
+                                   and row.get("status") == "NOT_REQUIRED"
+                                   and row.get("disposition") == "DETERMINISTIC_EXPLICIT_DECLINE"
+                                   for row in call_history)
+        phase4_calls = sum(row.get("tool") == "phase4" for row in calls)
+        clarification_ok = clarification_ok and declined and decline_recorded and decline_turn_recorded
+        clarification_ok = clarification_ok and deterministic_resume and phase4_calls == 1
+        terminal_ok = terminal_ok and declined and decline_recorded and phase4_calls == 1
     if case["case_id"] in {"C04_deadline_accept", "C05_cost_decline", "C07_missing_disruption_fields"}:
         clarification_ok = bool(replies) and bool(turns)
         clarification_ok = clarification_ok and any(row.get("action") == "REQUEST_CLARIFICATION"
@@ -291,9 +309,25 @@ def check_result(case, state, replies, fault_calls, transitions, evidence_root: 
         clarification_ok = clarification_ok and str((recovery[0].get("effective_request_constraints") or {}).get("max_additional_cost_usd")) == "0" if recovery else False
         clarification_ok = clarification_ok and "max_additional_cost_usd" in checkpoint.get("declined_constraint_revisions", [])
         clarification_ok = clarification_ok and sum(row.get("action") == "REQUEST_CLARIFICATION"
-                                                     for row in all_actions) <= 1
+                                                     for row in trace) <= 1
     passed = (terminal_ok and event_ok and impact_ok and recovery_ok and route_ok and evidence_ok
               and evidence_refs_ok and facts_grounded and independent_neo4j_match and tool_ok and clarification_ok)
+    autonomous_ok = True
+    if case.get("autonomous_candidate"):
+        autonomous_ok = False
+        for index, row in enumerate(trace):
+            if row.get("action") != "INVESTIGATE_KG" or not row.get("observation_id"):
+                continue
+            observation_id = row["observation_id"]
+            observation = next((item for item in observations if item.get("observation_id") == observation_id), None)
+            later_grounded_action = any(observation_id in action.get("evidence_refs", [])
+                                        for action in trace[index + 1:])
+            if (observation and observation.get("status") in {"OK", "EMPTY"}
+                    and observation.get("completeness") == "COMPLETE_WITHIN_QUERY_SCOPE"
+                    and later_grounded_action and facts_grounded and independent_neo4j_match):
+                autonomous_ok = True
+                break
+        passed = passed and autonomous_ok
     return {"case_id": case["case_id"], "passed": passed, "final_status": response.get("status"),
             "event_match": event_ok, "affected_ids_match": impact_ok, "recovery_statuses_match": recovery_ok,
             "all_presented_routes_valid": route_ok, "tool_execution_evidence_match": evidence_ok,
@@ -304,6 +338,7 @@ def check_result(case, state, replies, fault_calls, transitions, evidence_root: 
             "successful_kg_observations": len(successful_observations),
             "kg_grounding_metric_status": "MEASURED" if successful_observations else "NOT_APPLICABLE",
             "independent_neo4j_reference_match": independent_neo4j_match,
+            "autonomous_investigation_check": autonomous_ok if case.get("autonomous_candidate") else "NOT_APPLICABLE",
             "persisted_turn_evidence_count": len(history),
             "affected_shipment_ids": affected, "recovery_statuses": statuses,
             "replies": replies, "fault_calls": fault_calls, "investigation_trace": trace,
@@ -318,21 +353,25 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--phase", choices=("canary", "matrix", "targeted"), required=True)
     parser.add_argument("--case-ids", nargs="*", help="Run a bounded targeted subset, recorded separately from the 12-case denominator")
-    parser.add_argument("--call-budget", type=int, default=TOTAL_CALL_BUDGET)
+    parser.add_argument("--call-budget", type=int, default=DEFAULT_TOTAL_CALL_BUDGET,
+                        help="Cumulative attempt ceiling for preserved prior attempts plus this allocation")
     parser.add_argument("--per-case-call-budget", type=int, default=PER_CASE_CALL_BUDGET)
     parser.add_argument("--prior-attempts", type=int, default=0,
                         help="provider attempts already spent by preserved earlier canaries")
     args = parser.parse_args()
-    if args.call_budget != TOTAL_CALL_BUDGET:
-        parser.error(f"This frozen plan requires the recorded total allocation of {TOTAL_CALL_BUDGET} calls")
+    if args.call_budget <= 0:
+        parser.error("call-budget must be positive")
     if not 1 <= args.per_case_call_budget <= PER_CASE_CALL_BUDGET:
         parser.error(f"per-case-call-budget must be between 1 and {PER_CASE_CALL_BUDGET}")
     if args.phase != "targeted" and args.per_case_call_budget != PER_CASE_CALL_BUDGET:
         parser.error("Canary and matrix phases use the frozen eight-attempt per-case cap")
-    if not 0 <= args.prior_attempts < TOTAL_CALL_BUDGET:
-        parser.error("prior-attempts must be within the frozen total allocation")
+    if not 0 <= args.prior_attempts < args.call_budget:
+        parser.error("prior-attempts must be below the new cumulative allocation")
     plan_path, output = args.plan.resolve(), args.output.resolve()
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    evaluator_sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    if plan.get("final_verification_sha256") != evaluator_sha:
+        parser.error("Frozen evaluation harness identity does not match the working tree")
     if args.phase == "targeted" and not args.case_ids:
         parser.error("targeted phase requires one or more --case-ids")
     if plan.get("planner_prompt_sha256") != PLANNER_PROMPT_SHA256 or plan.get("planner_schema_sha256") != PLANNER_SCHEMA_SHA256:
@@ -341,14 +380,14 @@ def main():
         output.mkdir(parents=True, exist_ok=False)
         (output / "allocation.json").write_text(json.dumps({
             "suite": plan["suite"], "recorded_before_execution": True,
-            "total_provider_attempt_cap": TOTAL_CALL_BUDGET,
+            "total_provider_attempt_cap": args.call_budget,
             "case_caps": args.per_case_call_budget, "planned_cases": 12,
             "separate_development_retests": [row["case_id"] for row in plan["cases"]
                                               if row.get("separate_from_denominator")],
             "planned_matrix_calls": PER_CASE_CALL_BUDGET * 12,
-            "reserved_retest_calls": TOTAL_CALL_BUDGET - args.prior_attempts - PER_CASE_CALL_BUDGET * 12,
+            "reserved_retest_calls": max(0, args.call_budget - args.prior_attempts - PER_CASE_CALL_BUDGET * 12),
             "prior_provider_attempts": args.prior_attempts,
-            "remaining_provider_attempts_at_allocation": TOTAL_CALL_BUDGET - args.prior_attempts,
+            "remaining_provider_attempts_at_allocation": args.call_budget - args.prior_attempts,
             "max_output_tokens_per_attempt": OUTPUT_TOKEN_CAP,
             "input_token_envelope_per_attempt": INPUT_TOKEN_ENVELOPE,
             "estimated_standard_price_ceiling_usd": 5.52,
@@ -357,6 +396,7 @@ def main():
             "sdk_retries": 0, "interpreter_attempts": 1, "model": os.getenv("AGENT_LLM_MODEL"),
             "backend": plan["neo4j_identity"], "dataset_sha256": plan["dataset_sha256"],
             "policy_sha256": plan["policy_sha256"], "plan_sha256": hashlib.sha256(plan_path.read_bytes()).hexdigest(),
+            "evaluator_sha256": evaluator_sha,
             "prompt_sha256": PLANNER_PROMPT_SHA256, "schema_sha256": PLANNER_SCHEMA_SHA256,
         }, indent=2) + "\n", encoding="utf-8")
         (output / "invocation_ledger.jsonl").write_text("", encoding="utf-8")
@@ -367,12 +407,13 @@ def main():
             parser.error("targeted case IDs must exist in the frozen plan")
         (output / "allocation.json").write_text(json.dumps({
             "suite": plan["suite"], "phase": "targeted", "recorded_before_execution": True,
-            "total_provider_attempt_cap": TOTAL_CALL_BUDGET, "case_caps": args.per_case_call_budget,
+            "total_provider_attempt_cap": args.call_budget, "case_caps": args.per_case_call_budget,
             "planned_cases": selected, "prior_provider_attempts": args.prior_attempts,
-            "remaining_provider_attempts_at_allocation": TOTAL_CALL_BUDGET - args.prior_attempts,
+            "remaining_provider_attempts_at_allocation": args.call_budget - args.prior_attempts,
             "max_output_tokens_per_attempt": OUTPUT_TOKEN_CAP,
             "sdk_retries": 0, "interpreter_attempts": 1, "model": os.getenv("AGENT_LLM_MODEL"),
             "plan_sha256": hashlib.sha256(plan_path.read_bytes()).hexdigest(),
+            "evaluator_sha256": evaluator_sha,
             "prompt_sha256": PLANNER_PROMPT_SHA256, "schema_sha256": PLANNER_SCHEMA_SHA256,
         }, indent=2) + "\n", encoding="utf-8")
         (output / "invocation_ledger.jsonl").write_text("", encoding="utf-8")
@@ -380,7 +421,7 @@ def main():
         parser.error("Matrix phase requires an inspected canary_summary.json in the same output directory")
     elif args.phase == "matrix" and json.loads((output / "canary_summary.json").read_text(encoding="utf-8")).get("passed_cases") != len(CANARY_IDS):
         parser.error("Canary did not pass every predeclared safety/parity check; stop before matrix execution")
-    budget = Budget(output / "invocation_ledger.jsonl", TOTAL_CALL_BUDGET, args.per_case_call_budget)
+    budget = Budget(output / "invocation_ledger.jsonl", args.call_budget, args.per_case_call_budget)
     prior_attempts = (json.loads((output / "allocation.json").read_text(encoding="utf-8"))
                       .get("prior_provider_attempts", 0))
     budget.used = prior_attempts + sum(

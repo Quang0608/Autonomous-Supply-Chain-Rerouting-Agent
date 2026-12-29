@@ -6,7 +6,9 @@ import unittest
 import gc
 
 from src.maritime.agent.investigation import (
-    PLANNER_PROMPT, InvestigationAction, InvestigationPlanner, action_fingerprint, inspect_connected, inspect_route,
+    KG_DATA_CAPABILITIES, PLANNER_PROMPT, InvestigationAction, InvestigationPlanner, PlannerInvocationError,
+    action_fingerprint,
+    inspect_connected, inspect_route,
     validate_action_arguments,
 )
 from src.maritime.agent.models import AgentRequest, NoticeInterpretation
@@ -15,8 +17,10 @@ from src.maritime.agent.workflow import (
     _declines_user_decision, _investigation_request_assessment, _relevant_recovery_constraints,
     _planner_observation_summaries, _compact_phase4_outcomes, _planner_scope_context,
     _user_owned_constraint_fields, _post_recovery_action_names,
+    _separate_unrepresented_information_requests,
 )
 from src.maritime.agent.interpretation import MockNoticeInterpreter
+from src.maritime.agent.llm import SYSTEM_PROMPT
 from src.maritime.agent.workflow import AgentConfig, MaritimeAgent
 from src.maritime.repository import JsonMaritimeRepository, RepositoryQueryError, UnknownEntityError
 
@@ -137,6 +141,66 @@ class InvestigationTests(unittest.TestCase):
         self.assertEqual(result["scope"], {"port_id": "P-B", "direction": "BOTH"})
         self.assertEqual(inspect_connected(self.repository, "P-X", "BOTH", {"P-B"})["status"], "INVALID_INPUT")
 
+    def test_connected_services_marks_live_facts_unrepresented_even_when_empty(self):
+        class EmptyServices:
+            def get_connected_services(self, port_id, direction):
+                return []
+        result = inspect_connected(EmptyServices(), "P-B", "OUTBOUND", {"P-B"})
+        self.assertEqual(result["status"], "EMPTY")
+        self.assertEqual(result["missing_fields"], [
+            "actual next carrier sailing", "real-time residual carrier capacity",
+        ])
+        self.assertEqual(result["capability_limits"], KG_DATA_CAPABILITIES["not_represented"])
+
+    def test_information_request_is_not_misclassified_as_unsupported_operation(self):
+        remaining, unavailable = _separate_unrepresented_information_requests(
+            ["actual next sailing time", "carrier capacity available", "change destination to unlisted terminal"],
+            "Can you establish the next actual sailing time and residual carrier capacity?",
+        )
+        self.assertEqual(unavailable, ["actual next sailing time", "carrier capacity available"])
+        self.assertEqual(remaining, ["change destination to unlisted terminal"])
+
+    def test_interpreter_prompt_treats_recovery_recommendation_as_supported(self):
+        self.assertIn("recommend recovery options", SYSTEM_PROMPT)
+        self.assertIn("book the replacement sailing now", SYSTEM_PROMPT)
+        self.assertIn("not an instruction to execute a carrier booking", SYSTEM_PROMPT)
+        self.assertIn("within the recorded deadlines and current constraints", SYSTEM_PROMPT)
+        self.assertIn("describes how to evaluate recovery, not an unsupported operation", SYSTEM_PROMPT)
+
+    def test_unrepresented_live_schedule_request_runs_scoped_lookup_and_preserves_recovery(self):
+        interpretation = NoticeInterpretation.model_validate({
+            "events": [{"type": "SERVICE_SUSPENSION", "target_service_text": "S-AB",
+                        "semantics": "DEPARTURE_WINDOW",
+                        "start_time": "2025-01-01T00:00:00Z", "end_time": "2025-01-10T00:00:00Z"}],
+            "unsupported_conditions": ["actual next sailing time", "carrier capacity available"],
+        })
+        planner = _PlannerScript([])
+        with TemporaryDirectory(ignore_cleanup_errors=True) as temp:
+            config = AgentConfig(self.repository.data_dir, ROOT / "config/recovery_policy.json",
+                                 Path(temp) / "runs", backend="neo4j", execution_mode="kg_grounded")
+            interpreter = _PlannerInterpreter(interpretation, [])
+            interpreter._model = planner
+            def repository_factory(cfg):
+                repository = JsonMaritimeRepository(cfg.dataset_dir)
+                repository.backend = "neo4j"
+                return repository
+            agent = MaritimeAgent(config, interpreter, repository_factory=repository_factory)
+            response = agent.run({
+                "notice": "Service S-AB is suspended. Tell me the actual next sailing time and carrier capacity available.",
+                "investigation_request": "Can you establish the next actual sailing time and residual carrier capacity?",
+            })
+            del agent
+            gc.collect()
+        self.assertEqual(response.status, "COMPLETED", response.summary)
+        self.assertEqual(len(response.recovery), 1)
+        connected = [row for row in response.execution.tool_calls
+                     if row.tool == "inspect_connected_services" and row.status == "SUCCEEDED"]
+        self.assertEqual(len(connected), 1)
+        self.assertIn("actual next sailing times and real-time residual capacity are not represented", response.summary)
+        self.assertTrue(any("not represented in the current KG" in row for row in response.limitations))
+        self.assertTrue(any(row.get("investigation_request_status", {}).get("answered")
+                            for row in planner.contexts if "investigation_request_status" in row))
+
     def test_service_context_requires_canonical_endpoint_relationships(self):
         context = self.repository.get_investigation_service_context("S-AB")
         self.assertEqual(context["service"]["service_id"], "S-AB")
@@ -211,6 +275,68 @@ class InvestigationTests(unittest.TestCase):
         self.assertIn("Phase 4 recovery results", response["summary"])
         self.assertIn("Supplementary KG investigation is incomplete", response["summary"])
         self.assertEqual(state.checkpoint.get("investigation_status"), "INCOMPLETE")
+
+    def test_declined_cost_change_finishes_from_current_phase4_without_planner_or_recovery_rerun(self):
+        interpretation = NoticeInterpretation.model_validate({"events": [{
+            "type": "SERVICE_SUSPENSION", "target_service_text": "S-AB", "semantics": "DEPARTURE_WINDOW",
+            "start_time": "2025-01-01T00:00:00Z", "end_time": "2025-01-10T00:00:00Z",
+        }]})
+        class DecisionPlanner:
+            def __init__(self): self.contexts = []
+            def with_structured_output(self, schema, **kwargs):
+                outer = self
+                class Chain:
+                    def invoke(self, messages):
+                        context = json.loads(messages[-1].content)
+                        outer.contexts.append(context)
+                        if "REQUEST_CLARIFICATION" in context["allowed_action_names"]:
+                            action = {"action": "REQUEST_CLARIFICATION",
+                                      "clarification_field": "max_additional_cost_usd",
+                                      "clarification_question": "Revise the limit?",
+                                      "clarification_reason": "Phase 4 rejected candidates on cost.",
+                                      "evidence_refs": [context["valid_evidence_refs"][1]],
+                                      "rationale": "The explicitly supplied limit caused no feasible route."}
+                        else:
+                            action = {"action": "RUN_RECOVERY",
+                                      "rationale": "Use Phase 4 for authoritative recovery."}
+                        return {"parsed": action, "raw": _Raw(), "parsing_error": None}
+                return Chain()
+        planner = DecisionPlanner()
+        with TemporaryDirectory(ignore_cleanup_errors=True) as temp:
+            config = AgentConfig(self.repository.data_dir, ROOT / "config/recovery_policy.json",
+                                 Path(temp) / "runs", backend="neo4j", execution_mode="kg_grounded")
+            interpreter = _PlannerInterpreter(interpretation, [])
+            interpreter._model = planner
+            def repository_factory(cfg):
+                repository = JsonMaritimeRepository(cfg.dataset_dir)
+                repository.backend = "neo4j"
+                return repository
+            agent = MaritimeAgent(config, interpreter, repository_factory=repository_factory)
+            waiting = agent.start_session({
+                "notice": "Service S-AB is suspended during the disruption window.",
+                "preferences": {"max_additional_cost_usd": 0},
+            })
+            self.assertEqual(waiting.status, "WAITING_FOR_USER",
+                             repr(waiting.checkpoint.get("errors")) + " trace="
+                             + repr(waiting.checkpoint.get("investigation_trace"))[-2400:])
+            self.assertEqual(waiting.checkpoint["recovery"][0]["recovery_status"], "NO_FEASIBLE_ROUTE")
+            phase4_ref = waiting.checkpoint["phase4_evidence_id"]
+            first_calls = len(planner.contexts)
+            self.assertEqual(first_calls, 2)
+            done = agent.resume_session(waiting.session_id, "No, keep the existing limit.")
+            self.assertEqual(done.status, "COMPLETED", done.checkpoint.get("errors"))
+            self.assertEqual(len(planner.contexts), first_calls)
+            self.assertEqual(str(done.checkpoint["preferences"].as_dict()["max_additional_cost_usd"]), "0")
+            self.assertEqual(done.checkpoint["phase4_evidence_id"], phase4_ref)
+            self.assertEqual(len(done.checkpoint["recovery"]), 1)
+            self.assertIn("preserved additional-cost limit of $0.00", done.checkpoint["final_response"]["summary"])
+            self.assertEqual(done.checkpoint["user_decision_history"][-1]["decision"], "DECLINED_CHANGE")
+            execution = done.checkpoint["final_response"]["execution"]
+            self.assertEqual(sum(call.get("tool") == "phase4" for call in execution["tool_calls"]), 1,
+                             repr(execution["tool_calls"]))
+            self.assertEqual(execution["model_call"]["calls"][-1]["status"], "NOT_REQUIRED")
+            del agent
+            gc.collect()
 
     def test_outbound_investigation_uses_bounded_directional_repository_method(self):
         class BoundedOnly:
@@ -313,15 +439,57 @@ class InvestigationTests(unittest.TestCase):
         with self.assertRaises(Exception):
             InvestigationAction.model_validate({"action": "RUN_RECOVERY", "rationale": "ok", "cypher": "MATCH"})
 
+    def test_clarification_only_schema_hides_tool_arguments_and_rejects_them(self):
+        model = _Model([{"action": "REQUEST_CLARIFICATION", "clarification_field": "max_additional_cost_usd",
+                         "clarification_question": "Revise the limit?", "clarification_reason": "Phase 4 evidence.",
+                         "evidence_refs": ["phase4-ref"], "rationale": "Ask about the relevant constraint."}])
+        planner = InvestigationPlanner(model)
+        action, telemetry = planner.choose({
+            "allowed_action_names": ["REQUEST_CLARIFICATION"],
+            "allowed_tool_targets": [{"tool_name": "inspect_shipment_route", "shipment_id": "SHIP-1"}],
+            "allowed_shipment_ids": ["SHIP-1"], "allowed_port_ids": ["P-A"],
+        })
+        schema = model.schemas[0].model_json_schema()
+        self.assertEqual(action.action, "REQUEST_CLARIFICATION")
+        self.assertEqual(schema["properties"]["tool_name"]["type"], "null")
+        context = json.loads(model.chain.contexts[0])
+        self.assertEqual(context["allowed_tool_targets"], [])
+        self.assertEqual(context["allowed_shipment_ids"], [])
+        self.assertEqual(telemetry["tool_target_signature"], [])
+
+    def test_noninvestigation_action_repair_drops_only_irrelevant_tool_arguments(self):
+        class RawWithTarget(_Raw):
+            tool_calls = [{"name": "planner", "args": {
+                "action": "REQUEST_CLARIFICATION", "shipment_id": "SHIP-1",
+                "clarification_field": "max_additional_cost_usd",
+                "clarification_question": "Revise the limit?",
+                "clarification_reason": "Phase 4 evidence shows the limit is binding.",
+                "evidence_refs": ["phase4-ref"], "rationale": "Ask before changing it.",
+            }}]
+        class BrokenSchemaModel:
+            def with_structured_output(self, schema, **kwargs):
+                class Chain:
+                    def invoke(self, messages):
+                        return {"parsed": None, "raw": RawWithTarget(), "parsing_error": ValueError("invalid args")}
+                return Chain()
+        action, telemetry = InvestigationPlanner(BrokenSchemaModel()).choose({
+            "allowed_action_names": ["REQUEST_CLARIFICATION"],
+            "allowed_tool_targets": [{"tool_name": "inspect_shipment_route", "shipment_id": "SHIP-1"}],
+            "allowed_shipment_ids": ["SHIP-1"], "allowed_port_ids": [],
+        })
+        self.assertEqual(action.action, "REQUEST_CLARIFICATION")
+        self.assertEqual(telemetry["disposition"], "SCHEMA_REPAIRED_IGNORED_TOOL_ARGUMENTS")
+        self.assertEqual(telemetry["schema_repair"]["dropped_irrelevant_fields"], ["shipment_id"])
+
     def test_grounded_stale_argument_reaches_deterministic_action_validation(self):
         model = _Model([{"action": "COMPLETE", "shipment_id": "SHIP-1",
                          "rationale": "Complete after recovery."}])
-        action, _ = InvestigationPlanner(model).choose({
+        with self.assertRaises(PlannerInvocationError) as raised:
+            InvestigationPlanner(model).choose({
             "allowed_action_names": ["COMPLETE"], "allowed_tool_targets": [],
             "allowed_shipment_ids": ["SHIP-1"], "allowed_port_ids": [],
-        })
-        with self.assertRaisesRegex(ValueError, "Terminal planner actions"):
-            validate_action_arguments(action)
+            })
+        self.assertEqual(raised.exception.telemetry["disposition"], "SCHEMA_INVALID")
 
     def test_planner_recovery_projection_is_compact_and_keeps_shipment_statuses(self):
         rows = [SimpleNamespace(shipment_id=f"SHIP-{index:03d}", recovery_status="NO_FEASIBLE_ROUTE",
@@ -374,10 +542,9 @@ class InvestigationTests(unittest.TestCase):
             "phase3": {"affected_shipments": 92,
                        "shipment_ids": [f"SHIP-{index:03d}" for index in range(92)]},
         }
-        action, _ = InvestigationPlanner(model).choose(context)
-        self.assertEqual(action.shipment_id, "SHIP-091")
-        with self.assertRaisesRegex(ValueError, "Terminal planner actions"):
-            validate_action_arguments(action)
+        with self.assertRaises(PlannerInvocationError) as raised:
+            InvestigationPlanner(model).choose(context)
+        self.assertEqual(raised.exception.telemetry["disposition"], "SCHEMA_INVALID")
 
     def test_explicit_graph_question_is_separate_planner_context(self):
         model = _Model([{"action": "COMPLETE", "rationale": "The graph question was answered."}])

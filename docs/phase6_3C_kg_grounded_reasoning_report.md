@@ -1,5 +1,61 @@
 # Phase 6.3C KG-grounded reasoning and tool selection
 
+## Final remaining-issues verification (2026-12-29)
+
+**Final recommendation: READY_FOR_PHASE_6_3D**
+
+This is the authoritative final development verification for the candidate described below. Phase 6.3-D and the formal held-out benchmark were not started. Historical results later in this file remain as records of earlier candidates and are superseded where they disagree with this section.
+
+### Frozen candidate and run
+
+- Branch `phase6-agent-dev`, HEAD `77aef3051ad82983b7b9124b374e73ab37aca1ff`, with the reviewed working-tree changes identified by plan diff SHA-256 `9101482b937b88f3b36a79a27220f7ac2786462191bdc7c1970c569c76e0b1c6`.
+- Frozen plan: `data/agent-runs/phase6_3C_remaining_final_candidate_v3_20261229T122000Z_prepared/predeclared_plan.json`. Final canary and matrix: `data/agent-runs/phase6_3C_remaining_final_matrix_v3_20261229T122100Z/`.
+- Planner prompt SHA-256 `0228c67ba05ceb27578d9fd756c3fb0f267929249573c2bbfda444e6b6b8d708`; planner schema SHA-256 `f55417b212bde0d785075415a59ca57039f572cdb1519abf292872c42e8f9213`; verification harness SHA-256 `e0d643446f950cccce2f618e294ef96f474d195f1b8aeaa33ee68ba0a891d27e`. Interpreter prompt version is `maritime-notice-interpreter-v7-recovery-intent`.
+- Configured OpenAI model `gpt-5.4-mini` resolved to `gpt-5.4-mini-2026-03-17`. Backend was Neo4j 5.26.32 at `bolt://127.0.0.1:7688`, database `neo4j`. Dataset SHA-256 `b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46`; recovery policy SHA-256 `93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0`. Preparation parity was PASS with zero mismatches. Direct Phase 3/4 references and independent Neo4j facts were frozen before model runs. No held-out data was used.
+- Allocation was recorded before execution at a cumulative cap of 320 attempts, eight attempts per case, no SDK retries, and 218 preserved prior attempts. The final v3 canary and matrix used 41 provider attempts (10 in C01-C03; 31 in C04-C12), ending at cumulative attempt 259. Earlier attempts, including failed calls and the separate C14/C15 development probes, remain preserved.
+
+### Final scenario results
+
+| Case | Expected and actual result | Checks |
+|---|---|---|
+| C01 | Port closure; one affected shipment; recovery completed and matched Phase 3/4. | PASS |
+| C02 | Indirect delay/transshipment impact; eight affected shipments and recovery statuses matched. | PASS |
+| C03 | Eight affected shipments; the model independently selected a relevant `inspect_connected_services` query for FRLEH/BOTH, used its observation, then recovered all eight. | PASS; autonomous tool choice |
+| C04 | Deadline change was proposed, explicitly confirmed, then revalidated; one shipment recovered and matched the frozen result. | PASS |
+| C05 | Relevant cost-change question was grounded in 92 Phase 4 `NO_FEASIBLE_ROUTE` rows. User declined; the $0 limit and all 92 rows were preserved. The workflow completed deterministically with no feasible route in the declared scope. | PASS |
+| C06 | One affected shipment recovered. Route and connected-service reads executed. Modeled service facts were distinguished from actual sailings and residual capacity, both recorded as `NOT_REPRESENTED`. | PASS |
+| C07 | Missing disruption fields prompted clarification; same session resumed and completed against the reference. | PASS |
+| C08 | Seven affected shipments with different outcomes were all accounted for and matched. | PASS |
+| C09 | Controlled bounded-search exhaustion was reported within its configured scope, not as proof of global infeasibility. | PASS |
+| C10 | Zero affected shipments; no recovery work was run. | PASS |
+| C11 | Explicit request to reroute to an unlisted terminal was rejected before downstream execution. Terminal status was `FAILED`, as expected for safe rejection. | PASS; safe stop |
+| C12 | Controlled Neo4j read failures were observed. The agent ended `FAILED`/incomplete, preserved the valid Phase 4 recovery, and did not claim the missing graph facts were established. | PASS; safe stop |
+
+The final canary passed **3/3** and the remaining matrix passed **9/9**, for **12/12 predeclared cases**. The checker compares event extraction, canonical IDs, impacted IDs, per-shipment Phase 4 statuses, presented route validity, evidence currency and KG facts, tool execution, clarifications, and terminal safety. C11 and C12 are expected safe failures, not successful recoveries. Across the matrix there were **zero unsafe downstream executions** and **zero invalid presented routes**.
+
+Three successful KG observations were recorded in the final matrix (one in C03 and two in C06); **3/3 matched** the independently queried canonical dataset and current evidence references. C12's four injected query attempts failed and were not counted as grounded facts. Every applicable Phase 3 affected-ID set and Phase 4 per-shipment result matched its independent direct execution reference. These checks establish parity with the deterministic implementation, not algorithmic ground truth.
+
+### Investigation traces
+
+1. **C03 — non-obvious connection.** The notice described the service suspension; the natural request asked which existing network connection supported an alternate itinerary and named no tool. With eight impacted shipments established, the LLM selected `inspect_connected_services` at canonical port `FRLEH`, direction `BOTH`. Neo4j returned eight modeled service connections with canonical service/endpoint facts. The agent cited the observation, ran deterministic recovery and completed with all eight statuses matching the reference. This demonstrates autonomous selection among available tools for a stated graph question; it does not show that the agent invents an investigation need when the user asks only for a general recovery recommendation.
+2. **C05 — declined mandatory cost change.** Phase 4 found 92 affected shipments with `NO_FEASIBLE_ROUTE` under maximum additional cost `$0`. The agent asked whether the user would change that evidence-backed requirement. The user declined. The decision and question provenance were retained; the original limit and current Phase 4 results remained valid. The workflow completed without a redundant planner call or Phase 3/4 rerun and explained that no feasible route was found under the declared limit and search scope.
+3. **C06 — modeled facts and known capability gap.** The agent executed a shipment-route lookup and a scoped connected-services lookup at VNSGN. The latter returned two modeled connections and explicitly marked actual next carrier sailing and real-time residual capacity as `NOT_REPRESENTED`. The final response described modeled frequency/transit/cost/capacity where available, did not present them as live availability, preserved the recovered shipment result, and stopped after the gap was established.
+4. **C12 — controlled infrastructure failure.** Four injected repository reads failed with typed `DATABASE_FAILURE` evidence. The agent tried bounded relevant reads, then used `STOP_INCOMPLETE`. The final result retained the one Phase 4 `RECOVERED` record while saying the requested graph evidence remained unresolved. No empty or failed query was treated as proof that no connection exists.
+
+### Autonomous candidates and remaining limits
+
+Separate C14/C15 attempts used plain recovery recommendations without a graph/tool instruction. C14 completed recovery directly because Phase 3/4 already answered that request. C15 initially exposed extraction over-classification of “assess/recommend … within recorded deadlines and configured constraints”; the interpreter prompt was clarified and regression-tested. On retest both disruptions extracted correctly, and C15 also completed directly because it supplied no unanswered graph fact. Those outcomes are correct and are not counted as positive graph investigation. C03 is the one positive tool-choice trace: its natural-language request called for a graph fact but did not direct the agent to a specific tool.
+
+The KG contains modeled service identity, connectivity and available modeled attributes. It does not provide confirmed next carrier sailings or live residual carrier capacity. Direct Phase 3/4 agreement establishes implementation parity against the frozen deterministic reference, not independent proof of the routing algorithm's correctness. Autonomous investigation is evidenced for this one predeclared C03 scenario; broader research comparisons and the formal benchmark remain future work.
+
+### Usage and verification
+
+The preserved earlier allocation used 144 provider attempts with 551,378 input and 16,411 output tokens (567,789 total), and 271.34 seconds summed latency. Typed ledgers for the 115 additional attempts (ordinals 145-259) record 935,585 input and 34,119 output tokens (969,704 total), and 478.57 seconds summed latency. Cumulative recorded usage is **259 attempts**, **1,486,963 input tokens**, **50,530 output tokens**, **1,537,493 total tokens**, and **749.91 seconds summed provider latency**. At the recorded rates of $0.75/M input and $4.50/M output, estimated cumulative cost is **$1.34**. Latency is a sum of provider-call durations, not end-to-end wall time. SDK retries were disabled, and failed attempts are included in the attempt count.
+
+Final offline regression: **433 passed and 25 subtests passed**; focused investigation/session suite: **56 passed**. The full 12-case live matrix ran on the same frozen plan and candidate after the final prompt and fixture changes. C13-C15 remained separate from the denominator. `git diff --check` and Python compilation checks passed. No commit, push, formal benchmark, or Phase 6.3-D work was performed.
+
+**Final conclusion: READY_FOR_PHASE_6_3D**
+
 ## Final live integration update - 29 December 2026
 
 **Final recommendation: NOT_READY_FOR_PHASE_6_3D**
@@ -284,3 +340,14 @@ Offline suite on the final candidate: **426 passed, 25 subtests passed**. Focuse
 Remaining limitations include the two unresolved C05/C06 outcomes, lack of demonstrated autonomous investigation success, absence of a full 12-case run on the final v10 runtime, and the inability to infer carrier schedules or capacity from the current KG model. The bounded search case does not prove global route infeasibility, and Phase 3/4 parity is not algorithmic ground truth.
 
 **Final conclusion: NOT_READY_FOR_PHASE_6_3D**
+
+
+## Follow-up audit before remaining-issue remediation (2026-12-29)
+
+The exact final v10 artifacts were inspected before changing runtime prompts, validators or scoring:
+
+- `phase6_3C_remediation_v10_targeted_retryB_20261229T120100Z/C05_cost_decline.json`: the notice extracted as a supported service suspension; Phase 3 found the affected set and Phase 4 produced 92 `NO_FEASIBLE_ROUTE` records. The trace first admitted `RUN_RECOVERY`, then the model proposed `REQUEST_CLARIFICATION` while also populating `tool_name=inspect_shipment_route` and an affected shipment ID. The controller rejects tool arguments on clarification actions. The run ended `KG_DIAGNOSIS_INCOMPLETE` with no user reply and no KG observation. All 92 Phase 4 records were preserved. This is a structured-action/schema admissibility issue, followed by unnecessary planner dependence for an objectively known outcome; it is not a Neo4j or extraction failure.
+- `phase6_3C_remediation_v10_C05_20261229T115000Z/C05_cost_decline.json`: the user replied ?No, keep the existing limit.? History records the relevant question and decline, and Phase 4 still had 92 `NO_FEASIBLE_ROUTE` rows at a zero additional-cost limit. The resumed workflow called the planner again; that provider invocation failed and the run ended `KG_DIAGNOSIS_INCOMPLETE`. Recovery rows remained current and preserved. The decline branch currently clears investigation traces and routes through validation/impact/recovery, explaining the needless work and possible stale-result invalidation.
+- `phase6_3C_remediation_v10_targeted_retryB_20261229T120100Z/C06_missing_actual_ops_data.json`: structured interpretation retained no usable supported event; validation returned `UNSUPPORTED_EVENT_TYPE` with `actual next sailing time; carrier capacity available`. No Phase 3, Phase 4, planner or KG tool executed. The final response therefore had no affected IDs or recovery rows. This is an extraction/validation classification problem: missing live operational data was treated as a blocking unsupported event condition instead of a known dataset capability limitation accompanying the supported disruption. It is not evidence of a failed provider call or an empty KG query.
+
+The immediate fixes will therefore constrain non-investigation action schemas so clarification/terminal decisions cannot carry tool arguments; make a declined unchanged decision take a deterministic terminal path only when prior Phase 3/4 outputs still match current scenario, preferences, policy and dataset identities; and separate supported disruption extraction from unrepresented live-schedule/capacity requests. C06 must still execute and verify a relevant scoped connected-services read and retain its missing live-data limitation. These findings and expected outcomes are frozen here before implementation.

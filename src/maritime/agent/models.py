@@ -482,6 +482,8 @@ class AgentState(TypedDict, total=False):
     investigation_limitation: str
     session_preference_overrides: dict[str, JsonValue]
     declined_constraint_revisions: list[str]
+    user_decision_history: list[Record]
+    decision_terminal_ready: bool
     pending_constraint_revision: Record
     initial_notice: str
     model_call_history: list[Record]
