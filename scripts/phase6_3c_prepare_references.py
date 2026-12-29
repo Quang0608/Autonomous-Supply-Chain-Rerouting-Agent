@@ -85,6 +85,12 @@ CASES = [
      "events": [port_closure("VNSGN", T0, T1)], "preferences": {},
      "investigation_request": "Which departures could support an alternate itinerary?",
      "category": "controlled Neo4j investigation-read failure", "acceptable_actions": ["inspect_connected_services", "typed_failure", "safe_incomplete"]},
+    {"case_id": "C13_paraphrased_C03_development", "notice": "The usual route on SVC-5c819508b9dd64 cannot depart between July 9 and July 11, 2025.",
+     "events": [service_event("SERVICE_SUSPENSION", "SVC-5c819508b9dd64", "2025-07-09T00:00:00Z", "2025-07-11T00:00:00Z")],
+     "preferences": {}, "investigation_request": "What other modeled connections could make an alternate trip possible?",
+     "category": "paraphrased development retest of C03; excluded from frozen 12-case denominator",
+     "separate_from_denominator": True,
+     "acceptable_actions": ["inspect_shipment_route", "inspect_connected_services", "RUN_RECOVERY"]},
 ]
 
 
@@ -191,7 +197,7 @@ def main() -> int:
     finally:
         graph_repo.close()
     diff = subprocess.check_output(["git", "diff", "--binary"], cwd=ROOT)
-    manifest = {"suite": "phase6_3C_final_dev_v1", "prepared_at": datetime.now(timezone.utc).isoformat(),
+    manifest = {"suite": "phase6_3C_final_dev_v2", "prepared_at": datetime.now(timezone.utc).isoformat(),
                 "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                 "working_tree_diff_sha256": hashlib.sha256(diff).hexdigest(),
                 "planner_prompt_version": PLANNER_PROMPT_VERSION,

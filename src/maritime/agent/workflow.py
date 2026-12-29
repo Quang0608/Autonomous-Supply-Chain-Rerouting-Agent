@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import re
 from time import perf_counter
+import traceback
 from typing import Callable, Literal
 from uuid import UUID, uuid4, uuid5
 
@@ -589,10 +590,275 @@ def _relevant_recovery_constraints(recovery: list[RecoveryRecord]) -> dict[str, 
     return relevant
 
 
-def _explicit_investigation_needs_observation(request: str | None,
-                                              observations: list[Record]) -> bool:
-    """Keep an explicit graph-fact request open until a scoped KG read is recorded."""
-    return bool(request and request.strip()) and not observations
+def _user_owned_constraint_fields(state: AgentState) -> set[str]:
+    fields = set(state.get("explicit_preference_fields", []))
+    interpretation = state.get("interpretation")
+    if interpretation is not None:
+        fields.update(interpretation.extracted_preferences)
+    preferences = state.get("preferences")
+    if preferences is not None:
+        if preferences.latest_arrival is not None:
+            fields.add("latest_arrival")
+        if preferences.max_additional_cost_usd is not None:
+            fields.add("max_additional_cost_usd")
+    return fields & {"latest_arrival", "max_additional_cost_usd"}
+
+
+def _prepare_investigation_scope(run: _Run, scenario: ValidatedScenario,
+                                 impacts: list[ImpactRecord]) -> tuple[Record, str | None]:
+    """Build bounded planner targets from Phase 3 identities and verified KG endpoints."""
+    port_reasons: dict[str, set[str]] = {}
+    verified_ports: dict[str, Record] = {}
+    service_contexts: list[Record] = []
+    failures: list[Record] = []
+    for event in scenario.events:
+        if event.target_port_id:
+            port_reasons.setdefault(event.target_port_id, set()).add("confirmed disruption target")
+    for index, port_id in enumerate(sorted(port_reasons), 1):
+        started_at, tick, input_ref = None, None, None
+        try:
+            if run.registry and run.session_id and run.session_owner:
+                run.registry.reserve(run.session_id, run.session_owner, "tool_invocations", 1)
+            started_at, tick = utc_now(), perf_counter()
+            input_ref = run.store.write_dynamic(
+                "agent", f"investigation/scope-port-{index:02d}-input.json",
+                {"port_id": port_id, "purpose": "verify confirmed port target and provide a compact label"})
+            port = run.repository.get_investigation_port_context(port_id)
+            if port.get("port_id") != port_id:
+                raise ValueError("canonical port identity failed verification")
+            verified_ports[port_id] = {key: port.get(key) for key in ("port_id", "name", "country", "region")}
+            output_ref = run.store.write_dynamic(
+                "agent", f"investigation/scope-port-{index:02d}-observation.json",
+                {"status": "OK", "completeness": "COMPLETE_WITHIN_QUERY_SCOPE", **verified_ports[port_id]})
+            run.tool_calls.append(ToolCall(
+                tool_call_id=f"{run.store.run_id}:kg-port-scope-{index:03d}", tool="verify_port_scope",
+                started_at=started_at, ended_at=utc_now(), duration_seconds=perf_counter() - tick,
+                status="SUCCEEDED", input_evidence_id=input_ref.evidence_id,
+                output_evidence_id=output_ref.evidence_id,
+            ))
+        except Exception as exc:
+            failures.append({"port_id": port_id, "failure_type": type(exc).__name__,
+                             "limitation": "Canonical port node could not be verified; it was excluded from planner scope."})
+            if started_at is not None and input_ref is not None:
+                output_ref = run.store.write_dynamic(
+                    "agent", f"investigation/scope-port-{index:02d}-observation.json",
+                    {"status": "SCOPE_PREPARATION_FAILED", "port_id": port_id,
+                     "failure_type": type(exc).__name__})
+                run.tool_calls.append(ToolCall(
+                    tool_call_id=f"{run.store.run_id}:kg-port-scope-{index:03d}", tool="verify_port_scope",
+                    started_at=started_at, ended_at=utc_now(), duration_seconds=perf_counter() - tick,
+                    status="FAILED", input_evidence_id=input_ref.evidence_id,
+                    output_evidence_id=output_ref.evidence_id,
+                    error=run.error("prepare_investigation_scope", "SCOPE_PREPARATION_FAILED",
+                                    "Canonical port scope could not be verified.", exc),
+                ))
+    target_service_ids = sorted({event.target_service_id for event in scenario.events
+                                 if event.target_service_id})
+    for index, service_id in enumerate(target_service_ids, 1):
+        started_at, tick, input_ref = None, None, None
+        try:
+            if run.registry and run.session_id and run.session_owner:
+                run.registry.reserve(run.session_id, run.session_owner, "tool_invocations", 1)
+            started_at, tick = utc_now(), perf_counter()
+            input_ref = run.store.write_dynamic(
+                "agent", f"investigation/scope-service-{index:02d}-input.json",
+                {"service_id": service_id, "purpose": "verify canonical service endpoints for bounded planner scope"})
+            raw = run.repository.get_investigation_service_context(service_id)
+            service = raw.get("service", {})
+            origin, destination = raw.get("origin_port", {}), raw.get("destination_port", {})
+            if (service.get("service_id") != service_id
+                    or origin.get("port_id") != service.get("origin_port_id")
+                    or destination.get("port_id") != service.get("destination_port_id")
+                    or set(raw.get("verified_relationships", [])) != {"DEPARTS_FROM", "ARRIVES_AT"}):
+                raise ValueError("canonical service endpoints failed relationship verification")
+            for port, role in ((origin, "origin of disrupted service"),
+                               (destination, "destination of disrupted service")):
+                port_id = port["port_id"]
+                port_reasons.setdefault(port_id, set()).add(role)
+                verified_ports[port_id] = {key: port.get(key) for key in ("port_id", "name", "country", "region")}
+            compact = {
+                "service_id": service_id,
+                "origin_port": {key: origin.get(key) for key in ("port_id", "name", "country", "region")},
+                "destination_port": {key: destination.get(key) for key in ("port_id", "name", "country", "region")},
+                "verified_relationships": raw["verified_relationships"],
+            }
+            service_contexts.append(compact)
+            output_ref = run.store.write_dynamic(
+                "agent", f"investigation/scope-service-{index:02d}-observation.json",
+                {"status": "OK", "completeness": "COMPLETE_WITHIN_QUERY_SCOPE", **compact})
+            run.tool_calls.append(ToolCall(
+                tool_call_id=f"{run.store.run_id}:kg-scope-{index:03d}", tool="verify_service_endpoint_scope",
+                started_at=started_at, ended_at=utc_now(), duration_seconds=perf_counter() - tick,
+                status="SUCCEEDED", input_evidence_id=input_ref.evidence_id,
+                output_evidence_id=output_ref.evidence_id,
+            ))
+        except Exception as exc:
+            failures.append({"service_id": service_id, "failure_type": type(exc).__name__,
+                             "limitation": "Canonical service endpoints could not be verified; they were excluded from planner scope."})
+            if started_at is not None and input_ref is not None:
+                output_ref = run.store.write_dynamic(
+                    "agent", f"investigation/scope-service-{index:02d}-observation.json",
+                    {"status": "SCOPE_PREPARATION_FAILED", "service_id": service_id,
+                     "failure_type": type(exc).__name__})
+                run.tool_calls.append(ToolCall(
+                    tool_call_id=f"{run.store.run_id}:kg-scope-{index:03d}",
+                    tool="verify_service_endpoint_scope", started_at=started_at, ended_at=utc_now(),
+                    duration_seconds=perf_counter() - tick, status="FAILED",
+                    input_evidence_id=input_ref.evidence_id, output_evidence_id=output_ref.evidence_id,
+                    error=run.error("prepare_investigation_scope", "SCOPE_PREPARATION_FAILED",
+                                    "Canonical service endpoint scope could not be verified.", exc),
+                ))
+    shipments = [{"shipment_id": row.shipment_id, "plan_id": row.plan_id,
+                  "directly_affected": row.directly_affected,
+                  "indirectly_affected": row.indirectly_affected}
+                 for row in impacts]
+    scope = {
+        "scenario_revision": 1,
+        "affected_service_contexts": service_contexts,
+        "scope_failures": failures,
+        "allowed_ports": [{**verified_ports.get(port_id, {"port_id": port_id}),
+                            "relevance": sorted(port_reasons.get(port_id, set()))}
+                          for port_id in sorted(verified_ports)],
+        "allowed_port_ids": sorted(verified_ports),
+        "affected_shipments": shipments,
+        "allowed_shipment_ids": sorted(row["shipment_id"] for row in shipments),
+        "scope_limits": {"source": "validated event targets, Phase 3 impact and verified KG relationships",
+                         "arbitrary_cypher": False},
+    }
+    evidence_ref = run.store.write_dynamic("agent", "investigation/verified-scope-context.json", scope)
+    run.engine_executions.setdefault("kg_scope_preparation", []).append({
+        "service_context_queries": len(target_service_ids), "port_context_queries": len(port_reasons),
+        "verified_services": len(service_contexts),
+        "scope_failures": len(failures), "output_evidence_id": evidence_ref.evidence_id,
+    })
+    return scope, evidence_ref.evidence_id
+
+
+def _investigation_request_assessment(request: str | None, observations: list[Record],
+                                      scope: Record) -> Record:
+    if not request or not request.strip():
+        return {"required": False, "answered": True, "reason": "NO_EXPLICIT_GRAPH_REQUEST"}
+    request_text = request.casefold()
+    disrupted = {row.get("service_id") for row in scope.get("affected_service_contexts", [])}
+    allowed_ports = set(scope.get("allowed_port_ids", []))
+    allowed_shipments = set(scope.get("allowed_shipment_ids", []))
+    schedule_question = any(word in request_text for word in ("schedule", "sailing", "departure time"))
+    capacity_question = "capacity" in request_text
+    alternatives_question = any(word in request_text for word in ("alternate", "alternative", "connection", "itinerary"))
+    relevant_successes = []
+    for row in observations:
+        status = row.get("status")
+        complete = row.get("completeness") == "COMPLETE_WITHIN_QUERY_SCOPE"
+        facts = row.get("facts", {})
+        relevant = False
+        if row.get("tool_name") == "inspect_shipment_route":
+            relevant = row.get("scope", {}).get("shipment_id") in allowed_shipments
+            services = {leg.get("service_id") for leg in facts.get("legs", [])} if isinstance(facts, dict) else set()
+            topical = not alternatives_question or bool(services - disrupted)
+        elif row.get("tool_name") == "inspect_connected_services":
+            relevant = row.get("scope", {}).get("port_id") in allowed_ports
+            services = {service.get("service_id") for service in facts if isinstance(facts, list)}
+            topical = not alternatives_question or bool(services - disrupted) or status == "EMPTY"
+        else:
+            continue
+        missing = " ".join(str(value).casefold() for value in row.get("missing_fields", []))
+        modeled_limitation_covers_request = ((not schedule_question or "schedule" in missing)
+                                             and (not capacity_question or "capacity" in missing))
+        if relevant and complete and status in {"OK", "EMPTY"} and topical and modeled_limitation_covers_request:
+            relevant_successes.append(row.get("observation_id"))
+    answered = bool(relevant_successes)
+    return {"required": True, "answered": answered,
+            "reason": "RELEVANT_COMPLETE_OBSERVATION" if answered else "RELEVANT_EVIDENCE_NOT_ESTABLISHED",
+            "supporting_observation_ids": relevant_successes}
+
+
+def _investigation_targets(scope: Record, attempted: set[str]) -> list[Record]:
+    targets: list[Record] = []
+    for shipment in scope.get("affected_shipments", []):
+        shipment_id = shipment.get("shipment_id")
+        key = json.dumps(["inspect_shipment_route", shipment_id, None, None], separators=(",", ":"))
+        if shipment_id and key not in attempted:
+            targets.append({"tool_name": "inspect_shipment_route", "shipment_id": shipment_id,
+                            "plan_id": shipment.get("plan_id"), "reason": "Phase 3 affected shipment"})
+    for port in scope.get("allowed_ports", []):
+        port_id = port.get("port_id")
+        for direction in ("INBOUND", "OUTBOUND", "BOTH"):
+            key = json.dumps(["inspect_connected_services", None, port_id, direction], separators=(",", ":"))
+            if port_id and key not in attempted:
+                targets.append({"tool_name": "inspect_connected_services", "port_id": port_id,
+                                "direction": direction, "reason": port.get("relevance", [])})
+    return targets[:12]
+
+
+def _compact_phase4_outcomes(recovery: list[RecoveryRecord]) -> list[Record]:
+    """Keep per-shipment coverage and status while bounding planner prompt size."""
+    return [{"shipment_id": row.shipment_id, "recovery_status": row.recovery_status}
+            for row in recovery]
+
+
+def _planner_scope_context(scope: Record) -> Record:
+    """Remove duplicated per-shipment detail; Phase 3 carries the complete ID cohort."""
+    return {key: value for key, value in scope.items() if key != "affected_shipments"}
+
+
+def _post_recovery_action_names(*, request_unresolved: bool, relevant_constraints: set[str],
+                                outcome_gap: bool, targets_available: bool,
+                                investigation_available: bool, cohort_complete: bool) -> list[str]:
+    if request_unresolved:
+        return ["INVESTIGATE_KG"] if targets_available and investigation_available else ["STOP_INCOMPLETE"]
+    if relevant_constraints and outcome_gap:
+        return ["REQUEST_CLARIFICATION"]
+    actions = []
+    if targets_available and outcome_gap and investigation_available:
+        actions.append("INVESTIGATE_KG")
+    actions.append("COMPLETE" if cohort_complete else "STOP_INCOMPLETE")
+    return actions
+
+
+def _scope_with_observations(scope: Record, observations: list[Record]) -> Record:
+    ports = {row.get("port_id"): {**row, "relevance": list(row.get("relevance", []))}
+             for row in scope.get("allowed_ports", []) if row.get("port_id")}
+    for observation in observations:
+        if (observation.get("status") != "OK"
+                or observation.get("completeness") != "COMPLETE_WITHIN_QUERY_SCOPE"):
+            continue
+        facts = observation.get("facts", {})
+        candidates = []
+        if observation.get("tool_name") == "inspect_shipment_route" and isinstance(facts, dict):
+            candidates = [port_id for leg in facts.get("legs", [])
+                          for port_id in (leg.get("origin_port_id"), leg.get("destination_port_id"))]
+        elif observation.get("tool_name") == "inspect_connected_services" and isinstance(facts, list):
+            candidates = [port_id for service in facts
+                          for port_id in (service.get("origin_port_id"), service.get("destination_port_id"))]
+        for port_id in candidates:
+            if isinstance(port_id, str):
+                row = ports.setdefault(port_id, {"port_id": port_id, "relevance": []})
+                relevance = f"verified endpoint in {observation.get('observation_id')}"
+                if relevance not in row["relevance"]:
+                    row["relevance"].append(relevance)
+    result = {**scope, "allowed_ports": [ports[key] for key in sorted(ports)]}
+    result["allowed_port_ids"] = sorted(ports)
+    return result
+
+
+def _incomplete_investigation_limitation(request_status: Record, scope: Record,
+                                         observations: list[Record]) -> str:
+    if scope.get("scope_failures"):
+        failures = ", ".join(str(row.get("service_id") or row.get("port_id") or "unknown")
+                              for row in scope["scope_failures"])
+        return f"I could not verify KG node or endpoint relationships for target(s) {failures}; that scope was excluded."
+    relevant_failures = [row for row in observations
+                         if row.get("status") not in {"OK", "EMPTY"}
+                         or row.get("completeness") != "COMPLETE_WITHIN_QUERY_SCOPE"]
+    if relevant_failures:
+        detail = "; ".join(
+            f"{row.get('tool_name')} returned {row.get('status')} ({row.get('completeness')})"
+            for row in relevant_failures[-3:]
+        )
+        return f"The requested graph information remains unresolved because scoped KG reads were incomplete: {detail}."
+    if request_status.get("required"):
+        return "The available, verified KG scope did not establish the requested graph fact."
+    return "KG investigation stopped before a complete evidence-backed result was available."
 
 
 def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
@@ -610,23 +876,31 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
         run.planner = InvestigationPlanner(run.interpreter._model)
     observations = list(state.get("investigation_observations", []))
     trace = list(state.get("investigation_trace", []))
+    prior_investigation_status = state.get("investigation_status")
+    prior_investigation_limitation = state.get("investigation_limitation")
     scenario = state["validated_scenario"]
     interpretation = state.get("interpretation")
-    user_owned_preferences = set(state.get("explicit_preference_fields", []))
-    if interpretation is not None:
-        user_owned_preferences.update(interpretation.extracted_preferences)
-    user_owned_preferences &= {"latest_arrival", "max_additional_cost_usd"}
+    user_owned_preferences = _user_owned_constraint_fields(state)
     declined_constraints = set(state.get("declined_constraint_revisions", []))
     user_owned_preferences -= declined_constraints
     relevant_constraints = {key: value for key, value in
                             _relevant_recovery_constraints(state.get("recovery", [])).items()
                             if key not in declined_constraints}
+    scope_context = state.get("investigation_scope_context")
+    scope_evidence_id = state.get("investigation_scope_evidence_id")
     allowed_shipments = set(state.get("affected_shipment_ids") or [])
-    allowed_ports = {event.target_port_id for event in scenario.events if event.target_port_id}
+    if not scope_context:
+        scope_context, scope_evidence_id = _prepare_investigation_scope(
+            run, scenario, list(state.get("impacts", [])))
+    scope_context = _scope_with_observations(scope_context, observations)
+    allowed_ports = set(scope_context.get("allowed_port_ids", []))
     for observation in observations:
+        if (observation.get("status") != "OK"
+                or observation.get("completeness") != "COMPLETE_WITHIN_QUERY_SCOPE"):
+            continue
         facts = observation.get("facts", {})
         if observation.get("tool_name") == "inspect_shipment_route":
-            for leg in facts.get("legs", []):
+            for leg in facts.get("legs", []) if isinstance(facts, dict) else []:
                 allowed_ports.update(port for port in (leg.get("origin_port_id"), leg.get("destination_port_id"))
                                      if isinstance(port, str))
         if observation.get("tool_name") == "inspect_connected_services":
@@ -635,8 +909,7 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                                      if isinstance(port, str))
     attempted = {json.dumps([row.get("tool_name"), row.get("shipment_id"), row.get("port_id"),
                              row.get("direction")], separators=(",", ":"))
-                 for row in trace if row.get("action") == "INVESTIGATE_KG" and
-                 row.get("admission") not in {"REJECTED_INVALID_ARGUMENTS", "REJECTED_OUT_OF_SCOPE"}}
+                 for row in trace if row.get("action") == "INVESTIGATE_KG" and row.get("observation_id")}
     controller_feedback: list[str] = []
     repairs = 0
     investigations = len(observations)
@@ -645,27 +918,40 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
         for index in range(len(trace), run.config.max_planner_attempts):
             if run.registry and run.session_id and run.session_owner:
                 run.registry.reserve(run.session_id, run.session_owner, "model_attempts", 1)
-            outcomes = [{"shipment_id": row.shipment_id, "decision": row.decision,
-                         "recovery_status": row.recovery_status,
-                         "reason_code": row.reason_code,
-                         "search_completeness_status": row.search_completeness_status,
-                         "missing_information": row.missing_information}
-                        for row in state.get("recovery", [])]
+            outcomes = _compact_phase4_outcomes(state.get("recovery", []))
+            request_status = _investigation_request_assessment(
+                state.get("investigation_request"), observations, scope_context)
+            targets = _investigation_targets(scope_context, attempted)
+            outcome_gap = any(row.recovery_status != "RECOVERED"
+                              or row.search_completeness_status != "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
+                              for row in state.get("recovery", []))
+            recovered_ids = {row.shipment_id for row in state.get("recovery", [])}
+            cohort_complete = all(row.shipment_id in recovered_ids for row in state.get("impacts", []))
+            action_names = _post_recovery_action_names(
+                request_unresolved=bool(request_status.get("required") and not request_status.get("answered")),
+                relevant_constraints=set(relevant_constraints), outcome_gap=outcome_gap,
+                targets_available=bool(targets),
+                investigation_available=investigations < run.config.max_kg_investigations,
+                cohort_complete=cohort_complete,
+            )
             action, telemetry = run.planner.choose({
                 "scenario_revision": 1,
                 "current_user_intent": state.get("investigation_request") or state.get("notice", ""),
                 "explicit_investigation_request": state.get("investigation_request"),
+                "investigation_request_status": request_status,
                 "events": [event.model_dump(mode="json") for event in scenario.events],
                 "effective_preferences": state["preferences"].as_dict(),
+                "verified_scope": _planner_scope_context(scope_context),
                 "phase3": {"affected_shipments": len(allowed_shipments),
                            "shipment_ids": sorted(allowed_shipments), "summary": state.get("impact_summary", {})},
                 "valid_evidence_refs": [state["phase3_evidence_id"], state["phase4_evidence_id"],
+                                        *([scope_evidence_id] if scope_evidence_id else []),
                                         *[row["observation_id"] for row in observations]],
-                "phase4_outcomes": outcomes, "observations": _planner_observation_summaries(observations),
+                "phase4_outcomes": outcomes, "phase4_outcome_count": len(outcomes),
+                "observations": _planner_observation_summaries(observations),
                 "attempted_actions": _planner_action_summaries(trace),
                 "controller_feedback": controller_feedback[-2:],
-                "allowed_actions": ["inspect_shipment_route", "inspect_connected_services",
-                                    "REQUEST_CLARIFICATION", "COMPLETE"],
+                "allowed_action_names": action_names, "allowed_tool_targets": targets,
                 "user_owned_fields": sorted(user_owned_preferences),
                 "phase4_relevant_user_constraints": relevant_constraints,
                 "previously_declined_constraint_revisions": sorted(declined_constraints),
@@ -689,7 +975,8 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 controller_feedback.append("Rejected action: provide only arguments required by the selected action.")
                 continue
             if action.evidence_refs and any(ref not in {row["observation_id"] for row in observations}
-                                            | {state["phase3_evidence_id"], state["phase4_evidence_id"]}
+                                            | {state["phase3_evidence_id"], state["phase4_evidence_id"],
+                                               scope_evidence_id}
                                             for ref in action.evidence_refs):
                 action_record["admission"] = "REJECTED_INVALID_EVIDENCE_REFERENCE"
                 trace.append(action_record)
@@ -718,22 +1005,37 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                     f"Rejected investigation: {scope_error}. Select an in-scope shipment route or provide an allowed port and direction."
                 )
                 continue
+            target_keys = {json.dumps([row.get("tool_name"), row.get("shipment_id"), row.get("port_id"),
+                                       row.get("direction")], separators=(",", ":")) for row in targets}
+            if action.action == "INVESTIGATE_KG" and action_fingerprint(action) not in target_keys:
+                action_record["admission"] = "REJECTED_TOOL_TARGET_NOT_IN_CURRENT_SCOPE"
+                trace.append(action_record)
+                repairs += 1
+                if repairs > run.config.max_invalid_action_repairs:
+                    raise ValueError("Planner repeatedly proposed investigation targets outside the current state scope")
+                controller_feedback.append("Choose exactly one currently listed allowed_tool_targets entry.")
+                continue
             trace.append(action_record)
             if action.action == "COMPLETE":
-                if _explicit_investigation_needs_observation(
-                        state.get("investigation_request"), observations):
-                    trace[-1]["admission"] = "REJECTED_EXPLICIT_INVESTIGATION_UNANSWERED"
-                    repairs += 1
-                    if repairs > run.config.max_invalid_action_repairs:
-                        raise ValueError("Planner attempted to complete an explicit graph investigation without a KG observation")
-                    controller_feedback.append(
-                        "The explicit graph-fact request has no KG observation yet. Use one in-scope read-only investigation before completing."
-                    )
-                    continue
+                if request_status.get("required") and not request_status.get("answered"):
+                    raise ValueError("Controller admitted completion without evidence that addressed the explicit graph request")
                 if {row.shipment_id for row in state.get("recovery", [])} != allowed_shipments:
                     raise ValueError("Planner completion would omit an affected shipment")
                 trace[-1]["admission"] = "ACCEPTED_ALL_IMPACTED_SHIPMENTS_HAVE_PHASE4_RESULTS"
                 break
+            if action.action == "STOP_INCOMPLETE":
+                limitation = _incomplete_investigation_limitation(request_status, scope_context, observations)
+                trace[-1]["admission"] = "ACCEPTED_GROUNDED_INCOMPLETE_TERMINATION"
+                run.store.write_dynamic("agent", "investigation/post-recovery-trace.json",
+                                        {"observations": observations, "decision_trace": trace,
+                                         "request_status": request_status, "limitation": limitation})
+                return {"investigation_observations": observations, "investigation_trace": trace,
+                        "investigation_status": "INCOMPLETE", "investigation_limitation": limitation,
+                        "investigation_scope_context": scope_context,
+                        "investigation_scope_evidence_id": scope_evidence_id,
+                        "investigation_request_status": request_status,
+                        "errors": [AgentError(code="KG_DIAGNOSIS_INCOMPLETE", stage="diagnose_recovery",
+                                               message=limitation)]}
             if action.action == "REQUEST_CLARIFICATION":
                 field = action.clarification_field
                 user_fields = user_owned_preferences
@@ -764,11 +1066,14 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                                         {"observations": observations, "decision_trace": trace})
                 return {"investigation_observations": observations, "investigation_trace": trace,
                         "investigation_status": "CLARIFICATION_REQUIRED",
+                        "investigation_scope_context": scope_context,
+                        "investigation_scope_evidence_id": scope_evidence_id,
+                        "investigation_request_status": request_status,
                         "unresolved_fields": [UnresolvedField(
                             field=f"preferences.{field}", question=question,
                             kind="MISSING", code="USER_DECISION")]}
             if action.action != "INVESTIGATE_KG":
-                raise ValueError("Only a scoped KG investigation or grounded COMPLETE is legal after Phase 4")
+                raise ValueError("The state-constrained post-recovery planner returned an inadmissible action")
             if investigations >= run.config.max_kg_investigations:
                 raise ValueError("KG investigation call budget is exhausted")
             if action.tool_name == "inspect_shipment_route":
@@ -807,6 +1112,8 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                            "scope": scope, **facts}
             observations.append(observation)
             investigations += 1
+            scope_context = _scope_with_observations(scope_context, observations)
+            allowed_ports = set(scope_context.get("allowed_port_ids", []))
             if action.tool_name == "inspect_shipment_route":
                 for leg in observation.get("facts", {}).get("legs", []):
                     allowed_ports.update(port for port in (leg.get("origin_port_id"), leg.get("destination_port_id"))
@@ -827,18 +1134,36 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
         else:
             raise ValueError("Planner attempt budget ended before a grounded terminal decision")
         run.store.write_dynamic("agent", "investigation/post-recovery-trace.json",
-                                {"observations": observations, "decision_trace": trace})
+                                {"observations": observations, "decision_trace": trace,
+                                 "request_status": request_status})
         return {"investigation_observations": observations, "investigation_trace": trace,
-                "investigation_status": "COMPLETE"}
+                "investigation_status": ("INCOMPLETE" if prior_investigation_status == "INCOMPLETE" else "COMPLETE"),
+                "investigation_limitation": prior_investigation_limitation,
+                "investigation_scope_context": scope_context,
+                "investigation_scope_evidence_id": scope_evidence_id,
+                "investigation_request_status": request_status}
     except Exception as exc:
         if isinstance(exc, PlannerInvocationError):
             failure = {"action": "PLANNER_CALL_FAILED", "telemetry": exc.telemetry}
             trace.append(failure)
             run.store.write_dynamic("agent", f"investigation/planner-failure-{len(trace):02d}.json", failure)
+        scope_context = scope_context or {}
+        limitation = _incomplete_investigation_limitation(
+            _investigation_request_assessment(state.get("investigation_request"), observations, scope_context),
+            scope_context, observations)
+        error = run.error("diagnose_recovery", "KG_DIAGNOSIS_INCOMPLETE",
+                          limitation or run.store.redact_text(str(exc)) or "Planner outcome review failed.", exc)
+        run.store.write_dynamic("agent", "investigation/post-recovery-trace.json",
+                                {"observations": observations, "decision_trace": trace,
+                                 "status": "INCOMPLETE", "limitation": error.message,
+                                 "diagnostic_traceback": run.store.redact_text(traceback.format_exc())})
         return {"investigation_observations": observations, "investigation_trace": trace,
-                "investigation_status": "INCOMPLETE",
-                "errors": [run.error("diagnose_recovery", "KG_DIAGNOSIS_INCOMPLETE",
-                                      run.store.redact_text(str(exc)) or "Planner outcome review failed.", exc)]}
+                "investigation_status": "INCOMPLETE", "investigation_limitation": error.message,
+                "investigation_scope_context": scope_context,
+                "investigation_scope_evidence_id": scope_evidence_id,
+                "investigation_request_status": _investigation_request_assessment(
+                    state.get("investigation_request"), observations, scope_context),
+                "errors": [error]}
 
 
 def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
@@ -860,27 +1185,38 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     trace = list(state.get("investigation_trace", []))
     scenario = state["validated_scenario"]
     allowed_shipments = set(state.get("affected_shipment_ids") or [])
-    allowed_ports = {event.target_port_id for event in scenario.events if event.target_port_id}
+    scope_context = state.get("investigation_scope_context")
+    scope_evidence_id = state.get("investigation_scope_evidence_id")
     attempted: set[str] = set()
     controller_feedback: list[str] = []
     repairs = 0
     investigations = 0
     try:
         assert run.repository is not None
+        if not scope_context:
+            scope_context, scope_evidence_id = _prepare_investigation_scope(
+                run, scenario, list(state.get("impacts", [])))
+        scope_context = _scope_with_observations(scope_context, observations)
+        allowed_ports = set(scope_context.get("allowed_port_ids", []))
         for index in range(run.config.max_planner_attempts):
             if run.registry and run.session_id and run.session_owner:
                 run.registry.reserve(run.session_id, run.session_owner, "model_attempts", 1)
+            targets = _investigation_targets(scope_context, attempted)
+            action_names = (["INVESTIGATE_KG"] if targets and investigations < run.config.max_kg_investigations else [])
+            action_names.append("RUN_RECOVERY")
             context = {
                 "scenario_revision": 1, "events": [event.model_dump(mode="json") for event in scenario.events],
                 "current_user_intent": state.get("investigation_request") or state.get("notice", ""),
+                "explicit_investigation_request": state.get("investigation_request"),
                 "effective_preferences": state["preferences"].as_dict(),
+                "verified_scope": scope_context,
                 "phase3": {"affected_shipments": len(state.get("impacts", [])),
                            "shipment_ids": sorted(allowed_shipments), "summary": state.get("impact_summary", {})},
-                "valid_evidence_refs": [state["phase3_evidence_id"],
+                "valid_evidence_refs": [state["phase3_evidence_id"], *([scope_evidence_id] if scope_evidence_id else []),
                                         *[row["observation_id"] for row in observations]],
                 "observations": _planner_observation_summaries(observations), "attempted_actions": sorted(attempted),
                 "controller_feedback": controller_feedback[-2:],
-                "allowed_actions": ["inspect_shipment_route", "inspect_connected_services", "RUN_RECOVERY"],
+                "allowed_action_names": action_names, "allowed_tool_targets": targets,
                 "allowed_shipment_ids": sorted(allowed_shipments), "allowed_port_ids": sorted(allowed_ports),
                 "remaining_planner_attempts": run.config.max_planner_attempts - index,
                 "model": getattr(getattr(run.interpreter, "config", None), "model", None),
@@ -902,7 +1238,7 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 controller_feedback.append("Rejected action: provide only arguments required by the selected action.")
                 continue
             if action.evidence_refs and any(ref not in {row["observation_id"] for row in observations}
-                                            | {state["phase3_evidence_id"]}
+                                            | {state["phase3_evidence_id"], scope_evidence_id}
                                             for ref in action.evidence_refs):
                 action_record["admission"] = "REJECTED_INVALID_EVIDENCE_REFERENCE"
                 trace.append(action_record)
@@ -914,12 +1250,18 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             trace.append(action_record)
             if action.action == "RUN_RECOVERY":
                 break
-            if action.action in {"COMPLETE", "STOP_INCOMPLETE"}:
-                trace[-1]["admission"] = "REJECTED_PREMATURE_TERMINAL_ACTION"
+            if action.action != "INVESTIGATE_KG":
+                raise ValueError("The state-constrained pre-recovery planner returned an inadmissible action")
+            target_keys = {json.dumps([row.get("tool_name"), row.get("shipment_id"), row.get("port_id"),
+                                       row.get("direction")], separators=(",", ":")) for row in targets}
+            if action_fingerprint(action) not in target_keys:
+                trace[-1]["admission"] = "REJECTED_TOOL_TARGET_NOT_IN_CURRENT_SCOPE"
                 repairs += 1
                 if repairs > run.config.max_invalid_action_repairs:
-                    raise ValueError("Planner repeatedly proposed a terminal action before required Phase 4 recovery")
-                controller_feedback.append("Rejected action: Phase 4 recovery is mandatory for this eligible impact; choose RUN_RECOVERY before completion.")
+                    raise ValueError("Planner repeatedly proposed investigation targets outside the current state scope")
+                controller_feedback.append(
+                    "Rejected tool target. Choose exactly one target from allowed_tool_targets; these are verified current alternatives."
+                )
                 continue
             if action.tool_name == "inspect_shipment_route":
                 if action.shipment_id is None or action.shipment_id not in allowed_shipments:
@@ -973,9 +1315,10 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                            "scope": scope, **observation}
             observations.append(observation)
             investigations += 1
+            scope_context = _scope_with_observations(scope_context, observations)
             if action.tool_name == "inspect_shipment_route":
                 facts = observation.get("facts", {})
-                for leg in facts.get("legs", []):
+                for leg in facts.get("legs", []) if observation.get("status") == "OK" else []:
                     allowed_ports.update(port for port in (leg.get("origin_port_id"), leg.get("destination_port_id"))
                                          if isinstance(port, str))
             trace[-1]["observation_id"] = observation["observation_id"]
@@ -997,16 +1340,24 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
         run.store.write(Artifact.INVESTIGATION, {"prompt_version": "maritime-kg-investigator-v1",
                          "observations": observations, "decision_trace": trace})
         return {"investigation_observations": observations, "investigation_trace": trace,
-                "investigation_status": "READY_FOR_RECOVERY"}
+                "investigation_status": "READY_FOR_RECOVERY",
+                "investigation_scope_context": scope_context,
+                "investigation_scope_evidence_id": scope_evidence_id,
+                "investigation_request_status": _investigation_request_assessment(
+                    state.get("investigation_request"), observations, scope_context)}
     except Exception as exc:
         if isinstance(exc, PlannerInvocationError):
             failure = {"action": "PLANNER_CALL_FAILED", "telemetry": exc.telemetry}
             trace.append(failure)
             run.store.write_dynamic("agent", f"investigation/planner-failure-{len(trace):02d}.json", failure)
         return {"investigation_observations": observations, "investigation_trace": trace,
-                "investigation_status": "BLOCKED",
-                "errors": [run.error("investigate_kg", "KG_INVESTIGATION_BLOCKED",
-                                      run.store.redact_text(str(exc)) or "KG investigation stopped safely before recovery.", exc)]}
+                "investigation_status": "INCOMPLETE",
+                "investigation_limitation": run.store.redact_text(str(exc)) or
+                    "The supplementary KG investigation stopped safely before recovery.",
+                "investigation_scope_context": scope_context or {},
+                "investigation_scope_evidence_id": scope_evidence_id,
+                "investigation_request_status": _investigation_request_assessment(
+                    state.get("investigation_request"), observations, scope_context or {})}
 
 
 def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentState:
@@ -1037,7 +1388,15 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
                    f"operational conditions: {descriptions}. A reliable recovery recommendation cannot "
                    "account for them, so downstream analysis was stopped.")
     elif status == "FAILED":
-        summary = errors[0].message
+        if recovery and state.get("investigation_status") == "INCOMPLETE":
+            counts: dict[str, int] = {}
+            for row in recovery:
+                counts[row.recovery_status] = counts.get(row.recovery_status, 0) + 1
+            result_text = ", ".join(f"{name} ({count})" for name, count in sorted(counts.items()))
+            summary = (f"Phase 4 recovery results for {len(recovery)} affected shipment(s) are preserved: "
+                       f"{result_text}. Supplementary KG investigation is incomplete: {errors[0].message}")
+        else:
+            summary = errors[0].message
     elif status == "CLARIFICATION_REQUIRED" and state.get("investigation_status") == "CLARIFICATION_REQUIRED":
         summary = ("Phase 4 evaluated the affected shipments under the current requirements. "
                    "A user decision is needed before any requirement can be changed or recovery can be recomputed.")
@@ -1095,6 +1454,9 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
         limitations.append("Non-recovery applies to the declared search scope and effective request constraints.")
     if any(row.decision == "UNSCORABLE" for row in recovery):
         limitations.append("Some engine outcomes have no corroborated semantic decision.")
+    if state.get("investigation_status") == "INCOMPLETE":
+        limitations.append(state.get("investigation_limitation") or
+                           "Supplementary KG investigation did not establish all requested information.")
     telemetry = "NOT_APPLICABLE"
     if run.interpreter.mode == "LLM_STRUCTURED_OUTPUT":
         telemetry = "AVAILABLE" if (
@@ -1647,14 +2009,21 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
                 raise ValueError("Proposed update references an unknown event.")
             index = event_ids.index(update.event_id)
             related_fields = _related_event_fields(update.field)
-            if not any((update.event_id, field) in pending_fields for field in related_fields) and proposed.intent != "CORRECT_FACT":
-                raise ValueError("A non-pending event fact requires an explicit correction intent.")
             if update.value is None:
                 raise ValueError("A clarification cannot erase an established value; use complete request replacement.")
             previous = getattr(events[index], update.field)
+            if (update.field == "operation_scope_status" and update.value == "EXPLICIT"
+                    and events[index].affected_operations is not None):
+                continue
             row = events[index].model_dump(mode="json")
             row[update.field] = update.value
-            events[index] = type(events[index]).model_validate(_normalize_followup_event_row(row))
+            candidate = type(events[index]).model_validate(_normalize_followup_event_row(row))
+            is_pending = any((update.event_id, field) in pending_fields for field in related_fields)
+            if not is_pending and proposed.intent != "CORRECT_FACT":
+                if getattr(candidate, update.field) == previous:
+                    continue
+                raise ValueError("A non-pending event fact requires an explicit correction intent.")
+            events[index] = candidate
             touched.add((update.event_id, update.field))
             if previous != update.value:
                 event_changed = True
@@ -1762,6 +2131,10 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
             "unsupported_conditions": interpretation.unsupported_conditions + proposed.unsupported_conditions,
         })
     except Exception as exc:
+        run.store.write_dynamic("agent", "followup-validation-failure.json", {
+            "exception_type": type(exc).__name__,
+            "diagnostic_traceback": run.store.redact_text(traceback.format_exc()),
+        })
         return {"errors": [run.error("apply_followup_updates", "INVALID_FOLLOWUP_UPDATE",
                                       "The clarification reply contained an invalid or unsupported update.", exc)]}
     before = {"events": [event.model_dump(mode="json") for event in interpretation.events],
@@ -1995,6 +2368,8 @@ class MaritimeAgent:
             "recovery", "errors", "session_evidence_refs", "final_response", "user_turns",
             "pending_questions", "event_ids", "field_provenance", "model_call_history",
             "investigation_observations", "investigation_trace", "investigation_status",
+            "investigation_scope_context", "investigation_scope_evidence_id",
+            "investigation_request_status", "investigation_limitation",
         ) if key in values})
         pending = None
         if snapshot.tasks:

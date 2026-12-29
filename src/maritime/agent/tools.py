@@ -21,6 +21,10 @@ class OperationalRepository(EntitySource, Protocol):
     canonical_file_sha256: dict[str, str]
     last_investigation: dict
 
+    def get_investigation_service_context(self, service_id: str) -> dict: ...
+
+    def get_investigation_port_context(self, port_id: str) -> dict: ...
+
     def close(self) -> None: ...
 
 

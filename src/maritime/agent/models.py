@@ -476,6 +476,10 @@ class AgentState(TypedDict, total=False):
     investigation_observations: list[Record]
     investigation_trace: list[Record]
     investigation_status: str
+    investigation_scope_context: Record
+    investigation_scope_evidence_id: str
+    investigation_request_status: Record
+    investigation_limitation: str
     session_preference_overrides: dict[str, JsonValue]
     declined_constraint_revisions: list[str]
     pending_constraint_revision: Record

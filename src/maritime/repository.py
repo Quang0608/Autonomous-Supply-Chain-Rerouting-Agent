@@ -51,6 +51,7 @@ class JsonMaritimeRepository:
         self._shipment_by_id = {row["shipment_id"]: row for row in self._shipments}
         self._plan_by_id = {row["route_plan_id"]: row for row in self._plans}
         self._service_by_id = {row["service_id"]: row for row in self._services}
+        self._port_by_id = {row["port_id"]: row for row in self._ports}
         self._plan_by_shipment = {row["shipment_id"]: row for row in self._plans}
         self._outgoing = {}
         self._incoming = {}
@@ -71,6 +72,29 @@ class JsonMaritimeRepository:
 
     def get_services(self) -> list[dict]:
         return deepcopy(self._services)
+
+    def get_investigation_service_context(self, service_id: str) -> dict:
+        service = self._service_by_id.get(service_id)
+        if service is None:
+            raise UnknownEntityError(f"Unknown service ID {service_id}")
+        origin_id = service.get("origin_port_id")
+        destination_id = service.get("destination_port_id")
+        ports = {row["port_id"]: row for row in self._ports}
+        origin = ports.get(origin_id)
+        destination = ports.get(destination_id)
+        if (origin is None or destination is None
+                or not any(row["service_id"] == service_id for row in self._outgoing.get(origin_id, []))
+                or not any(row["service_id"] == service_id for row in self._incoming.get(destination_id, []))):
+            raise MaritimeRepositoryError(f"Service endpoint relationships are not canonical for {service_id}")
+        return {"service": deepcopy(service), "origin_port": deepcopy(origin),
+                "destination_port": deepcopy(destination),
+                "verified_relationships": ["DEPARTS_FROM", "ARRIVES_AT"]}
+
+    def get_investigation_port_context(self, port_id: str) -> dict:
+        port = self._port_by_id.get(port_id)
+        if port is None:
+            raise UnknownEntityError(f"Unknown port ID {port_id}")
+        return deepcopy(port)
 
     def get_shipments(self) -> list[dict]:
         return deepcopy(self._shipments)
@@ -360,6 +384,49 @@ class Neo4jMaritimeRepository:
         if len(rows) != 1:
             raise MaritimeRepositoryError(f"Expected one canonical Shipment for {shipment_id}; found {len(rows)}")
         return self._decode_record(rows[0]["record"], "Shipment")
+
+    def get_investigation_service_context(self, service_id: str) -> dict:
+        rows = self._run("""
+            MATCH (s:ServiceLeg {id:$id})
+            OPTIONAL MATCH (s)-[:DEPARTS_FROM]->(origin:Port)
+            OPTIONAL MATCH (s)-[:ARRIVES_AT]->(destination:Port)
+            RETURN s.canonical_json AS service_json,
+                   collect(DISTINCT origin.canonical_json) AS origin_jsons,
+                   collect(DISTINCT destination.canonical_json) AS destination_jsons,
+                   collect(DISTINCT origin.id) AS origin_ids,
+                   collect(DISTINCT destination.id) AS destination_ids
+        """, id=service_id)
+        if not rows or rows[0].get("service_json") is None:
+            raise UnknownEntityError(f"Unknown service ID {service_id}")
+        if len(rows) != 1:
+            raise MaritimeRepositoryError(f"Expected one ServiceLeg for {service_id}; found {len(rows)}")
+        row = rows[0]
+        service = self._decode_record(row["service_json"], "ServiceLeg")
+        origin_ids = [value for value in row.get("origin_ids", []) if value is not None]
+        destination_ids = [value for value in row.get("destination_ids", []) if value is not None]
+        if (origin_ids != [service.get("origin_port_id")]
+                or destination_ids != [service.get("destination_port_id")]
+                or len(row.get("origin_jsons", [])) != 1
+                or len(row.get("destination_jsons", [])) != 1):
+            raise MaritimeRepositoryError(f"Service endpoint relationships are not canonical for {service_id}")
+        origin = self._decode_record(row["origin_jsons"][0], "Port")
+        destination = self._decode_record(row["destination_jsons"][0], "Port")
+        if (origin.get("port_id") != service.get("origin_port_id")
+                or destination.get("port_id") != service.get("destination_port_id")):
+            raise MaritimeRepositoryError(f"Service endpoint nodes disagree with canonical identity for {service_id}")
+        return {"service": service, "origin_port": origin, "destination_port": destination,
+                "verified_relationships": ["DEPARTS_FROM", "ARRIVES_AT"]}
+
+    def get_investigation_port_context(self, port_id: str) -> dict:
+        rows = self._run("MATCH (p:Port {id:$id}) RETURN p.canonical_json AS record", id=port_id)
+        if not rows:
+            raise UnknownEntityError(f"Unknown port ID {port_id}")
+        if len(rows) != 1:
+            raise MaritimeRepositoryError(f"Expected one Port for {port_id}; found {len(rows)}")
+        port = self._decode_record(rows[0]["record"], "Port")
+        if port.get("port_id") != port_id:
+            raise MaritimeRepositoryError(f"Canonical port identity disagrees with graph node {port_id}")
+        return port
 
     def get_shipment_plan(self, shipment_id: str) -> dict:
         rows = self._run("""

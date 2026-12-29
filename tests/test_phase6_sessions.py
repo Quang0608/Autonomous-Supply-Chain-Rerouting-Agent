@@ -228,6 +228,31 @@ def test_contextual_partial_replies_preserve_duration_and_complete_event(tmp_pat
     assert len(completed.checkpoint["field_provenance"]) == 3
 
 
+def test_clarification_reply_may_restate_an_unchanged_operation_scope(tmp_path):
+    followup = ScriptedFollowUpInterpreter([])
+    current = contextual_agent(tmp_path, {"events": [{
+        "type": "PORT_CLOSURE", "target_port_text": "P-A", "affected_operations": ["ARRIVAL"],
+    }]}, followup)
+    waiting = current.start_session({"notice": "Port P-A will restrict arrivals soon."})
+    assert waiting.status == "WAITING_FOR_USER"
+    event_id = waiting.checkpoint["event_ids"][0]
+    followup._outputs = [{"intent": "ANSWER_CLARIFICATION", "updates": [
+        {"event_id": event_id, "field": "start_time", "value": "2025-09-23T00:00:00Z"},
+        {"event_id": event_id, "field": "end_time", "value": "2025-09-25T00:00:00Z"},
+        {"event_id": event_id, "field": "affected_operations", "value": ["ARRIVAL"]},
+        {"event_id": event_id, "field": "operation_scope_status", "value": "EXPLICIT"},
+    ]}]
+    resumed = current.resume_session(waiting.session_id,
+                                     "From 2025-09-23T00:00:00Z until 2025-09-25T00:00:00Z, arrivals only.")
+    diagnostic = list((tmp_path / "runs").rglob("followup-validation-failure.json"))
+    detail = diagnostic[0].read_text(encoding="utf-8") if diagnostic else "no failure diagnostic"
+    assert resumed.status == "COMPLETED", resumed.checkpoint["final_response"]["summary"] + " " + detail
+    event = resumed.checkpoint["validated_scenario"]["events"][0]
+    assert event["affected_operations"] == ["ARRIVAL"]
+    assert event["start_time"] == "2025-09-23T00:00:00Z"
+    assert event["end_time"] == "2025-09-25T00:00:00Z"
+
+
 def test_ambiguous_candidate_position_selects_only_presented_kg_identity(tmp_path):
     followup = ScriptedFollowUpInterpreter([])
     interpreted = {"events": [{"type": "PORT_CLOSURE", "target_port_text": "Port Alpha"}],

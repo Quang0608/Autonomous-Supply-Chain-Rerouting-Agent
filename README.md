@@ -148,3 +148,7 @@ python scripts/phase4_recovery.py run-examples --dataset data/builds/research_15
 ```
 
 Outputs stay under ignored `data/simulations/`. The result is shipment-level maritime recovery on a simulated graph. It does not establish real schedule availability, residual shared capacity, inland transport, or geographic chokepoint safety. See [`docs/phase4_deterministic_recovery_report.md`](docs/phase4_deterministic_recovery_report.md).
+
+The final remediation adds pre-planner endpoint verification for disrupted services, compact allowed-target descriptions, and state-dependent structured action schemas (planner schema v3). Rejected and repeated targets remain checked by the controller. A failed supplementary KG read returns an incomplete result while preserving current-revision Phase 4 rows. The focused scripted integration checks are in `tests/test_phase6_investigation.py`.
+
+The final live harness is `scripts/phase6_3c_final_live_verification.py`; it enforces an eight-attempt per-case cap, records every provider attempt, and has a targeted mode for C03 and a paraphrased development retest. `scripts/phase6_3c_prepare_references.py` includes the separate C13 development case. These final remediation changes have passed the full offline suite, but live verification for this exact candidate is still pending.
