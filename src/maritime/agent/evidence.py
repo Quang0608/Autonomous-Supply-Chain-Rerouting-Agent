@@ -36,6 +36,7 @@ class Artifact(Enum):
     PHASE3_OUTPUT = ("phase3", "phase3/output.json")
     PHASE4_INPUT = ("phase4", "phase4/input.json")
     PHASE4_OUTPUT = ("phase4", "phase4/output.json")
+    INVESTIGATION = ("agent", "investigation/observation.json")
     TRACE = ("agent", "trace.json")
     RESPONSE = ("agent", "response.json")
 
@@ -118,6 +119,18 @@ class RunEvidence:
             dataset_identity=self.dataset_identity,
             policy_sha256=self.policy_sha256 if tool in {"phase4", "agent"} else None,
         )
+        self.refs.append(ref)
+        return ref
+
+    def write_dynamic(self, tool: str, relative_path: str, payload) -> EvidenceRef:
+        """Write one bounded runtime artifact beneath this run's evidence directory."""
+        if not re.fullmatch(r"[a-z0-9_-]+(?:/[a-z0-9_-]+)*\.json", relative_path):
+            raise ValueError("Invalid dynamic evidence path")
+        digest = self._write(relative_path, payload)
+        ref = EvidenceRef(evidence_id=f"{self.run_id}:{relative_path}:{digest}", run_id=self.run_id,
+                          tool=tool, relative_path=relative_path, sha256=digest, created_at=utc_now(),
+                          dataset_identity=self.dataset_identity,
+                          policy_sha256=self.policy_sha256 if tool in {"phase4", "agent"} else None)
         self.refs.append(ref)
         return ref
 

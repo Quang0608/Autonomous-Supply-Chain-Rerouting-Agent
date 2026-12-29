@@ -41,9 +41,13 @@ class JsonMaritimeRepository:
         self._service_by_id = {row["service_id"]: row for row in self._services}
         self._plan_by_shipment = {row["shipment_id"]: row for row in self._plans}
         self._outgoing = {}
+        self._incoming = {}
         for service in self._services:
             self._outgoing.setdefault(service["origin_port_id"], []).append(service)
+            self._incoming.setdefault(service["destination_port_id"], []).append(service)
         for rows in self._outgoing.values():
+            rows.sort(key=lambda item: item["service_id"])
+        for rows in self._incoming.values():
             rows.sort(key=lambda item: item["service_id"])
         self.last_investigation = {"mode": "complete_json_cohort"}
 
@@ -80,6 +84,17 @@ class JsonMaritimeRepository:
 
     def get_outgoing_services(self, port_id: str) -> list[dict]:
         return deepcopy(self._outgoing.get(port_id, []))
+
+    def get_connected_services(self, port_id: str, direction: str) -> list[dict]:
+        if direction == "INBOUND":
+            return deepcopy(self._incoming.get(port_id, []))
+        if direction == "OUTBOUND":
+            return self.get_outgoing_services(port_id)
+        if direction != "BOTH":
+            raise ValueError("direction must be INBOUND, OUTBOUND, or BOTH")
+        rows = {item["service_id"]: item for item in
+                (*self._incoming.get(port_id, []), *self._outgoing.get(port_id, []))}
+        return deepcopy([rows[key] for key in sorted(rows)])
 
     def get_plan_summaries(self) -> list[dict]:
         return [{"route_plan_id": row["route_plan_id"],
@@ -220,7 +235,7 @@ class Neo4jMaritimeRepository:
     def _run(self, query: str, **parameters):
         with self._driver.session(database=self.database, default_access_mode="READ") as session:
             try:
-                return session.run(query, parameters).data()
+                return session.run(query, parameters, timeout=10).data()
             except Exception as exc:
                 raise MaritimeRepositoryError(f"Neo4j read-only query failed: {exc}") from exc
 
@@ -356,6 +371,21 @@ class Neo4jMaritimeRepository:
                 raise MaritimeRepositoryError(f"Outgoing service direction mismatch at port {port_id}")
             self._outgoing_cache[port_id] = services
         return deepcopy(self._outgoing_cache[port_id])
+
+    def get_connected_services(self, port_id: str, direction: str) -> list[dict]:
+        if direction not in {"INBOUND", "OUTBOUND", "BOTH"}:
+            raise ValueError("direction must be INBOUND, OUTBOUND, or BOTH")
+        patterns = {
+            "INBOUND": "(s:ServiceLeg)-[:ARRIVES_AT]->(p:Port {id:$port_id})",
+            "OUTBOUND": "(s:ServiceLeg)-[:DEPARTS_FROM]->(p:Port {id:$port_id})",
+            "BOTH": "(s:ServiceLeg)-[:DEPARTS_FROM|ARRIVES_AT]->(p:Port {id:$port_id})",
+        }
+        query = ("MATCH " + patterns[direction] +
+                 " RETURN DISTINCT s.id AS service_id, s.canonical_json AS record "
+                 "ORDER BY service_id LIMIT $limit")
+        rows = self._run(query, port_id=port_id, limit=101)
+        services = [self._decode_record(row["record"], "ServiceLeg") for row in rows]
+        return services
 
     def get_candidate_affected_plans(self, events: list[dict]) -> set[str]:
         service_ids = sorted({event["target_service_id"] for event in events

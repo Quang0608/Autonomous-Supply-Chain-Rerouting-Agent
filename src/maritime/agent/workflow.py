@@ -35,7 +35,7 @@ from .interpretation import (
 )
 from .models import (
     DEFAULT_MAX_REQUEST_BYTES, AgentError, AgentRequest, AgentResponse, AgentState,
-    EvidenceRef, ExecutionMetadata, FieldProvenance, FieldVerification, FollowUpInterpretation, NodeTransition,
+    Claim, EvidenceRef, ExecutionMetadata, FieldProvenance, FieldVerification, FollowUpInterpretation, NodeTransition,
     NoticeInterpretation, PartialEvent, PendingQuestion, Record, Status, ToolCall, UnresolvedField,
 )
 from .tools import (
@@ -66,6 +66,7 @@ class AgentConfig:
     policy_path: Path
     artifact_root: Path
     backend: Literal["json", "neo4j"] = "json"
+    execution_mode: Literal["deterministic", "kg_grounded"] = "deterministic"
     neo4j_uri: str | None = field(default=None, repr=False)
     neo4j_database: str | None = None
     parity_report_path: Path | None = None
@@ -80,6 +81,9 @@ class AgentConfig:
     max_session_model_attempts: int = 8
     max_consecutive_no_progress: int = 2
     max_followup_context_bytes: int = 16_000
+    max_planner_attempts: int = 8
+    max_kg_investigations: int = 8
+    max_invalid_action_repairs: int = 3
 
     def __post_init__(self):
         dataset = guard_input_path(self.dataset_dir)
@@ -88,10 +92,14 @@ class AgentConfig:
         if (output.is_relative_to(dataset)
                 or any(output.is_relative_to(_ROOT / directory) for directory in _READ_ONLY)):
             raise ValueError("Evidence directory overlaps protected inputs or repository data.")
-        if (self.backend not in ("json", "neo4j") or self.max_request_bytes < 1
+        if (self.backend not in ("json", "neo4j") or self.execution_mode not in ("deterministic", "kg_grounded")
+                or (self.execution_mode == "kg_grounded" and self.backend != "neo4j")
+                or self.max_request_bytes < 1
                 or min(self.max_session_turns, self.max_controller_steps,
                        self.max_session_tool_invocations, self.max_session_model_attempts,
-                       self.max_consecutive_no_progress, self.max_followup_context_bytes) < 1):
+                       self.max_consecutive_no_progress, self.max_followup_context_bytes,
+                       self.max_planner_attempts, self.max_kg_investigations,
+                       self.max_invalid_action_repairs) < 1):
             raise ValueError("Invalid backend or request size configuration.")
         object.__setattr__(self, "dataset_dir", dataset)
         object.__setattr__(self, "policy_path", policy)
@@ -151,6 +159,7 @@ class _Run:
     model_call: dict = field(default_factory=lambda: {"status": "NOT_APPLICABLE"})
     dataset_error: AgentError | None = None
     policy_error: AgentError | None = None
+    planner: object | None = None
 
     def error(self, stage: str, code: str, message: str, exc: Exception) -> AgentError:
         if isinstance(exc, (ToolIntegrityError, EventValidationError)):
@@ -525,6 +534,343 @@ def _compute_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     return result
 
 
+def _planner_action_summaries(trace: list[Record], limit: int = 8) -> list[Record]:
+    """Keep planner context compact; raw provider telemetry stays in evidence/trace only."""
+    fields = ("action_id", "action", "tool_name", "shipment_id", "port_id", "direction",
+              "admission", "observation_id")
+    return [{key: row[key] for key in fields if key in row} for row in trace[-limit:]]
+
+
+def _planner_observation_summaries(observations: list[Record], limit: int = 8) -> list[Record]:
+    """Expose compact verified facts while keeping complete bounded artifacts out of prompt context."""
+    summaries = []
+    for row in observations[-limit:]:
+        facts = row.get("facts", {})
+        if row.get("tool_name") == "inspect_shipment_route" and isinstance(facts, dict):
+            legs = facts.get("legs", [])
+            compact_facts = {"shipment_id": facts.get("shipment_id"), "plan_id": facts.get("plan_id"),
+                             "legs": [{key: leg.get(key) for key in
+                                       ("sequence", "service_id", "origin_port_id", "destination_port_id")}
+                                      for leg in legs[:12]]}
+        elif row.get("tool_name") == "inspect_connected_services" and isinstance(facts, list):
+            compact_facts = [{key: service.get(key) for key in
+                              ("service_id", "origin_port_id", "destination_port_id",
+                               "departure_frequency_days", "transit_days", "min_transfer_hours")}
+                             for service in facts[:24]]
+        else:
+            compact_facts = facts if isinstance(facts, (str, int, float, bool, type(None))) else {}
+        summaries.append({key: row.get(key) for key in
+                          ("observation_id", "tool_name", "status", "completeness", "scope", "missing_fields")}
+                         | {"facts": compact_facts,
+                            "limits": {"truncated": row.get("limits", {}).get("truncated", False)}})
+    return summaries
+
+
+def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
+    """Choose evidence-driven follow-up actions after authoritative Phase 4 results."""
+    run = runtime.context
+    result = run.enter("diagnose_recovery")
+    if result.get("errors") or run.config.execution_mode != "kg_grounded":
+        return result
+    from .investigation import InvestigationPlanner, PlannerInvocationError, inspect_connected, inspect_route
+    if run.planner is None:
+        if not hasattr(run.interpreter, "_model"):
+            return {"errors": [AgentError(code="KG_PLANNER_UNAVAILABLE", stage="diagnose_recovery",
+                                          message="KG-grounded mode requires the configured structured LLM.")]}
+        run.planner = InvestigationPlanner(run.interpreter._model)
+    observations = list(state.get("investigation_observations", []))
+    trace = list(state.get("investigation_trace", []))
+    scenario = state["validated_scenario"]
+    allowed_shipments = set(state.get("affected_shipment_ids") or [])
+    allowed_ports = {event.target_port_id for event in scenario.events if event.target_port_id}
+    for observation in observations:
+        facts = observation.get("facts", {})
+        if observation.get("tool_name") == "inspect_shipment_route":
+            for leg in facts.get("legs", []):
+                allowed_ports.update(port for port in (leg.get("origin_port_id"), leg.get("destination_port_id"))
+                                     if isinstance(port, str))
+        if observation.get("tool_name") == "inspect_connected_services":
+            for service in facts if isinstance(facts, list) else []:
+                allowed_ports.update(port for port in (service.get("origin_port_id"), service.get("destination_port_id"))
+                                     if isinstance(port, str))
+    attempted = {json.dumps([row.get("tool_name"), row.get("shipment_id"), row.get("port_id"),
+                             row.get("direction")], separators=(",", ":"))
+                 for row in trace if row.get("action") == "INVESTIGATE_KG"}
+    controller_feedback: list[str] = []
+    repairs = 0
+    investigations = len(observations)
+    try:
+        assert run.repository is not None
+        for index in range(len(trace), run.config.max_planner_attempts):
+            if run.registry and run.session_id and run.session_owner:
+                run.registry.reserve(run.session_id, run.session_owner, "model_attempts", 1)
+            outcomes = [{"shipment_id": row.shipment_id, "decision": row.decision,
+                         "recovery_status": row.recovery_status,
+                         "reason_code": row.reason_code,
+                         "search_completeness_status": row.search_completeness_status,
+                         "missing_information": row.missing_information}
+                        for row in state.get("recovery", [])]
+            action, telemetry = run.planner.choose({
+                "scenario_revision": 1,
+                "current_user_intent": state.get("investigation_request") or state.get("notice", ""),
+                "events": [event.model_dump(mode="json") for event in scenario.events],
+                "effective_preferences": state["preferences"].as_dict(),
+                "phase3": {"affected_shipments": len(allowed_shipments),
+                           "shipment_ids": sorted(allowed_shipments), "summary": state.get("impact_summary", {})},
+                "valid_evidence_refs": [state["phase3_evidence_id"], state["phase4_evidence_id"],
+                                        *[row["observation_id"] for row in observations]],
+                "phase4_outcomes": outcomes, "observations": _planner_observation_summaries(observations),
+                "attempted_actions": _planner_action_summaries(trace),
+                "controller_feedback": controller_feedback[-2:],
+                "allowed_actions": ["inspect_shipment_route", "inspect_connected_services", "COMPLETE"],
+                "allowed_shipment_ids": sorted(allowed_shipments), "allowed_port_ids": sorted(allowed_ports),
+                "remaining_planner_attempts": run.config.max_planner_attempts - index,
+                "model": getattr(getattr(run.interpreter, "config", None), "model", None),
+            })
+            run.engine_executions.setdefault("kg_planner", []).append({
+                "action_id": f"plan-{index + 1:02d}", **telemetry,
+            })
+            action_record = {"action_id": f"plan-{index + 1:02d}", **action.model_dump(mode="json"),
+                             "telemetry": telemetry}
+            if action.evidence_refs and any(ref not in {row["observation_id"] for row in observations}
+                                            | {state["phase3_evidence_id"], state["phase4_evidence_id"]}
+                                            for ref in action.evidence_refs):
+                action_record["admission"] = "REJECTED_INVALID_EVIDENCE_REFERENCE"
+                trace.append(action_record)
+                repairs += 1
+                if repairs > run.config.max_invalid_action_repairs:
+                    raise ValueError("Planner repeated invalid evidence references beyond the repair budget")
+                controller_feedback.append("Rejected action: cite only an ID listed in valid_evidence_refs.")
+                continue
+            trace.append(action_record)
+            if action.action == "COMPLETE":
+                if {row.shipment_id for row in state.get("recovery", [])} != allowed_shipments:
+                    raise ValueError("Planner completion would omit an affected shipment")
+                trace[-1]["admission"] = "ACCEPTED_ALL_IMPACTED_SHIPMENTS_HAVE_PHASE4_RESULTS"
+                break
+            if action.action != "INVESTIGATE_KG":
+                raise ValueError("Only a scoped KG investigation or grounded COMPLETE is legal after Phase 4")
+            if investigations >= run.config.max_kg_investigations:
+                raise ValueError("KG investigation call budget is exhausted")
+            if action.tool_name == "inspect_shipment_route":
+                if action.shipment_id is None or action.shipment_id not in allowed_shipments:
+                    raise ValueError("Planner proposed an out-of-scope shipment ID")
+                scope = {"shipment_id": action.shipment_id}
+                key = json.dumps([action.tool_name, action.shipment_id, None, None], separators=(",", ":"))
+                call = lambda: inspect_route(run.repository, action.shipment_id, allowed_shipments)
+            elif action.tool_name == "inspect_connected_services":
+                if action.port_id is None or action.port_id not in allowed_ports or action.direction is None:
+                    raise ValueError("Planner proposed an out-of-scope port or missing direction")
+                scope = {"port_id": action.port_id, "direction": action.direction}
+                key = json.dumps([action.tool_name, None, action.port_id, action.direction], separators=(",", ":"))
+                call = lambda: inspect_connected(run.repository, action.port_id, action.direction, allowed_ports)
+            else:
+                raise ValueError("Planner action does not name an allowlisted investigation tool")
+            if key in attempted:
+                trace[-1]["admission"] = "REJECTED_DUPLICATE_TOOL_CALL"
+                repairs += 1
+                if repairs > run.config.max_invalid_action_repairs:
+                    raise ValueError("Planner repeated an identical investigation beyond the repair budget")
+                controller_feedback.append("Rejected action: this exact tool and argument set was already attempted. Choose a different grounded action.")
+                continue
+            attempted.add(key)
+            if run.registry and run.session_id and run.session_owner:
+                run.registry.reserve(run.session_id, run.session_owner, "tool_invocations", 1)
+            input_ref = run.store.write_dynamic("agent", f"investigation/action-{index + 1:02d}-input.json",
+                                                action.model_dump(mode="json"))
+            started_at, tick = utc_now(), perf_counter()
+            facts = call()
+            observation = {"observation_id": f"obs-{len(observations) + 1:04d}",
+                           "action_id": action_record["action_id"], "tool_name": action.tool_name,
+                           "scenario_revision": 1, "backend": run.config.backend,
+                           "dataset_identity": (run.store.dataset_identity.model_dump(mode="json")
+                                                if run.store.dataset_identity else None),
+                           "scope": scope, **facts}
+            observations.append(observation)
+            investigations += 1
+            if action.tool_name == "inspect_shipment_route":
+                for leg in observation.get("facts", {}).get("legs", []):
+                    allowed_ports.update(port for port in (leg.get("origin_port_id"), leg.get("destination_port_id"))
+                                         if isinstance(port, str))
+            trace[-1]["observation_id"] = observation["observation_id"]
+            output_ref = run.store.write_dynamic("agent", f"investigation/observation-{len(observations):04d}.json",
+                                                 observation)
+            run.tool_calls.append(ToolCall(
+                tool_call_id=f"{run.store.run_id}:kg-{len(observations):03d}", tool=action.tool_name,
+                started_at=started_at, ended_at=utc_now(), duration_seconds=perf_counter() - tick,
+                status="SUCCEEDED", input_evidence_id=input_ref.evidence_id,
+                output_evidence_id=output_ref.evidence_id, error=None,
+            ))
+        else:
+            raise ValueError("Planner attempt budget ended before a grounded terminal decision")
+        run.store.write_dynamic("agent", "investigation/post-recovery-trace.json",
+                                {"observations": observations, "decision_trace": trace})
+        return {"investigation_observations": observations, "investigation_trace": trace,
+                "investigation_status": "COMPLETE"}
+    except Exception as exc:
+        if isinstance(exc, PlannerInvocationError):
+            failure = {"action": "PLANNER_CALL_FAILED", "telemetry": exc.telemetry}
+            trace.append(failure)
+            run.store.write_dynamic("agent", f"investigation/planner-failure-{len(trace):02d}.json", failure)
+        return {"investigation_observations": observations, "investigation_trace": trace,
+                "investigation_status": "INCOMPLETE",
+                "errors": [run.error("diagnose_recovery", "KG_DIAGNOSIS_INCOMPLETE",
+                                      run.store.redact_text(str(exc)) or "Planner outcome review failed.", exc)]}
+
+
+def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
+    """Let the configured model choose bounded, allowlisted reads before Phase 4."""
+    run = runtime.context
+    result = run.enter("investigate_kg")
+    if result.get("errors"):
+        return result
+    if run.config.execution_mode != "kg_grounded":
+        return result
+    if run.config.backend != "neo4j" or not hasattr(run.interpreter, "_model"):
+        return {"errors": [AgentError(code="KG_PLANNER_UNAVAILABLE", stage="investigate_kg",
+                                      message="KG-grounded mode requires the configured structured LLM and Neo4j.")]}
+    from .investigation import InvestigationPlanner, PlannerInvocationError, inspect_connected, inspect_route
+    if run.planner is None:
+        run.planner = InvestigationPlanner(run.interpreter._model)
+    observations = list(state.get("investigation_observations", []))
+    trace = list(state.get("investigation_trace", []))
+    scenario = state["validated_scenario"]
+    allowed_shipments = set(state.get("affected_shipment_ids") or [])
+    allowed_ports = {event.target_port_id for event in scenario.events if event.target_port_id}
+    attempted: set[str] = set()
+    controller_feedback: list[str] = []
+    repairs = 0
+    investigations = 0
+    try:
+        assert run.repository is not None
+        for index in range(run.config.max_planner_attempts):
+            if run.registry and run.session_id and run.session_owner:
+                run.registry.reserve(run.session_id, run.session_owner, "model_attempts", 1)
+            context = {
+                "scenario_revision": 1, "events": [event.model_dump(mode="json") for event in scenario.events],
+                "current_user_intent": state.get("investigation_request") or state.get("notice", ""),
+                "effective_preferences": state["preferences"].as_dict(),
+                "phase3": {"affected_shipments": len(state.get("impacts", [])),
+                           "shipment_ids": sorted(allowed_shipments), "summary": state.get("impact_summary", {})},
+                "valid_evidence_refs": [state["phase3_evidence_id"],
+                                        *[row["observation_id"] for row in observations]],
+                "observations": _planner_observation_summaries(observations), "attempted_actions": sorted(attempted),
+                "controller_feedback": controller_feedback[-2:],
+                "allowed_actions": ["inspect_shipment_route", "inspect_connected_services", "RUN_RECOVERY"],
+                "allowed_shipment_ids": sorted(allowed_shipments), "allowed_port_ids": sorted(allowed_ports),
+                "remaining_planner_attempts": run.config.max_planner_attempts - index,
+                "model": getattr(getattr(run.interpreter, "config", None), "model", None),
+            }
+            action, telemetry = run.planner.choose(context)
+            run.engine_executions.setdefault("kg_planner", []).append({
+                "action_id": f"plan-{index + 1:02d}", **telemetry,
+            })
+            action_record = {"action_id": f"plan-{index + 1:02d}", **action.model_dump(mode="json"),
+                             "telemetry": telemetry}
+            if action.evidence_refs and any(ref not in {row["observation_id"] for row in observations}
+                                            | {state["phase3_evidence_id"]}
+                                            for ref in action.evidence_refs):
+                action_record["admission"] = "REJECTED_INVALID_EVIDENCE_REFERENCE"
+                trace.append(action_record)
+                repairs += 1
+                if repairs > run.config.max_invalid_action_repairs:
+                    raise ValueError("Planner repeated invalid evidence references beyond the repair budget")
+                controller_feedback.append("Rejected action: cite only an ID listed in valid_evidence_refs.")
+                continue
+            trace.append(action_record)
+            if action.action == "RUN_RECOVERY":
+                break
+            if action.action in {"COMPLETE", "STOP_INCOMPLETE"}:
+                trace[-1]["admission"] = "REJECTED_PREMATURE_TERMINAL_ACTION"
+                repairs += 1
+                if repairs > run.config.max_invalid_action_repairs:
+                    raise ValueError("Planner repeatedly proposed a terminal action before required Phase 4 recovery")
+                controller_feedback.append("Rejected action: Phase 4 recovery is mandatory for this eligible impact; choose RUN_RECOVERY before completion.")
+                continue
+            if action.tool_name == "inspect_shipment_route":
+                if action.shipment_id is None or action.shipment_id not in allowed_shipments:
+                    raise ValueError("Planner proposed an out-of-scope shipment ID")
+                key = json.dumps([action.tool_name, action.shipment_id], separators=(",", ":"))
+                if key in attempted:
+                    trace[-1]["admission"] = "REJECTED_DUPLICATE_TOOL_CALL"
+                    repairs += 1
+                    if repairs > run.config.max_invalid_action_repairs:
+                        raise ValueError("Planner repeated an identical investigation beyond the repair budget")
+                    controller_feedback.append("Rejected action: this exact tool and argument set was already attempted. Choose a different grounded action.")
+                    continue
+                attempted.add(key)
+                if investigations >= run.config.max_kg_investigations:
+                    raise ValueError("KG investigation call budget is exhausted")
+                if run.registry and run.session_id and run.session_owner:
+                    run.registry.reserve(run.session_id, run.session_owner, "tool_invocations", 1)
+                input_ref = run.store.write_dynamic("agent", f"investigation/action-{index + 1:02d}-input.json",
+                                                    action.model_dump(mode="json"))
+                started_at, tick = utc_now(), perf_counter()
+                observation = inspect_route(run.repository, action.shipment_id, allowed_shipments)
+                scope = {"shipment_id": action.shipment_id}
+            elif action.tool_name == "inspect_connected_services":
+                if action.port_id is None or action.port_id not in allowed_ports or action.direction is None:
+                    raise ValueError("Planner proposed an out-of-scope port or missing direction")
+                key = json.dumps([action.tool_name, action.port_id, action.direction], separators=(",", ":"))
+                if key in attempted:
+                    trace[-1]["admission"] = "REJECTED_DUPLICATE_TOOL_CALL"
+                    repairs += 1
+                    if repairs > run.config.max_invalid_action_repairs:
+                        raise ValueError("Planner repeated an identical investigation beyond the repair budget")
+                    controller_feedback.append("Rejected action: this exact tool and argument set was already attempted. Choose a different grounded action.")
+                    continue
+                attempted.add(key)
+                if investigations >= run.config.max_kg_investigations:
+                    raise ValueError("KG investigation call budget is exhausted")
+                if run.registry and run.session_id and run.session_owner:
+                    run.registry.reserve(run.session_id, run.session_owner, "tool_invocations", 1)
+                input_ref = run.store.write_dynamic("agent", f"investigation/action-{index + 1:02d}-input.json",
+                                                    action.model_dump(mode="json"))
+                started_at, tick = utc_now(), perf_counter()
+                observation = inspect_connected(run.repository, action.port_id, action.direction, allowed_ports)
+                scope = {"port_id": action.port_id, "direction": action.direction}
+            else:
+                raise ValueError("Planner action does not name an allowlisted investigation tool")
+            observation = {"observation_id": f"obs-{len(observations) + 1:04d}",
+                           "action_id": action_record["action_id"], "tool_name": action.tool_name,
+                           "scenario_revision": 1, "backend": run.config.backend,
+                           "dataset_identity": (run.store.dataset_identity.model_dump(mode="json")
+                                                if run.store.dataset_identity else None),
+                           "scope": scope, **observation}
+            observations.append(observation)
+            investigations += 1
+            if action.tool_name == "inspect_shipment_route":
+                facts = observation.get("facts", {})
+                for leg in facts.get("legs", []):
+                    allowed_ports.update(port for port in (leg.get("origin_port_id"), leg.get("destination_port_id"))
+                                         if isinstance(port, str))
+            trace[-1]["observation_id"] = observation["observation_id"]
+            output_ref = run.store.write_dynamic("agent", f"investigation/observation-{len(observations):04d}.json",
+                                                 observation)
+            run.tool_calls.append(ToolCall(
+                tool_call_id=f"{run.store.run_id}:kg-{len(observations):03d}", tool=action.tool_name,
+                started_at=started_at, ended_at=utc_now(), duration_seconds=perf_counter() - tick,
+                status="SUCCEEDED", input_evidence_id=input_ref.evidence_id,
+                output_evidence_id=output_ref.evidence_id, error=None,
+            ))
+        else:
+            # Recovery still runs as the authoritative next step after bounded investigation.
+            trace.append({"action": "BUDGET_EXHAUSTED", "next": "RUN_RECOVERY"})
+        run.store.write(Artifact.INVESTIGATION, {"prompt_version": "maritime-kg-investigator-v1",
+                         "observations": observations, "decision_trace": trace})
+        return {"investigation_observations": observations, "investigation_trace": trace,
+                "investigation_status": "READY_FOR_RECOVERY"}
+    except Exception as exc:
+        if isinstance(exc, PlannerInvocationError):
+            failure = {"action": "PLANNER_CALL_FAILED", "telemetry": exc.telemetry}
+            trace.append(failure)
+            run.store.write_dynamic("agent", f"investigation/planner-failure-{len(trace):02d}.json", failure)
+        return {"investigation_observations": observations, "investigation_trace": trace,
+                "investigation_status": "BLOCKED",
+                "errors": [run.error("investigate_kg", "KG_INVESTIGATION_BLOCKED",
+                                      run.store.redact_text(str(exc)) or "KG investigation stopped safely before recovery.", exc)]}
+
+
 def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentState:
     result = run.enter(stage)
     membership = state["affected_shipment_ids"]
@@ -561,6 +907,42 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
             summary = "Affected shipments by recovery status: " + ", ".join(
                 f"{key} ({value})" for key, value in sorted(counts.items())
             ) + "."
+    kg_observations = state.get("investigation_observations", []) if run.config.execution_mode == "kg_grounded" else []
+    kg_claims = []
+    kg_summaries = []
+    for offset, observation in enumerate(kg_observations, 1):
+        relative_path = f"investigation/observation-{offset:04d}.json"
+        reference = next((ref for ref in run.store.refs if ref.relative_path == relative_path), None)
+        facts = observation.get("facts", {})
+        if observation.get("tool_name") == "inspect_shipment_route" and isinstance(facts, dict):
+            legs = facts.get("legs", [])
+            services = [row.get("service_id") for row in legs if row.get("service_id")]
+            kg_summaries.append(
+                f"KG route inspection found {len(legs)} existing legs for {facts.get('shipment_id')}; "
+                f"services: {', '.join(services[:6]) or 'none returned'}. This describes graph relationships, not a validated alternative."
+            )
+            summary_facts = {"shipment_id": facts.get("shipment_id"), "leg_count": len(legs),
+                             "service_ids": services[:16], "status": observation.get("status"),
+                             "completeness": observation.get("completeness")}
+        elif observation.get("tool_name") == "inspect_connected_services":
+            services = facts if isinstance(facts, list) else []
+            ids = [row.get("service_id") for row in services if row.get("service_id")]
+            kg_summaries.append(
+                f"KG connection inspection at {observation.get('scope', {}).get('port_id')} "
+                f"returned {len(services)} modeled service connection(s) ({', '.join(ids[:6]) or 'none'}); "
+                "real-world schedules and residual capacity are not represented."
+            )
+            summary_facts = {"scope": observation.get("scope"), "service_count": len(services),
+                             "service_ids": ids[:16], "status": observation.get("status"),
+                             "completeness": observation.get("completeness"),
+                             "missing_fields": observation.get("missing_fields", [])}
+        else:
+            continue
+        if reference is not None:
+            kg_claims.append(Claim(evidence_id=reference.evidence_id, evidence_pointer="/",
+                                   facts=summary_facts))
+    if kg_summaries:
+        summary += " " + " ".join(kg_summaries)
     limitations = []
     if unsupported:
         limitations.append("The system cannot evaluate all operational conditions in this notice.")
@@ -601,7 +983,7 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
         unresolved_fields=state["unresolved_fields"], clarification_request=questions,
         affected_shipment_ids=membership, impacts=state.get("impacts", []),
         impact_summary=state.get("impact_summary"), recovery=recovery, recovery_summary=state.get("recovery_summary"),
-        claims=state.get("claims", []), summary=summary, limitations=limitations,
+        claims=[*state.get("claims", []), *kg_claims], summary=summary, limitations=limitations,
         execution=execution, errors=errors, evidence_refs=run.store.refs.copy(),
     )
     ref = run.store.write(Artifact.RESPONSE, response.model_dump(mode="json"))
@@ -1265,21 +1647,36 @@ def _after_followup_updates(state: AgentState) -> Literal["handle_failure", "val
     return "handle_failure" if state.get("errors") else "validate_event"
 
 
-def _after_impact(state: AgentState) -> Literal["handle_failure", "finalize_response", "compute_recovery"]:
+def _after_impact(state: AgentState) -> Literal["handle_failure", "finalize_response", "investigate_kg", "compute_recovery"]:
     if state["errors"]:
         return "handle_failure"
-    return "compute_recovery" if state["affected_shipment_ids"] else "finalize_response"
+    if not state["affected_shipment_ids"]:
+        return "finalize_response"
+    return "investigate_kg" if state.get("execution_mode") == "kg_grounded" else "compute_recovery"
 
 
-def _after_recovery(state: AgentState) -> Literal["handle_failure", "finalize_response"]:
-    return "handle_failure" if state["errors"] else "finalize_response"
+def _after_investigation(state: AgentState) -> Literal["handle_failure", "compute_recovery"]:
+    return "handle_failure" if state.get("errors") else "compute_recovery"
+
+
+def _after_recovery(state: AgentState) -> Literal["handle_failure", "diagnose_recovery", "finalize_response"]:
+    if state["errors"]:
+        return "handle_failure"
+    if state.get("execution_mode") == "kg_grounded" and state.get("affected_shipment_ids"):
+        return "diagnose_recovery"
+    return "finalize_response"
+
+
+def _after_diagnosis(state: AgentState) -> Literal["handle_failure", "finalize_response"]:
+    return "handle_failure" if state.get("errors") else "finalize_response"
 
 
 def _compile_graph(checkpointer=None):
     graph = StateGraph(AgentState, context_schema=_Run)
     for node in (_interpret_notice, _validate_event, _request_clarification, _interpret_followup,
                  _apply_followup_updates, _analyze_impact,
-                 _compute_recovery, _finalize_response, _handle_failure, _save_clarification):
+                 _investigate_kg, _compute_recovery, _diagnose_recovery,
+                 _finalize_response, _handle_failure, _save_clarification):
         graph.add_node(node.__name__.removeprefix("_"), node)
     graph.add_edge(START, "interpret_notice")
     graph.add_edge("interpret_notice", "validate_event")
@@ -1289,7 +1686,9 @@ def _compile_graph(checkpointer=None):
     graph.add_conditional_edges("interpret_followup", _after_followup)
     graph.add_conditional_edges("apply_followup_updates", _after_followup_updates)
     graph.add_conditional_edges("analyze_impact", _after_impact)
+    graph.add_conditional_edges("investigate_kg", _after_investigation)
     graph.add_conditional_edges("compute_recovery", _after_recovery)
+    graph.add_conditional_edges("diagnose_recovery", _after_diagnosis)
     for terminal in ("finalize_response", "handle_failure"):
         graph.add_edge(terminal, END)
     return graph.compile(checkpointer=checkpointer)
@@ -1324,6 +1723,8 @@ class MaritimeAgent:
             FOLLOWUP_PROMPT_SHA256, FOLLOWUP_PROMPT_VERSION, FOLLOWUP_SCHEMA_SHA256, FOLLOWUP_SCHEMA_VERSION,
             INTERPRETATION_SCHEMA_VERSION, PROMPT_SHA256, PROMPT_VERSION, PROVIDER_SCHEMA_SHA256,
         )
+        from .investigation import (PLANNER_PROMPT_SHA256, PLANNER_PROMPT_VERSION,
+                                    PLANNER_SCHEMA_SHA256, PLANNER_SCHEMA_VERSION)
         identity = read_dataset_identity(self.config.dataset_dir).model_dump(mode="json")
         policy_hash = sha256(self.config.policy_path.read_bytes())
         metadata_path = _ROOT / "data/reference/port_entity_metadata_v1.json"
@@ -1332,13 +1733,14 @@ class MaritimeAgent:
         llm_values = ({key: value for key, value in vars(llm_config).items() if key != "credential_env"}
                       if llm_config is not None else None)
         return {
-            "implementation": "phase6-3B-contextual-checkpoint-v1",
+            "implementation": "phase6-3C-kg-grounded-v1",
             "implementation_hashes": {
                 name: sha256(Path(__file__).with_name(name).read_bytes())
-                for name in ("workflow.py", "models.py", "interpretation.py", "entity_linking.py", "tools.py", "llm.py", "sessions.py")
+                for name in ("workflow.py", "models.py", "interpretation.py", "entity_linking.py", "tools.py", "llm.py", "sessions.py", "investigation.py")
             },
             "dataset_identity": identity, "policy_sha256": policy_hash,
-            "backend": self.config.backend, "neo4j_database": self.config.neo4j_database,
+            "backend": self.config.backend, "execution_mode": self.config.execution_mode,
+            "neo4j_database": self.config.neo4j_database,
             "neo4j_endpoint_fingerprint": (sha256(self.config.neo4j_uri.encode())
                                             if self.config.neo4j_uri else None),
             "entity_metadata_sha256": metadata_hash,
@@ -1356,6 +1758,10 @@ class MaritimeAgent:
             "followup_prompt_sha256": FOLLOWUP_PROMPT_SHA256,
             "followup_schema_version": FOLLOWUP_SCHEMA_VERSION,
             "followup_schema_sha256": FOLLOWUP_SCHEMA_SHA256,
+            "planner_prompt_version": PLANNER_PROMPT_VERSION,
+            "planner_prompt_sha256": PLANNER_PROMPT_SHA256,
+            "planner_schema_version": PLANNER_SCHEMA_VERSION,
+            "planner_schema_sha256": PLANNER_SCHEMA_SHA256,
         }
 
     @contextmanager
@@ -1409,10 +1815,11 @@ class MaritimeAgent:
                 return [serializable(v) for v in value]
             return value
         checkpoint = serializable({key: values[key] for key in (
-            "session_id", "turn_id", "input_fingerprint", "run_id", "request_id", "notice", "current_stage", "interpretation",
+            "session_id", "turn_id", "input_fingerprint", "run_id", "request_id", "notice", "investigation_request", "current_stage", "interpretation",
             "validated_scenario", "unresolved_fields", "preferences", "affected_shipment_ids", "impacts",
             "recovery", "errors", "session_evidence_refs", "final_response", "user_turns",
             "pending_questions", "event_ids", "field_provenance", "model_call_history",
+            "investigation_observations", "investigation_trace", "investigation_status",
         ) if key in values})
         pending = None
         if snapshot.tasks:
@@ -1453,8 +1860,10 @@ class MaritimeAgent:
         session_id, owner = str(uuid4()), str(uuid4())
         identity = self._session_config_identity()
         budgets = {"turns": self.config.max_session_turns, "controller_steps": self.config.max_controller_steps,
-                   "tool_invocations": self.config.max_session_tool_invocations,
-                   "model_attempts": self.config.max_session_model_attempts,
+                   "tool_invocations": self.config.max_session_tool_invocations +
+                   (self.config.max_kg_investigations if self.config.execution_mode == "kg_grounded" else 0),
+                   "model_attempts": self.config.max_session_model_attempts +
+                   (self.config.max_planner_attempts if self.config.execution_mode == "kg_grounded" else 0),
                    "no_progress": self.config.max_consecutive_no_progress}
         counters = {"turns": 1, "controller_steps": 0, "tool_invocations": 0, "model_attempts": 0}
         fingerprint = hashlib.sha256(json.dumps(validated.payload(), sort_keys=True).encode()).hexdigest()
@@ -1468,6 +1877,8 @@ class MaritimeAgent:
         run.identify_inputs()
         initial: AgentState = {
             "session_id": session_id, "turn_id": turn_id, "run_id": run_id, "request_id": request_id,
+            "execution_mode": self.config.execution_mode,
+            "investigation_request": validated.investigation_request,
             "input_fingerprint": fingerprint, "notice": validated.notice, "preferences": validated.preferences, "current_stage": "start",
             "errors": [], "unresolved_fields": [], "affected_shipment_ids": None,
             "explicit_preference_fields": sorted(validated.explicit_preference_fields), "session_evidence_refs": [],
@@ -1584,6 +1995,8 @@ class MaritimeAgent:
         store.write(Artifact.REQUEST, validated.payload())
         initial: AgentState = {
             "run_id": run_id, "request_id": request_id, "notice": validated.notice,
+            "investigation_request": validated.investigation_request,
+            "execution_mode": self.config.execution_mode,
             "preferences": validated.preferences, "current_stage": "start", "errors": [],
             "unresolved_fields": [], "affected_shipment_ids": None,
             "explicit_preference_fields": sorted(explicit_preference_fields),

@@ -33,9 +33,12 @@ def main() -> int:
     parser.add_argument("--fixture", type=Path, help="Independent structured fixture for mock mode")
     parser.add_argument("--notice", help="Natural-language notice for LLM mode")
     parser.add_argument("--notice-file", type=Path, help="UTF-8 notice file for LLM mode")
+    parser.add_argument("--investigation-request", help="Optional bounded request for relevant KG facts in kg_grounded mode")
     parser.add_argument("--dataset", type=Path, default=DATASET)
     parser.add_argument("--policy", type=Path, default=POLICY)
     parser.add_argument("--backend", choices=("json", "neo4j"), default="json")
+    parser.add_argument("--mode", choices=("deterministic", "kg_grounded"), default="deterministic",
+                        help="Use the backward-compatible fixed workflow or the bounded KG investigation planner.")
     parser.add_argument("--neo4j-uri")
     parser.add_argument("--neo4j-database")
     parser.add_argument("--parity-report", type=Path, help="Operational Neo4j parity attestation")
@@ -75,8 +78,11 @@ def main() -> int:
             interpreter = interpreter_from_environment()
         if args.preferences is not None:
             request = {**request, "preferences": json.loads(args.preferences)}
+        if args.investigation_request is not None:
+            request = {**request, "investigation_request": args.investigation_request}
         config = AgentConfig(
             dataset_dir=args.dataset, policy_path=args.policy, artifact_root=args.output, backend=args.backend,
+            execution_mode=args.mode,
             neo4j_uri=args.neo4j_uri, neo4j_database=args.neo4j_database, parity_report_path=args.parity_report,
             max_request_bytes=args.max_request_bytes,
             expected_dataset_sha256="b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46"

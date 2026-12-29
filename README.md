@@ -113,6 +113,28 @@ python scripts/phase6_3b_live_integration.py --execute --call-budget 20
 
 The live integration command uses the configured OpenAI model for both initial extraction and follow-up interpretation and requires `.env.benchmark` plus the audited local Neo4j benchmark service. It records a total allocation of up to 20 provider calls before running eight development sessions, then writes the allocation, evidence, and summary beneath `data/agent-runs/`. Run only after that call allocation is approved.
 
+### Phase 6.3C KG-grounded mode
+
+The legacy fixed workflow remains the default. Opt into the bounded KG investigation planner with `--mode kg_grounded --backend neo4j`; the mode requires the configured structured LLM and verified isolated Neo4j repository. An optional `--investigation-request` names the relevant graph facts the user wants inspected. It is treated as data and cannot widen the controller's allowlist. Planner reads are scoped to Phase 3 affected shipments or disrupted/discovered ports. Phase 3 and Phase 4 remain authoritative. JSON/mock repositories are for offline tool tests only and cannot be used to claim live KG verification.
+
+```powershell
+python scripts/phase6_agent.py --interpreter llm --notice "..." --backend neo4j --mode kg_grounded
+python scripts/phase6_agent.py --interpreter llm --notice "..." --investigation-request "Inspect affected shipment route legs" --backend neo4j --mode kg_grounded
+python scripts/phase6_agent.py --interpreter llm --notice "..." --backend neo4j --mode kg_grounded --session-action start
+python scripts/phase6_agent.py --interpreter llm --notice "..." --backend neo4j --mode kg_grounded --session-action inspect --session-id <session-id>
+python scripts/phase6_agent.py --interpreter llm --notice "..." --backend neo4j --mode kg_grounded --session-action resume --session-id <session-id> --reply "..."
+```
+
+Use the same mode, Neo4j configuration, model configuration, dataset, and policy on session start and resume. Provider-free inspection remains available. See [`docs/phase6_3C_kg_grounded_reasoning_report.md`](docs/phase6_3C_kg_grounded_reasoning_report.md) for limits and current verification evidence.
+
+Run the current three-session live development canary with a pre-recorded maximum of 27 calls:
+
+```powershell
+python scripts/phase6_3c_live_canary.py --execute --call-budget 27
+```
+
+It uses the configured LLM and the isolated, parity-checked Neo4j service, persists each iteration separately, and does not touch formal held-out data.
+
 ## Phase 4 deterministic recovery
 
 Phase 4 searches the existing directed modeled service graph from the first reachable recovery port. It uses canonical service frequency, transit time, modeled cost, cargo classes, and individual shipment capacity. Departures repeat from simulation day zero at each service's modeled frequency; these are synthetic schedules, not carrier bookings. The solver validates every selected route independently and keeps Phase 3 No Recovery results for comparison.

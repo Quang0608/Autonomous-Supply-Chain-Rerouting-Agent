@@ -28,6 +28,7 @@ class AgentRequest(Schema):
     _explicit_preference_fields: set[str] = PrivateAttr(default_factory=set)
 
     notice: Annotated[str, Field(strict=True)]
+    investigation_request: Annotated[str | None, Field(strict=True, max_length=512)] = None
     preferences: RecoveryPreferences = Field(default_factory=RecoveryPreferences)
 
     def __init__(self, **data):
@@ -72,6 +73,13 @@ class AgentRequest(Schema):
             raise ValueError("notice must be nonempty")
         return value
 
+    @field_validator("investigation_request")
+    @classmethod
+    def valid_investigation_request(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("investigation_request must be nonempty when supplied")
+        return value
+
     @field_validator("preferences", mode="before")
     @classmethod
     def validate_preferences(cls, value):
@@ -80,7 +88,10 @@ class AgentRequest(Schema):
         return RecoveryPreferences.from_mapping(value)
 
     def payload(self) -> Record:
-        return {"notice": self.notice, "preferences": self.preferences.as_dict()}
+        payload = {"notice": self.notice, "preferences": self.preferences.as_dict()}
+        if self.investigation_request is not None:
+            payload["investigation_request"] = self.investigation_request
+        return payload
 
 
 def _explicit_preferences(value) -> set[str]:
@@ -451,6 +462,8 @@ class AgentResponse(Schema):
 
 class AgentState(TypedDict, total=False):
     session_id: str
+    execution_mode: Literal["deterministic", "kg_grounded"]
+    investigation_request: str | None
     turn_id: str
     input_fingerprint: str
     session_evidence_refs: list[EvidenceRef]
@@ -460,6 +473,9 @@ class AgentState(TypedDict, total=False):
     pending_reply: str
     continuation_mode: Literal["REPLY", "REPLACE_REQUEST"]
     followup_interpretation: FollowUpInterpretation
+    investigation_observations: list[Record]
+    investigation_trace: list[Record]
+    investigation_status: str
     session_preference_overrides: dict[str, JsonValue]
     pending_constraint_revision: Record
     initial_notice: str

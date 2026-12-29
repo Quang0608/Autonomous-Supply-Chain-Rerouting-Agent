@@ -1,0 +1,148 @@
+# Phase 6.3C KG-grounded reasoning and tool selection
+
+## Outcome
+
+The opt-in KG-grounded mode, typed read tools, bounded planner loop, evidence-aware controller gates, grounded response rendering, and live development harness are implemented. The deterministic workflow remains the default and retains its existing API behavior.
+
+Offline verification passes (**409 tests and 25 subtests**). A real LLM plus isolated Neo4j canary passed **3/3** cases, including two different graph investigation paths and a no-impact short circuit. Both affected cases matched direct Phase 3/4 results on the same canonical input and policy.
+
+This is engineering progress, not broad reliability evidence. The required 10–12 case development matrix, including naturally occurring non-recovery/search-bound cases and controlled invalid planner/tool faults, has not been run. The three-session canary cannot establish all Phase 6.3C readiness gates.
+
+**Recommendation: NOT_READY_FOR_PHASE_6_3D**
+
+Do not start 6.3D or the formal benchmark from this report. No 6.3D strategy adaptation or formal benchmark was run here.
+
+## Baseline and identities
+
+- Starting HEAD: `a4bcce31a0fb1f466e44a06464ef4376b070d51d`.
+- Ending state: working tree changes based on that HEAD; no commit was created.
+- The 6.3B report is retained as historical context. Its eight-session results are not pooled with this 6.3C run.
+- Canonical dataset manifest SHA-256: `b2323fc9c0b3d251bb234346157770e66746eaeaed4c51063a3cd59b9759ff46`.
+- Recovery policy SHA-256: `93e8627763eb40e6872e437fa5c56ffd1b7e41607bbb52bc40c1e19757040ef0`.
+- Backend: isolated Neo4j 5.26, database `neo4j`, connected through the existing parity-checked repository. The exhaustive zero-mismatch parity audit ran at repository startup for each live session.
+- Model returned by provider: `gpt-5.4-mini-2026-03-17` (requested identifier `gpt-5.4-mini`), temperature 0, SDK retries 0, one extraction attempt per case.
+- Planner prompt: `maritime-kg-investigator-v1`, SHA-256 `db835379e605f3a411141009af2c4984f8b7abf5310c4489adebc613130478af`.
+- Planner action schema: version `1.0`, SHA-256 `409b48287a0174dd0928bb304e10bd102e4718ea042ad87a251faa90878cae6e`.
+- Existing extraction prompt and schema were not changed. The optional `investigation_request` is separate request metadata, not an extraction field. It is bounded to 512 characters and remains untrusted data; it cannot widen the controller allowlist.
+
+## Implemented architecture
+
+```mermaid
+flowchart TD
+    A[Notice plus optional investigation request] --> B[Existing extraction, normalization, KG linking and validation]
+    B -->|Missing or ambiguous| C[Existing LangGraph clarification interrupt]
+    B -->|Unsupported or invalid| X[Stop before impact/recovery]
+    B -->|Ready| D[Phase 3 full-cohort impact]
+    D -->|No affected shipments| Z[Grounded no-impact response]
+    D -->|Affected| P[Structured planner]
+    P -->|Scoped route/service read| K[Allowlisted read-only Neo4j query]
+    K --> O[Persist bounded observation and provenance]
+    O --> P
+    P -->|RUN_RECOVERY| R[Existing Phase 4 deterministic recovery]
+    R --> Q[Structured post-recovery review]
+    Q -->|Relevant scoped read| K
+    Q -->|All impacts have Phase 4 result| F[Grounded deterministic response]
+    Q -->|Invalid, stale or exhausted| I[Typed incomplete/failed result]
+```
+
+The ordinary fixed workflow remains the control. KG-grounded mode is enabled with `--mode kg_grounded --backend neo4j` and requires the configured LLM plus verified Neo4j. Existing single-request callers retain deterministic mode by default. Durable sessions use the existing LangGraph `StateGraph`, SQLite checkpoints, session registry, `thread_id`, interruption, and resume behavior.
+
+The provider proposes structured actions. Python validates the action, exact tool allowlist, scenario-bound shipment/port IDs, evidence references, prerequisites, duplicate-call limits, and durable reservations. Planner actions cannot change disruptions, mandatory preferences, IDs, backend, budgets, or recovery results. An eligible impacted shipment cannot be hidden from Phase 4, and a planner cannot mark a candidate route feasible.
+
+Phase 3 runs once after full request validation. If it returns no affected shipments, planning and Phase 4 are skipped. For affected shipments, the planner can inspect graph facts before recovery and review the authoritative Phase 4 result afterward. Recovery remains a single deterministic Phase 4 invocation per unchanged scenario and preference set. A scoped empty/truncated observation is never treated as network-wide infeasibility.
+
+## Typed tools and actual graph facts
+
+| Tool | Actual source and relationships | What it can establish | Limits |
+|---|---|---|---|
+| `inspect_shipment_route` | Validated `Shipment` and `Shipment-[:HAS_PLAN]->RoutePlan-[:HAS_LEG]->PlannedLeg-[:USES_SERVICE]->ServiceLeg` through the existing repository methods | Canonical ordered legs, port/service IDs, and the schedule-like modeled fields present on the selected route plan | One Phase 3 affected shipment; 32 returned legs; 16 KB tool payload. Relationship facts do not prove route feasibility. |
+| `inspect_connected_services` | Parameterized fixed Cypher over `ServiceLeg-[:DEPARTS_FROM|ARRIVES_AT]->Port` using actual `DEPARTS_FROM` and `ARRIVES_AT` relationship types | Existing connected service IDs and canonical modeled service attributes for the requested direction | In-scope disrupted or previously observed port only; query returns at most 101 rows to detect truncation, tool returns at most 100 and 16 KB. No result is scoped, not global. |
+| Phase 3 impact adapter | Existing authoritative full-cohort Phase 3 result | Which shipments are temporally affected and the validated event causes | Planner cannot replace the calculation. |
+| Phase 4 recovery adapter | Existing Phase 4 ranked result and independent route validation | Recovery status, search completeness, recorded reason, alternatives, constraint checks, and selected recommendation where validated | A graph connection is not an accepted recovery route. |
+
+The service graph contains modeled frequency, transit, transfer, cost, capacity, and evidence fields. It does not expose real-world departure schedules or residual live capacity. Connected-service observations label those details as `NOT_REPRESENTED`; modeled attributes are not presented as booked service or real-time availability. Query text is server-owned, parameterized, bounded to a ten-second transaction timeout, and run through the Neo4j repository's read access mode. JSON is used only in clearly labeled offline tests and direct-reference checks; there is no live fallback.
+
+Observations record stable IDs, selected tool, scenario revision, backend, dataset identity, scope, status/completeness, facts, relationship evidence, truncation, and an evidence artifact reference. Complete bounded artifacts and raw structured planner responses remain outside the model's follow-up context. Planner context strips raw provider telemetry and compacts graph facts under the 24 KB context cap.
+
+## Controller limits and persistence
+
+Defaults for this development implementation:
+
+| Resource | Limit |
+|---|---:|
+| User turns | 5 |
+| Existing extraction/follow-up attempts | 8 |
+| Additional planner attempts | 8 |
+| KG investigations | 8 |
+| Invalid-action repair attempts | 3 |
+| Consecutive investigation no-progress actions | 2 (repeated identical calls are rejected immediately) |
+| Controller steps | 24 |
+| Existing logical tools plus KG allowance | 12 + 8 |
+| Planner context | 24,000 UTF-8 bytes |
+| Follow-up context | Existing 16,000 UTF-8 byte cap |
+| Shipment route output | 32 legs and 16 KB |
+| Service query/output | 101 rows fetched to detect truncation, 100 returned, 16 KB |
+| Neo4j transaction timeout | 10 seconds |
+
+The planner maximum was raised from the suggested six after the canary showed an ordinary route-intent trace could require several scoped reads, bounded duplicate repairs, recovery admission, and a final grounded action. This does not increase provider retries. The live harness adds a separate global pre-run ledger and stops before exceeding its allocation.
+
+Scenario mode, planner prompt/schema hashes, dataset, policy, backend, model, and implementation hashes are included in session configuration identity. Investigation state lives in the LangGraph checkpoint. Evidence is written incrementally and reservations are durable before calls. A crash during an external action remains uncertain; exactly-once external execution across process crashes is not claimed. Session inspection remains provider-free. Changing a validated request occurs through the existing clarification/revalidation path; current C does not mutate a scenario during its planner loop.
+
+## Verification
+
+### Offline
+
+Command:
+
+```powershell
+.venv\Scripts\python.exe -m pytest -q
+```
+
+Result: **410 passed, 25 subtests passed**. The new tests cover scoped route facts, actual directional service edges, out-of-scope IDs, closed action schema, distinct action selection with different observations, Phase 6.3C graph routing versus the deterministic control, compacted follow-up context, response-bound facts, and bounded optional investigation-request metadata. Existing Phase 6 session, clarification, F5, Phase 3, and Phase 4 regressions remain green.
+
+`git diff --check` passed. Git reported only its usual LF-to-CRLF conversion warnings.
+
+### Live LLM + Neo4j canary
+
+Command:
+
+```powershell
+.venv\Scripts\python.exe scripts/phase6_3c_live_canary.py --execute --call-budget 27
+```
+
+The allocation was persisted before execution. Three sessions each had a maximum of one initial extraction and eight planner calls; SDK retries were disabled. The run used **13/27 provider calls**, **36,678 input + 1,553 output = 38,231 tokens**, **23.474 seconds summed provider latency**, and **70.639 seconds summed end-to-end session time**.
+
+| Case | Treatment result | Investigation path | Direct Phase 3/4 reference |
+|---|---|---|---|
+| `requested_route_inspection` | Completed; 7 impacted shipments; explicit latest-arrival requirement kept and Phase 4 returned scoped non-recovery | Three bounded route/connection observations; duplicate and premature actions were rejected/repaired within the cap | Affected IDs and per-shipment recovery statuses matched |
+| `requested_connection_inspection` | Completed; 7 impacted shipments; Phase 4 recovery remained authoritative | Read the requested outbound SGSIN connections, then used the Phase 4 result | Affected IDs and per-shipment recovery statuses matched |
+| `no_impact` | Completed; 0 impacted shipments | No planner or recovery call | No-impact result matched |
+
+All three declared outcomes passed. No invalid feasible route, unauthorized constraint relaxation, out-of-scope query, or unsafe downstream execution was observed. Two different KG tools were selected from actual live observations. This is a small engineering canary, not independent research ground truth or a held-out evaluation.
+
+Final canary evidence is under `data/agent-runs/phase6_3C_canary_20261228T154210Z/`: `allocation.json`, `invocation_ledger.jsonl`, each case JSON, direct-reference evidence, and `summary.json`. Earlier failed iterations are preserved in their separate timestamped folders and were not pooled into the final 3/3 denominator.
+
+## Control versus treatment and example traces
+
+The control replays the same canonical events and effective preferences through the existing deterministic Phase 3/4 workflow using frozen JSON. The treatment uses real extraction and Neo4j reads, then the same Phase 3/4 logic and policy. Both affected cases matched affected shipment IDs and recovery statuses (**2/2**). This is implementation parity, not independent ground truth.
+
+1. **Requested route context.** Phase 3 identified seven shipments. The planner queried an affected shipment route and then a relevant connection. A repeated exact route call was rejected without re-query; after the bounded planner feedback it continued with distinct evidence, admitted Phase 4, and completed only after every affected shipment had a Phase 4 record. The explicit arrival constraint was unchanged. The KG relationship evidence describes existing planned legs; the no-recovery status came from Phase 4.
+2. **Requested outbound connection context.** Phase 3 identified seven shipments. The planner selected the SGSIN outbound-service tool because the request asked for that graph fact. The observation returned canonical modeled service attributes and marked real schedules/capacity unavailable. The planner then admitted Phase 4 and completed from its authoritative per-shipment outcomes.
+3. **No impact.** Phase 3 returned zero affected shipments. The workflow completed without planner or recovery calls.
+
+The treatment added verified route/connection facts for the two requested-information cases. It did not improve the deterministic recovery outcome, and no recovery-rate improvement is claimed.
+
+## Limitations and remaining work
+
+- The live run has only three cases, two affected event scenarios, and one no-impact scenario. It does not cover the required 10–12 case matrix, multiple naturally different failure diagnoses, mixed shipment outcomes, schedule-data gaps, search bounds, provider/tool fault injection, restart/budget behavior under the planner loop, or comparative efficiency denominators across a larger matched set.
+- No independent graph reference query was included in this canary beyond the repository results and direct Phase 3/4 parity. A later matrix must separately inspect selected graph facts with deterministic reference queries.
+- The tool set is intentionally narrow. It does not expose unrestricted traversal, arbitrary Cypher, graph writes, actual carrier schedules, or live capacity.
+- Planner post-recovery review can report only Phase 4 statuses/reasons and scoped graph facts. It cannot alter constraints or re-run a changed strategy; that remains Phase 6.3D.
+- The canary did not establish formal research acceptance, statistical improvement, or superiority over a relational baseline. F4 label review and held-out evidence remain deferred.
+- Controlled tests cover invalid and repeated action admission, but the live matrix has not yet exercised every rejection, restart, timeout, provider parse, and out-of-scope fault case.
+
+### Next verification before 6.3D
+
+Prepare and freeze a 10–12 case development matrix and expected action families before model output is inspected. Derive a new global call allocation from the recorded 1 extraction plus up to 8 planner calls per complete case, and include follow-up attempts only for cases that need clarification. Run a 2–3 case canary first, then the matrix with real Neo4j, direct graph references, full matched deterministic controls, and fault cases separated and labeled. Preserve all existing canary iterations and ledgers.
+
+**NOT_READY_FOR_PHASE_6_3D**
