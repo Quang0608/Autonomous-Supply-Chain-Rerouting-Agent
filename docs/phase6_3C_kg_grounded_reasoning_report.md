@@ -1,6 +1,25 @@
 # Phase 6.3C KG-grounded reasoning and tool selection
 
-## Outcome
+## Remediation update — 29 December 2026
+
+The repository was audited at HEAD `404374da446d2df118b6caee6c7a6949ac73f188` with a clean starting worktree. This is the implementation reported below; the earlier `a4bcce31...` identity in the historical canary report describes its then-starting state, not this audit point.
+
+Offline remediation is complete for the scoped controller and query-contract issues. The planner prompt is `maritime-kg-investigator-v2` (SHA-256 `44261213f1ac2f081b0b1f5230fbcaab521ab06e6126baffa48723315f4c2f6e`); the structured action schema is version `2.0` (SHA-256 `f55417b212bde0d785075415a59ca57039f572cdb1519abf292872c42e8f9213`). The planner now assesses whether evidence is sufficient before reading the graph, and has a guarded `REQUEST_CLARIFICATION` action for explicitly supplied or extracted latest-arrival and additional-cost requirements after an unsuccessful Phase 4 outcome. The controller requires current Phase 4 evidence and a user-owned field, then routes the question through the existing LangGraph checkpoint/interrupt and clarification continuation. A changed requirement clears prior investigation observations before revalidation and recomputation.
+
+Other changes:
+
+- Repository reads distinguish an absent canonical entity from a database/query failure; query timeouts are labeled when exposed by the driver exception type.
+- Route investigation uses a dedicated Neo4j query limited to 33 leg rows, which permits detection of truncation while returning at most 32 legs. The Phase 4 repository method is unchanged.
+- Both connection directions use the existing parameterized Neo4j query capped at 101 rows. Output is capped at 100 rows and 16 KB after annotations.
+- Failed observations use stable object/list fact shapes and are recorded as failed tool calls with the observation evidence reference.
+- Pre- and post-recovery investigation share canonical action fingerprints. Action-specific argument validation rejects irrelevant fields before scope and duplicate checks.
+- Added focused regressions for directional query method selection, typed route failures, action argument scope, canonical fingerprints and clarification routing.
+
+Verification on this working tree: `.venv\\Scripts\\python.exe -m pytest -q` → **415 passed, 25 subtests passed** in 99.24 seconds. This reconciles the historical report's opening 409 count and test section's 410 count: those numbers refer to earlier runs; this remediation run is 415 plus 25 subtests. The live canary figures below remain historical and are not evidence for this changed prompt/schema/controller. No paid provider calls or live Neo4j evaluation were run for this remediation. The 10–12-case matrix, direct independent graph checks, and changed-version live canary remain outstanding.
+
+**Current recommendation: LIVE_VERIFICATION_PENDING**
+
+## Historical canary outcome (pre-remediation)
 
 The opt-in KG-grounded mode, typed read tools, bounded planner loop, evidence-aware controller gates, grounded response rendering, and live development harness are implemented. The deterministic workflow remains the default and retains its existing API behavior.
 
@@ -8,7 +27,7 @@ Offline verification passes (**409 tests and 25 subtests**). A real LLM plus iso
 
 This is engineering progress, not broad reliability evidence. The required 10–12 case development matrix, including naturally occurring non-recovery/search-bound cases and controlled invalid planner/tool faults, has not been run. The three-session canary cannot establish all Phase 6.3C readiness gates.
 
-**Recommendation: NOT_READY_FOR_PHASE_6_3D**
+**Historical recommendation at that point: NOT_READY_FOR_PHASE_6_3D**
 
 Do not start 6.3D or the formal benchmark from this report. No 6.3D strategy adaptation or formal benchmark was run here.
 
@@ -145,4 +164,4 @@ The treatment added verified route/connection facts for the two requested-inform
 
 Prepare and freeze a 10–12 case development matrix and expected action families before model output is inspected. Derive a new global call allocation from the recorded 1 extraction plus up to 8 planner calls per complete case, and include follow-up attempts only for cases that need clarification. Run a 2–3 case canary first, then the matrix with real Neo4j, direct graph references, full matched deterministic controls, and fault cases separated and labeled. Preserve all existing canary iterations and ledgers.
 
-**NOT_READY_FOR_PHASE_6_3D**
+**Current recommendation: LIVE_VERIFICATION_PENDING**

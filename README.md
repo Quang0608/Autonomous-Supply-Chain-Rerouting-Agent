@@ -127,6 +127,8 @@ python scripts/phase6_agent.py --interpreter llm --notice "..." --backend neo4j 
 
 Use the same mode, Neo4j configuration, model configuration, dataset, and policy on session start and resume. Provider-free inspection remains available. See [`docs/phase6_3C_kg_grounded_reasoning_report.md`](docs/phase6_3C_kg_grounded_reasoning_report.md) for limits and current verification evidence.
 
+The v2 planner can ask a targeted follow-up about a user-supplied latest-arrival or additional-cost requirement only when Phase 4 evidence shows an unresolved recovery outcome. The request resumes through the existing checkpointed clarification flow; any accepted input change triggers normal validation and recomputation. This behavior and the bounded query/error handling have passed the offline suite. The updated v2 prompt has not yet had a live LLM/Neo4j evaluation.
+
 Run the current three-session live development canary with a pre-recorded maximum of 27 calls:
 
 ```powershell

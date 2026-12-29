@@ -572,7 +572,8 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     result = run.enter("diagnose_recovery")
     if result.get("errors") or run.config.execution_mode != "kg_grounded":
         return result
-    from .investigation import InvestigationPlanner, PlannerInvocationError, inspect_connected, inspect_route
+    from .investigation import (InvestigationPlanner, PlannerInvocationError, action_fingerprint,
+                                inspect_connected, inspect_route, validate_action_arguments)
     if run.planner is None:
         if not hasattr(run.interpreter, "_model"):
             return {"errors": [AgentError(code="KG_PLANNER_UNAVAILABLE", stage="diagnose_recovery",
@@ -581,6 +582,11 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     observations = list(state.get("investigation_observations", []))
     trace = list(state.get("investigation_trace", []))
     scenario = state["validated_scenario"]
+    interpretation = state.get("interpretation")
+    user_owned_preferences = set(state.get("explicit_preference_fields", []))
+    if interpretation is not None:
+        user_owned_preferences.update(interpretation.extracted_preferences)
+    user_owned_preferences &= {"latest_arrival", "max_additional_cost_usd"}
     allowed_shipments = set(state.get("affected_shipment_ids") or [])
     allowed_ports = {event.target_port_id for event in scenario.events if event.target_port_id}
     for observation in observations:
@@ -595,7 +601,8 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                                      if isinstance(port, str))
     attempted = {json.dumps([row.get("tool_name"), row.get("shipment_id"), row.get("port_id"),
                              row.get("direction")], separators=(",", ":"))
-                 for row in trace if row.get("action") == "INVESTIGATE_KG"}
+                 for row in trace if row.get("action") == "INVESTIGATE_KG" and
+                 row.get("admission") not in {"REJECTED_INVALID_ARGUMENTS", "REJECTED_OUT_OF_SCOPE"}}
     controller_feedback: list[str] = []
     repairs = 0
     investigations = len(observations)
@@ -622,7 +629,9 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 "phase4_outcomes": outcomes, "observations": _planner_observation_summaries(observations),
                 "attempted_actions": _planner_action_summaries(trace),
                 "controller_feedback": controller_feedback[-2:],
-                "allowed_actions": ["inspect_shipment_route", "inspect_connected_services", "COMPLETE"],
+                "allowed_actions": ["inspect_shipment_route", "inspect_connected_services",
+                                    "REQUEST_CLARIFICATION", "COMPLETE"],
+                "user_owned_fields": sorted(user_owned_preferences),
                 "allowed_shipment_ids": sorted(allowed_shipments), "allowed_port_ids": sorted(allowed_ports),
                 "remaining_planner_attempts": run.config.max_planner_attempts - index,
                 "model": getattr(getattr(run.interpreter, "config", None), "model", None),
@@ -632,6 +641,16 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             })
             action_record = {"action_id": f"plan-{index + 1:02d}", **action.model_dump(mode="json"),
                              "telemetry": telemetry}
+            try:
+                validate_action_arguments(action)
+            except ValueError:
+                action_record["admission"] = "REJECTED_INVALID_ARGUMENTS"
+                trace.append(action_record)
+                repairs += 1
+                if repairs > run.config.max_invalid_action_repairs:
+                    raise ValueError("Planner repeatedly supplied incompatible action arguments")
+                controller_feedback.append("Rejected action: provide only arguments required by the selected action.")
+                continue
             if action.evidence_refs and any(ref not in {row["observation_id"] for row in observations}
                                             | {state["phase3_evidence_id"], state["phase4_evidence_id"]}
                                             for ref in action.evidence_refs):
@@ -648,6 +667,23 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                     raise ValueError("Planner completion would omit an affected shipment")
                 trace[-1]["admission"] = "ACCEPTED_ALL_IMPACTED_SHIPMENTS_HAVE_PHASE4_RESULTS"
                 break
+            if action.action == "REQUEST_CLARIFICATION":
+                field = action.clarification_field
+                user_fields = user_owned_preferences
+                outcomes_show_gap = any(row.recovery_status != "RECOVERED" for row in state.get("recovery", []))
+                if field not in {"latest_arrival", "max_additional_cost_usd"} or field not in user_fields:
+                    raise ValueError("Clarification must target an explicitly supplied user-owned requirement")
+                if not outcomes_show_gap or state["phase4_evidence_id"] not in action.evidence_refs:
+                    raise ValueError("Clarification requires current Phase 4 evidence of an unresolved recovery outcome")
+                trace[-1]["admission"] = "ACCEPTED_USER_DECISION_REQUIRED"
+                trace[-1]["clarification_field"] = field
+                run.store.write_dynamic("agent", "investigation/post-recovery-trace.json",
+                                        {"observations": observations, "decision_trace": trace})
+                return {"investigation_observations": observations, "investigation_trace": trace,
+                        "investigation_status": "CLARIFICATION_REQUIRED",
+                        "unresolved_fields": [UnresolvedField(
+                            field=f"preferences.{field}", question=action.clarification_question,
+                            kind="MISSING", code="USER_DECISION").model_dump(mode="json")]}
             if action.action != "INVESTIGATE_KG":
                 raise ValueError("Only a scoped KG investigation or grounded COMPLETE is legal after Phase 4")
             if investigations >= run.config.max_kg_investigations:
@@ -656,13 +692,13 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 if action.shipment_id is None or action.shipment_id not in allowed_shipments:
                     raise ValueError("Planner proposed an out-of-scope shipment ID")
                 scope = {"shipment_id": action.shipment_id}
-                key = json.dumps([action.tool_name, action.shipment_id, None, None], separators=(",", ":"))
+                key = action_fingerprint(action)
                 call = lambda: inspect_route(run.repository, action.shipment_id, allowed_shipments)
             elif action.tool_name == "inspect_connected_services":
                 if action.port_id is None or action.port_id not in allowed_ports or action.direction is None:
                     raise ValueError("Planner proposed an out-of-scope port or missing direction")
                 scope = {"port_id": action.port_id, "direction": action.direction}
-                key = json.dumps([action.tool_name, None, action.port_id, action.direction], separators=(",", ":"))
+                key = action_fingerprint(action)
                 call = lambda: inspect_connected(run.repository, action.port_id, action.direction, allowed_ports)
             else:
                 raise ValueError("Planner action does not name an allowlisted investigation tool")
@@ -698,8 +734,12 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             run.tool_calls.append(ToolCall(
                 tool_call_id=f"{run.store.run_id}:kg-{len(observations):03d}", tool=action.tool_name,
                 started_at=started_at, ended_at=utc_now(), duration_seconds=perf_counter() - tick,
-                status="SUCCEEDED", input_evidence_id=input_ref.evidence_id,
-                output_evidence_id=output_ref.evidence_id, error=None,
+                status=("SUCCEEDED" if observation.get("status") in {"OK", "EMPTY", "INCOMPLETE"} else "FAILED"),
+                input_evidence_id=input_ref.evidence_id,
+                output_evidence_id=output_ref.evidence_id,
+                error=(None if observation.get("status") in {"OK", "EMPTY", "INCOMPLETE"}
+                       else AgentError(code=str(observation.get("status")), stage="diagnose_recovery",
+                                       message="KG investigation returned a typed failure observation.")),
             ))
         else:
             raise ValueError("Planner attempt budget ended before a grounded terminal decision")
@@ -729,7 +769,8 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     if run.config.backend != "neo4j" or not hasattr(run.interpreter, "_model"):
         return {"errors": [AgentError(code="KG_PLANNER_UNAVAILABLE", stage="investigate_kg",
                                       message="KG-grounded mode requires the configured structured LLM and Neo4j.")]}
-    from .investigation import InvestigationPlanner, PlannerInvocationError, inspect_connected, inspect_route
+    from .investigation import (InvestigationPlanner, PlannerInvocationError, action_fingerprint,
+                                inspect_connected, inspect_route, validate_action_arguments)
     if run.planner is None:
         run.planner = InvestigationPlanner(run.interpreter._model)
     observations = list(state.get("investigation_observations", []))
@@ -767,6 +808,16 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             })
             action_record = {"action_id": f"plan-{index + 1:02d}", **action.model_dump(mode="json"),
                              "telemetry": telemetry}
+            try:
+                validate_action_arguments(action)
+            except ValueError:
+                action_record["admission"] = "REJECTED_INVALID_ARGUMENTS"
+                trace.append(action_record)
+                repairs += 1
+                if repairs > run.config.max_invalid_action_repairs:
+                    raise ValueError("Planner repeatedly supplied incompatible action arguments")
+                controller_feedback.append("Rejected action: provide only arguments required by the selected action.")
+                continue
             if action.evidence_refs and any(ref not in {row["observation_id"] for row in observations}
                                             | {state["phase3_evidence_id"]}
                                             for ref in action.evidence_refs):
@@ -790,7 +841,7 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             if action.tool_name == "inspect_shipment_route":
                 if action.shipment_id is None or action.shipment_id not in allowed_shipments:
                     raise ValueError("Planner proposed an out-of-scope shipment ID")
-                key = json.dumps([action.tool_name, action.shipment_id], separators=(",", ":"))
+                key = action_fingerprint(action)
                 if key in attempted:
                     trace[-1]["admission"] = "REJECTED_DUPLICATE_TOOL_CALL"
                     repairs += 1
@@ -811,7 +862,7 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             elif action.tool_name == "inspect_connected_services":
                 if action.port_id is None or action.port_id not in allowed_ports or action.direction is None:
                     raise ValueError("Planner proposed an out-of-scope port or missing direction")
-                key = json.dumps([action.tool_name, action.port_id, action.direction], separators=(",", ":"))
+                key = action_fingerprint(action)
                 if key in attempted:
                     trace[-1]["admission"] = "REJECTED_DUPLICATE_TOOL_CALL"
                     repairs += 1
@@ -850,8 +901,12 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             run.tool_calls.append(ToolCall(
                 tool_call_id=f"{run.store.run_id}:kg-{len(observations):03d}", tool=action.tool_name,
                 started_at=started_at, ended_at=utc_now(), duration_seconds=perf_counter() - tick,
-                status="SUCCEEDED", input_evidence_id=input_ref.evidence_id,
-                output_evidence_id=output_ref.evidence_id, error=None,
+                status=("SUCCEEDED" if observation.get("status") in {"OK", "EMPTY", "INCOMPLETE"} else "FAILED"),
+                input_evidence_id=input_ref.evidence_id,
+                output_evidence_id=output_ref.evidence_id,
+                error=(None if observation.get("status") in {"OK", "EMPTY", "INCOMPLETE"}
+                       else AgentError(code=str(observation.get("status")), stage="investigate_kg",
+                                       message="KG investigation returned a typed failure observation.")),
             ))
         else:
             # Recovery still runs as the authoritative next step after bounded investigation.
@@ -900,6 +955,9 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
                    "account for them, so downstream analysis was stopped.")
     elif status == "FAILED":
         summary = errors[0].message
+    elif status == "CLARIFICATION_REQUIRED" and state.get("investigation_status") == "CLARIFICATION_REQUIRED":
+        summary = ("Phase 4 evaluated the affected shipments under the current requirements. "
+                   "A user decision is needed before any requirement can be changed or recovery can be recomputed.")
     elif status == "COMPLETED":
         summary = "Full-cohort impact analysis found no affected shipments."
         if recovery:
@@ -1430,6 +1488,7 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
             })
             return {"interpretation": cleared, "pending_constraint_revision": None,
                     "unresolved_fields": [], "clarification_request": [], "pending_questions": [],
+                    "investigation_observations": [], "investigation_trace": [],
                     "current_stage": "revalidate_accumulated_request", "followup_progress": True}
     for update in proposed.preference_updates:
         field_name = update.field
@@ -1610,6 +1669,7 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
         "session_preference_overrides": override_map, "field_provenance": provenance,
         "pending_constraint_revision": None,
         "unresolved_fields": [], "clarification_request": [], "pending_questions": [],
+        "investigation_observations": [], "investigation_trace": [],
         "followup_progress": progressed, "errors": [], "affected_shipment_ids": None,
         "current_stage": "revalidate_accumulated_request",
     })
@@ -1667,8 +1727,12 @@ def _after_recovery(state: AgentState) -> Literal["handle_failure", "diagnose_re
     return "finalize_response"
 
 
-def _after_diagnosis(state: AgentState) -> Literal["handle_failure", "finalize_response"]:
-    return "handle_failure" if state.get("errors") else "finalize_response"
+def _after_diagnosis(state: AgentState) -> Literal["handle_failure", "save_clarification", "finalize_response"]:
+    if state.get("errors"):
+        return "handle_failure"
+    if state.get("investigation_status") == "CLARIFICATION_REQUIRED" and state.get("unresolved_fields"):
+        return "save_clarification"
+    return "finalize_response"
 
 
 def _compile_graph(checkpointer=None):

@@ -3,13 +3,15 @@ from pathlib import Path
 import unittest
 
 from src.maritime.agent.investigation import (
-    InvestigationAction, InvestigationPlanner, inspect_connected, inspect_route,
+    InvestigationAction, InvestigationPlanner, action_fingerprint, inspect_connected, inspect_route,
+    validate_action_arguments,
 )
 from src.maritime.agent.models import AgentRequest
 from src.maritime.agent.workflow import (
-    _after_impact, _after_recovery, _planner_action_summaries, _planner_observation_summaries,
+    _after_diagnosis, _after_impact, _after_recovery, _planner_action_summaries,
+    _planner_observation_summaries,
 )
-from src.maritime.repository import JsonMaritimeRepository
+from src.maritime.repository import JsonMaritimeRepository, RepositoryQueryError, UnknownEntityError
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -69,6 +71,66 @@ class InvestigationTests(unittest.TestCase):
         self.assertEqual([row["service_id"] for row in result["facts"]], ["S-AB", "S-BC"])
         self.assertEqual(result["scope"], {"port_id": "P-B", "direction": "BOTH"})
         self.assertEqual(inspect_connected(self.repository, "P-X", "BOTH", {"P-B"})["status"], "INVALID_INPUT")
+
+    def test_outbound_investigation_uses_bounded_directional_repository_method(self):
+        class BoundedOnly:
+            def get_connected_services(self, port_id, direction):
+                assert (port_id, direction) == ("P-B", "OUTBOUND")
+                return [{"service_id": "S-BC"}]
+
+            def get_outgoing_services(self, port_id):
+                raise AssertionError("unbounded repository method must not be used")
+
+        result = inspect_connected(BoundedOnly(), "P-B", "OUTBOUND", {"P-B"})
+        self.assertEqual(result["status"], "OK")
+
+    def test_service_payload_limit_is_checked_after_provenance_annotations(self):
+        class LargeServices:
+            def get_connected_services(self, port_id, direction):
+                return [{"service_id": f"S-{i:03d}", "large_modeled_field": "x" * 200}
+                        for i in range(100)]
+
+        result = inspect_connected(LargeServices(), "P-B", "OUTBOUND", {"P-B"})
+        self.assertEqual(result["status"], "INCOMPLETE")
+        self.assertLessEqual(len(json.dumps(result["facts"], separators=(",", ":")).encode()), 16_000)
+
+    def test_route_failures_keep_typed_status_and_object_fact_shape(self):
+        class MissingShipment:
+            def get_shipment(self, shipment_id):
+                raise UnknownEntityError("missing")
+
+        class FailedShipment:
+            def get_shipment(self, shipment_id):
+                raise RepositoryQueryError("offline", failure_kind="DATABASE_FAILURE")
+
+        missing = inspect_route(MissingShipment(), "SHIP-1", {"SHIP-1"})
+        failed = inspect_route(FailedShipment(), "SHIP-1", {"SHIP-1"})
+        self.assertEqual(missing["status"], "UNKNOWN_ENTITY")
+        self.assertEqual(failed["status"], "DATABASE_FAILURE")
+        self.assertIsInstance(failed["facts"], dict)
+
+    def test_action_arguments_and_duplicate_fingerprint_are_canonical(self):
+        action = InvestigationAction.model_validate({
+            "action": "INVESTIGATE_KG", "tool_name": "inspect_shipment_route",
+            "shipment_id": "SHIP-1", "rationale": "Read the affected route."})
+        validate_action_arguments(action)
+        self.assertEqual(action_fingerprint(action), '["inspect_shipment_route","SHIP-1",null,null]')
+        incompatible = action.model_copy(update={"port_id": "P-B"})
+        with self.assertRaises(ValueError):
+            validate_action_arguments(incompatible)
+
+    def test_clarification_action_requires_target_and_routes_to_existing_session_flow(self):
+        action = InvestigationAction.model_validate({
+            "action": "REQUEST_CLARIFICATION", "clarification_field": "latest_arrival",
+            "clarification_question": "Would you like to revise your arrival deadline?",
+            "clarification_reason": "Phase 4 found no route within the stated deadline.",
+            "evidence_refs": ["phase4"], "rationale": "A user decision is required."})
+        validate_action_arguments(action)
+        with self.assertRaises(ValueError):
+            validate_action_arguments(action.model_copy(update={"port_id": "P-B"}))
+        self.assertEqual(_after_diagnosis({"errors": [], "investigation_status": "CLARIFICATION_REQUIRED",
+                                           "unresolved_fields": [{"field": "preferences.latest_arrival"}]}),
+                         "save_clarification")
 
     def test_action_schema_rejects_unregistered_tool_and_extra_fields(self):
         with self.assertRaises(Exception):

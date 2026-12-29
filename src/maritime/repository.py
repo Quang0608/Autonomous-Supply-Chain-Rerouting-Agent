@@ -20,6 +20,18 @@ class MaritimeRepositoryError(RuntimeError):
     """The canonical repository cannot be safely used for execution."""
 
 
+class UnknownEntityError(MaritimeRepositoryError):
+    """A requested canonical entity is absent from the verified repository."""
+
+
+class RepositoryQueryError(MaritimeRepositoryError):
+    """A read failed after the repository was opened successfully."""
+
+    def __init__(self, message: str, *, failure_kind: str = "DATABASE_FAILURE"):
+        super().__init__(message)
+        self.failure_kind = failure_kind
+
+
 class JsonMaritimeRepository:
     """Offline adapter over the frozen canonical JSON files."""
 
@@ -74,13 +86,18 @@ class JsonMaritimeRepository:
         try:
             return deepcopy(self._shipment_by_id[shipment_id])
         except KeyError as exc:
-            raise MaritimeRepositoryError(f"Unknown shipment ID {shipment_id}") from exc
+            raise UnknownEntityError(f"Unknown shipment ID {shipment_id}") from exc
 
     def get_shipment_plan(self, shipment_id: str) -> dict:
         try:
             return deepcopy(self._plan_by_shipment[shipment_id])
         except KeyError as exc:
-            raise MaritimeRepositoryError(f"No canonical plan for shipment {shipment_id}") from exc
+            raise UnknownEntityError(f"No canonical plan for shipment {shipment_id}") from exc
+
+    def get_investigation_shipment_plan(self, shipment_id: str) -> dict:
+        plan = self.get_shipment_plan(shipment_id)
+        legs = plan.get("ordered_legs", [])
+        return {**plan, "ordered_legs": legs[:33], "investigation_truncated": len(legs) > 32}
 
     def get_outgoing_services(self, port_id: str) -> list[dict]:
         return deepcopy(self._outgoing.get(port_id, []))
@@ -233,11 +250,13 @@ class Neo4jMaritimeRepository:
             raise MaritimeRepositoryError("Benchmark parity report has noncanonical relationship scope")
 
     def _run(self, query: str, **parameters):
-        with self._driver.session(database=self.database, default_access_mode="READ") as session:
-            try:
+        try:
+            with self._driver.session(database=self.database, default_access_mode="READ") as session:
                 return session.run(query, parameters, timeout=10).data()
-            except Exception as exc:
-                raise MaritimeRepositoryError(f"Neo4j read-only query failed: {exc}") from exc
+        except Exception as exc:
+            identity = f"{type(exc).__name__} {getattr(exc, 'code', '')}".lower()
+            failure_kind = "QUERY_TIMEOUT" if "timeout" in identity else "DATABASE_FAILURE"
+            raise RepositoryQueryError(f"Neo4j read-only query failed ({failure_kind})", failure_kind=failure_kind) from exc
 
     @staticmethod
     def _decode_record(value, label: str) -> dict:
@@ -336,6 +355,8 @@ class Neo4jMaritimeRepository:
 
     def get_shipment(self, shipment_id: str) -> dict:
         rows = self._run("MATCH (n:Shipment {id:$id}) RETURN n.canonical_json AS record", id=shipment_id)
+        if not rows:
+            raise UnknownEntityError(f"Unknown shipment ID {shipment_id}")
         if len(rows) != 1:
             raise MaritimeRepositoryError(f"Expected one canonical Shipment for {shipment_id}; found {len(rows)}")
         return self._decode_record(rows[0]["record"], "Shipment")
@@ -349,9 +370,30 @@ class Neo4jMaritimeRepository:
                 {sequence:l.sequence, canonical_json:l.canonical_json} END) AS legs
             RETURN p.canonical_json AS plan_json, legs ORDER BY p.id
         """, id=shipment_id)
+        if not rows:
+            raise UnknownEntityError(f"No canonical plan for shipment {shipment_id}")
         if len(rows) != 1:
             raise MaritimeRepositoryError(f"Expected one plan for shipment {shipment_id}; found {len(rows)}")
         return self._ordered_plan(rows[0]["plan_json"], rows[0]["legs"])
+
+    def get_investigation_shipment_plan(self, shipment_id: str) -> dict:
+        rows = self._run("""
+            MATCH (s:Shipment {id:$id})-[:HAS_PLAN]->(p:RoutePlan)
+            OPTIONAL MATCH (p)-[:HAS_LEG]->(l:PlannedLeg)
+            WITH p, l ORDER BY l.sequence
+            WITH p, l LIMIT $row_limit
+            WITH p, collect(CASE WHEN l IS NULL THEN null ELSE
+                {sequence:l.sequence, canonical_json:l.canonical_json} END) AS legs
+            RETURN p.canonical_json AS plan_json, legs
+        """, id=shipment_id, row_limit=33)
+        if not rows:
+            raise UnknownEntityError(f"No canonical plan for shipment {shipment_id}")
+        if len(rows) != 1:
+            raise MaritimeRepositoryError(f"Expected one plan for shipment {shipment_id}; found {len(rows)}")
+        plan = self._ordered_plan(rows[0]["plan_json"], rows[0]["legs"])
+        plan["investigation_truncated"] = len(plan.get("ordered_legs", [])) > 32
+        plan["ordered_legs"] = plan.get("ordered_legs", [])[:33]
+        return plan
 
     def get_plan_summaries(self) -> list[dict]:
         return self._run("""
