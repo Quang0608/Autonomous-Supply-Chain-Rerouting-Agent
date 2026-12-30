@@ -33,12 +33,12 @@ def main() -> int:
     parser.add_argument("--fixture", type=Path, help="Independent structured fixture for mock mode")
     parser.add_argument("--notice", help="Natural-language notice for LLM mode")
     parser.add_argument("--notice-file", type=Path, help="UTF-8 notice file for LLM mode")
-    parser.add_argument("--investigation-request", help="Optional bounded request for relevant KG facts in kg_grounded mode")
+    parser.add_argument("--investigation-request", help="Optional bounded request for relevant KG facts in kg_grounded or adaptive mode")
     parser.add_argument("--dataset", type=Path, default=DATASET)
     parser.add_argument("--policy", type=Path, default=POLICY)
     parser.add_argument("--backend", choices=("json", "neo4j"), default="json")
-    parser.add_argument("--mode", choices=("deterministic", "kg_grounded"), default="deterministic",
-                        help="Use the backward-compatible fixed workflow or the bounded KG investigation planner.")
+    parser.add_argument("--mode", choices=("deterministic", "kg_grounded", "adaptive"), default="deterministic",
+                        help="Use the legacy workflow, 6.3-C KG planner, or 6.3-D adaptive recovery planner.")
     parser.add_argument("--neo4j-uri")
     parser.add_argument("--neo4j-database")
     parser.add_argument("--parity-report", type=Path, help="Operational Neo4j parity attestation")

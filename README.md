@@ -151,4 +151,20 @@ Outputs stay under ignored `data/simulations/`. The result is shipment-level mar
 
 The final remediation adds pre-planner endpoint verification for disrupted services, compact allowed-target descriptions, and state-dependent structured action schemas (planner schema v3). Rejected and repeated targets remain checked by the controller. A failed supplementary KG read returns an incomplete result while preserving current-revision Phase 4 rows. The focused scripted integration checks are in `tests/test_phase6_investigation.py`.
 
-The final live harness is `scripts/phase6_3c_final_live_verification.py`; it enforces an eight-attempt per-case cap and records every provider attempt. `scripts/phase6_3c_prepare_references.py` independently prepares direct Phase 3/4 and Neo4j references for the 12-case development matrix and keeps C13-C15 outside its denominator. The final candidate passed the full offline suite and the complete real-LLM/Neo4j 12-case verification. See [`docs/phase6_3C_kg_grounded_reasoning_report.md`](docs/phase6_3C_kg_grounded_reasoning_report.md) for exact identities, traces, results, usage and remaining limits. Phase 6.3-D and the formal held-out benchmark were not started.
+The final 6.3C live harness is `scripts/phase6_3c_final_live_verification.py`; it enforces an eight-attempt per-case cap and records every provider attempt. `scripts/phase6_3c_prepare_references.py` independently prepares direct Phase 3/4 and Neo4j references for the 12-case development matrix and keeps C13-C15 outside its denominator. See [`docs/phase6_3C_kg_grounded_reasoning_report.md`](docs/phase6_3C_kg_grounded_reasoning_report.md) for its identities and results. Phase 6.3D is implemented and partly live-tested; its broader readiness gates remain open.
+
+### Phase 6.3D adaptive mode
+
+The explicit `adaptive` mode adds a bounded search effort profile to the KG planner. The controller offers `EXPAND_SEARCH` only when current Phase 4 evidence marks at least one shipment `SEARCH_LIMIT_REACHED`. `EXTENDED_BOUNDED` doubles Phase 4 expansion, candidate, and per-port label caps, up to 40,000, 4,000, and 2,000. It does not change the canonical policy file, objective, hop limit, horizon, schedules, or user constraints. It reruns the authoritative batch engine and keeps its independent route validation. `deterministic` remains the default; `kg_grounded` retains the 6.3C behavior.
+
+```powershell
+# Run offline regressions
+python -m pytest -q
+
+# Use the same checked dataset, policy, Neo4j configuration, and model on start/inspect/resume
+python scripts/phase6_agent.py --interpreter llm --notice "<disruption notice>" --backend neo4j --mode adaptive --session-action start
+python scripts/phase6_agent.py --interpreter mock --fixture tests/fixtures/phase6/clarification.json --backend neo4j --mode adaptive --session-action inspect --session-id <session-id>
+python scripts/phase6_agent.py --interpreter llm --notice "<disruption notice>" --backend neo4j --mode adaptive --session-action resume --session-id <session-id> --reply "<reply>"
+```
+
+Use an isolated Neo4j instance and the repository's parity-checked `research_1500` graph. `scripts/phase6_3d_live_verification.py --execute` runs the frozen, controlled search-cap trial plan; it does not prepare or execute the broader 6.3D comparison matrix. The current results and readiness blockers are in [`docs/phase6_3D_adaptive_recovery_report.md`](docs/phase6_3D_adaptive_recovery_report.md); the design and comparison requirements are in [`docs/phase6_3D_design_note.md`](docs/phase6_3D_design_note.md).

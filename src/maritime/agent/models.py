@@ -462,7 +462,7 @@ class AgentResponse(Schema):
 
 class AgentState(TypedDict, total=False):
     session_id: str
-    execution_mode: Literal["deterministic", "kg_grounded"]
+    execution_mode: Literal["deterministic", "kg_grounded", "adaptive"]
     investigation_request: str | None
     turn_id: str
     input_fingerprint: str

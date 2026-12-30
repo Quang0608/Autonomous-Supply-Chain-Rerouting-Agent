@@ -67,7 +67,7 @@ class AgentConfig:
     policy_path: Path
     artifact_root: Path
     backend: Literal["json", "neo4j"] = "json"
-    execution_mode: Literal["deterministic", "kg_grounded"] = "deterministic"
+    execution_mode: Literal["deterministic", "kg_grounded", "adaptive"] = "deterministic"
     neo4j_uri: str | None = field(default=None, repr=False)
     neo4j_database: str | None = None
     parity_report_path: Path | None = None
@@ -93,8 +93,8 @@ class AgentConfig:
         if (output.is_relative_to(dataset)
                 or any(output.is_relative_to(_ROOT / directory) for directory in _READ_ONLY)):
             raise ValueError("Evidence directory overlaps protected inputs or repository data.")
-        if (self.backend not in ("json", "neo4j") or self.execution_mode not in ("deterministic", "kg_grounded")
-                or (self.execution_mode == "kg_grounded" and self.backend != "neo4j")
+        if (self.backend not in ("json", "neo4j") or self.execution_mode not in ("deterministic", "kg_grounded", "adaptive")
+                or (self.execution_mode in ("kg_grounded", "adaptive") and self.backend != "neo4j")
                 or self.max_request_bytes < 1
                 or min(self.max_session_turns, self.max_controller_steps,
                        self.max_session_tool_invocations, self.max_session_model_attempts,
@@ -129,12 +129,14 @@ class _StageFailure(Exception):
 
 
 class _ToolArtifacts:
-    def __init__(self, store: RunEvidence):
+    def __init__(self, store: RunEvidence, output_path: str | None = None):
         self.store = store
         self.output_ref: EvidenceRef | None = None
+        self.output_path = output_path
 
     def output(self, artifact: Artifact, payload) -> str:
-        self.output_ref = self.store.write(artifact, payload)
+        self.output_ref = (self.store.write_dynamic(artifact.value[0], self.output_path, payload)
+                           if self.output_path else self.store.write(artifact, payload))
         return self.output_ref.evidence_id
 
 
@@ -221,17 +223,19 @@ class _Run:
         return {"current_stage": name}
 
     @contextmanager
-    def tool_call(self, stage: str, artifact: Artifact, payload, code: str, message: str):
+    def tool_call(self, stage: str, artifact: Artifact, payload, code: str, message: str,
+                  *, input_path: str | None = None, output_path: str | None = None):
         name = artifact.value[0]
         tool_call_id = f"{self.store.run_id}:call-{len(self.tool_calls) + 1:03d}"
         started_at, tick = utc_now(), perf_counter()
         input_ref = None
         error = None
-        artifacts = _ToolArtifacts(self.store)
+        artifacts = _ToolArtifacts(self.store, output_path)
         try:
             if self.registry and self.session_id and self.session_owner:
                 self.registry.reserve(self.session_id, self.session_owner, "tool_invocations")
-            input_ref = self.store.write(artifact, payload)
+            input_ref = (self.store.write_dynamic(artifact.value[0], input_path, payload)
+                         if input_path else self.store.write(artifact, payload))
             yield artifacts
         except Exception as exc:
             if isinstance(exc, _StageFailure):
@@ -370,7 +374,7 @@ def _validate_event(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             [condition for event in interpretation.events for condition in event.unsupported_conditions],
         )
         unsupported_conditions, information_requests = _separate_unrepresented_information_requests(
-            all_conditions, state.get("investigation_request"))
+            all_conditions, state.get("investigation_request") or state.get("notice"))
         result["unrepresented_information_requests"] = information_requests
         if unsupported_conditions:
             result["errors"] = [run.error(
@@ -800,6 +804,18 @@ def _separate_unrepresented_information_requests(conditions: list[str], request:
                     if any(phrase in lowered for phrase in phrases)
                     and any(phrase in text for phrase in phrases)), None)
         (information if key else remaining).append(condition)
+    # The extraction model may omit an information-only clause from its structured output.
+    # Recognize only direct request phrasing here; this marks a capability limitation and
+    # never supplies a sailing, capacity, or route fact.
+    request_cues = ("tell me", "provide", "what is", "what are", "when is", "confirm", "check", "can you")
+    negations = ("do not need", "don't need", "not needed", "not required", "do not tell me")
+    direct_request = (any(cue in text for cue in request_cues)
+                      and not any(negation in text for negation in negations))
+    if direct_request:
+        for key, phrases in aliases.items():
+            if any(phrase in text for phrase in phrases) and not any(
+                    any(phrase in condition.casefold() for phrase in phrases) for condition in information):
+                information.append(key)
     return remaining, information
 
 
@@ -827,6 +843,37 @@ def _compact_phase4_outcomes(recovery: list[RecoveryRecord]) -> list[Record]:
             for row in recovery]
 
 
+def _recovery_diagnosis(recovery: list[RecoveryRecord], evidence_id: str) -> Record:
+    """Classify only what current Phase 4 statuses and bounded-search flags establish."""
+    counts: dict[str, int] = defaultdict(int)
+    limited: list[str] = []
+    unknown: list[str] = []
+    for row in recovery:
+        counts[row.recovery_status] += 1
+        if row.search_completeness_status == "SEARCH_LIMIT_REACHED":
+            limited.append(row.shipment_id)
+        elif row.recovery_status in {"NO_FEASIBLE_ROUTE", "DEADLINE_INFEASIBLE"}:
+            # A complete finite search is still scoped evidence, not global infeasibility.
+            unknown.append(row.shipment_id)
+    if not recovery or all(row.recovery_status in {"UNCHANGED", "NO_REROUTE_REQUIRED", "RECOVERED"}
+                           for row in recovery):
+        classification = "SUFFICIENT_CURRENT_OUTCOME"
+    elif limited:
+        classification = "BOUNDED_SEARCH_INCOMPLETE"
+    elif unknown:
+        classification = "NO_FEASIBLE_RESULT_WITHIN_DECLARED_SCOPE"
+    else:
+        classification = "MIXED_OR_OPERATIONAL_LIMITATION"
+    return {"classification": classification, "evidence_id": evidence_id,
+            "status_counts": dict(sorted(counts.items())),
+            "search_limit_shipment_ids": sorted(limited),
+            "scoped_nonfeasibility_shipment_ids": sorted(unknown),
+            "observation": "Status and completeness fields are current authoritative Phase 4 outputs.",
+            "inference": ("The extended profile may resolve only shipments explicitly marked search limited."
+                          if limited else "No global infeasibility or unmodeled operational fact is established."),
+            "actionable_search_expansion": bool(limited)}
+
+
 def _planner_scope_context(scope: Record) -> Record:
     """Remove duplicated per-shipment detail; Phase 3 carries the complete ID cohort."""
     return {key: value for key, value in scope.items() if key != "affected_shipments"}
@@ -834,9 +881,17 @@ def _planner_scope_context(scope: Record) -> Record:
 
 def _post_recovery_action_names(*, request_unresolved: bool, relevant_constraints: set[str],
                                 outcome_gap: bool, targets_available: bool,
-                                investigation_available: bool, cohort_complete: bool) -> list[str]:
+                                investigation_available: bool, cohort_complete: bool,
+                                search_limit_observed: bool = False,
+                                search_expansion_available: bool = False) -> list[str]:
     if request_unresolved:
         return ["INVESTIGATE_KG"] if targets_available and investigation_available else ["STOP_INCOMPLETE"]
+    if search_limit_observed:
+        actions = ["EXPAND_SEARCH"] if search_expansion_available else []
+        if relevant_constraints and outcome_gap:
+            actions.append("REQUEST_CLARIFICATION")
+        actions.append("STOP_INCOMPLETE")
+        return actions
     if relevant_constraints and outcome_gap:
         return ["REQUEST_CLARIFICATION"]
     actions = []
@@ -896,7 +951,7 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     """Choose evidence-driven follow-up actions after authoritative Phase 4 results."""
     run = runtime.context
     result = run.enter("diagnose_recovery")
-    if result.get("errors") or run.config.execution_mode != "kg_grounded":
+    if result.get("errors") or run.config.execution_mode not in {"kg_grounded", "adaptive"}:
         return result
     from .investigation import (KG_DATA_CAPABILITIES, InvestigationPlanner, PlannerInvocationError,
                                 action_fingerprint, inspect_connected, inspect_route,
@@ -959,12 +1014,20 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                               for row in state.get("recovery", []))
             recovered_ids = {row.shipment_id for row in state.get("recovery", [])}
             cohort_complete = all(row.shipment_id in recovered_ids for row in state.get("impacts", []))
+            search_limit_observed = (run.config.execution_mode == "adaptive" and any(
+                row.search_completeness_status == "SEARCH_LIMIT_REACHED"
+                for row in state.get("recovery", [])))
+            expansion_already_attempted = any(
+                row.get("action") == "EXPAND_SEARCH"
+                and row.get("admission") == "ACCEPTED_EVIDENCE_BOUND_SEARCH_LIMIT" for row in trace)
             action_names = _post_recovery_action_names(
                 request_unresolved=bool(request_status.get("required") and not request_status.get("answered")),
                 relevant_constraints=set(relevant_constraints), outcome_gap=outcome_gap,
                 targets_available=bool(targets),
                 investigation_available=investigations < run.config.max_kg_investigations,
                 cohort_complete=cohort_complete,
+                search_limit_observed=search_limit_observed,
+                search_expansion_available=search_limit_observed and not expansion_already_attempted,
             )
             action, telemetry = run.planner.choose({
                 "scenario_revision": 1,
@@ -981,6 +1044,9 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                                         *([scope_evidence_id] if scope_evidence_id else []),
                                         *[row["observation_id"] for row in observations]],
                 "phase4_outcomes": outcomes, "phase4_outcome_count": len(outcomes),
+                "phase4_diagnosis": _recovery_diagnosis(state.get("recovery", []), state["phase4_evidence_id"]),
+                "recovery_profile": "DEFAULT",
+                "available_recovery_profiles": (["EXTENDED_BOUNDED"] if "EXPAND_SEARCH" in action_names else []),
                 "observations": _planner_observation_summaries(observations),
                 "attempted_actions": _planner_action_summaries(trace),
                 "controller_feedback": controller_feedback[-2:],
@@ -1069,6 +1135,56 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                         "investigation_request_status": request_status,
                         "errors": [AgentError(code="KG_DIAGNOSIS_INCOMPLETE", stage="diagnose_recovery",
                                                message=limitation)]}
+            if action.action == "EXPAND_SEARCH":
+                search_limited = [row for row in state.get("recovery", [])
+                                  if row.search_completeness_status == "SEARCH_LIMIT_REACHED"]
+                if not search_limited or state["phase4_evidence_id"] not in action.evidence_refs:
+                    raise ValueError("Search expansion requires current Phase 4 search-limit evidence")
+                base_policy = run.read_policy()
+                profile_ceilings = {"max_expansions": 40000, "max_candidates": 4000,
+                                    "max_labels_per_port": 2000}
+                if any(int(base_policy[key]) > ceiling
+                       for key, ceiling in profile_ceilings.items()):
+                    raise ValueError("Canonical search policy exceeds the supported extended profile ceiling")
+                extended_policy = {**base_policy,
+                                   **{key: min(int(base_policy[key]) * 2, ceiling)
+                                      for key, ceiling in profile_ceilings.items()}}
+                if any(extended_policy[key] <= int(base_policy[key]) for key in profile_ceilings):
+                    raise ValueError("The bounded extended search profile has no larger allowed limits")
+                signature = hashlib.sha256(json.dumps({
+                    "scenario": scenario.phase3_payload(), "preferences": state["preferences"].as_dict(),
+                    "policy": extended_policy, "profile": "EXTENDED_BOUNDED",
+                }, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+                if any(row.get("input_fingerprint") == signature for row in trace):
+                    raise ValueError("The extended recovery profile was already attempted for these inputs")
+                trace[-1]["admission"] = "ACCEPTED_EVIDENCE_BOUND_SEARCH_LIMIT"
+                trace[-1]["profile"] = "EXTENDED_BOUNDED"
+                trace[-1]["input_fingerprint"] = signature
+                trace[-1]["effective_policy_sha256"] = hashlib.sha256(json.dumps(
+                    extended_policy, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+                trace[-1]["effective_limits"] = {
+                    key: extended_policy[key] for key in profile_ceilings}
+                with run.tool_call("expand_search_recovery", Artifact.PHASE4_INPUT, {
+                    "profile": "EXTENDED_BOUNDED", "input_fingerprint": signature,
+                    "policy_limits": {key: extended_policy[key] for key in
+                                      ("max_expansions", "max_candidates", "max_labels_per_port")},
+                    "phase4_evidence_id": state["phase4_evidence_id"],
+                }, "PHASE4_FAILURE", "The bounded expanded Phase 4 search could not be established.",
+                    input_path="phase4/adaptive-input.json", output_path="phase4/adaptive-output.json") as call:
+                    run.tools.verify_identity()
+                    expanded_raw = run.tools.recover(scenario, extended_policy, state["preferences"])
+                    expanded_evidence_id = call.output(Artifact.PHASE4_OUTPUT, expanded_raw)
+                    run.verify_policy()
+                    expanded_recovery = run.tools.summarize_recovery(
+                        scenario, state["phase3_impact_signature"], state["impacts"], expanded_raw,
+                        extended_policy, state["preferences"], expanded_evidence_id)
+                trace[-1]["result_evidence_id"] = expanded_evidence_id
+                trace[-1]["validation"] = "PHASE4_INDEPENDENT_ROUTE_VALIDATION_PASSED"
+                state = {**state, "recovery": expanded_recovery.records,
+                         "recovery_summary": expanded_recovery.summary,
+                         "phase4_evidence_id": expanded_evidence_id,
+                         "claims": state["claims"] + expanded_recovery.claims}
+                continue
             if action.action == "REQUEST_CLARIFICATION":
                 field = action.clarification_field
                 user_fields = user_owned_preferences
@@ -1174,6 +1290,8 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 "investigation_limitation": prior_investigation_limitation,
                 "investigation_scope_context": scope_context,
                 "investigation_scope_evidence_id": scope_evidence_id,
+                "recovery": state.get("recovery"), "recovery_summary": state.get("recovery_summary"),
+                "phase4_evidence_id": state.get("phase4_evidence_id"), "claims": state.get("claims"),
                 "investigation_request_status": request_status}
     except Exception as exc:
         if isinstance(exc, PlannerInvocationError):
@@ -1205,7 +1323,7 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     result = run.enter("investigate_kg")
     if result.get("errors"):
         return result
-    if run.config.execution_mode != "kg_grounded":
+    if run.config.execution_mode not in {"kg_grounded", "adaptive"}:
         return result
     if run.config.backend != "neo4j" or not hasattr(run.interpreter, "_model"):
         return {"errors": [AgentError(code="KG_PLANNER_UNAVAILABLE", stage="investigate_kg",
@@ -1236,7 +1354,11 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             if run.registry and run.session_id and run.session_owner:
                 run.registry.reserve(run.session_id, run.session_owner, "model_attempts", 1)
             targets = _investigation_targets(scope_context, attempted)
-            action_names = (["INVESTIGATE_KG"] if targets and investigations < run.config.max_kg_investigations else [])
+            request_status = _investigation_request_assessment(
+                state.get("investigation_request"), observations, scope_context)
+            request_answered = bool(request_status.get("required") and request_status.get("answered"))
+            action_names = (["INVESTIGATE_KG"] if not request_answered and targets
+                            and investigations < run.config.max_kg_investigations else [])
             action_names.append("RUN_RECOVERY")
             context = {
                 "scenario_revision": 1, "events": [event.model_dump(mode="json") for event in scenario.events],
@@ -1244,6 +1366,7 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 "explicit_investigation_request": state.get("investigation_request"),
                 "kg_data_capabilities": KG_DATA_CAPABILITIES,
                 "effective_preferences": state["preferences"].as_dict(),
+                "investigation_request_status": request_status,
                 "verified_scope": scope_context,
                 "phase3": {"affected_shipments": len(state.get("impacts", [])),
                            "shipment_ids": sorted(allowed_shipments), "summary": state.get("impact_summary", {})},
@@ -1418,7 +1541,7 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
         [condition for event in interpretation.events for condition in event.unsupported_conditions],
     ) if interpretation is not None else []
     unsupported, unrepresented = _separate_unrepresented_information_requests(
-        all_conditions, state.get("investigation_request"))
+        all_conditions, state.get("investigation_request") or state.get("notice"))
     if status == "FAILED" and unsupported:
         descriptions = "; ".join(dict.fromkeys(unsupported))
         summary = ("I identified supported disruption events, but cannot evaluate these additional "
@@ -1454,7 +1577,7 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
                 elif "latest_arrival" in declined:
                     summary = (f"No feasible route was found for {len(recovery)} affected shipment(s) "
                                "within the declared search scope under the preserved latest-arrival requirement.")
-    kg_observations = state.get("investigation_observations", []) if run.config.execution_mode == "kg_grounded" else []
+    kg_observations = state.get("investigation_observations", []) if run.config.execution_mode in {"kg_grounded", "adaptive"} else []
     kg_claims = []
     kg_summaries = []
     for offset, observation in enumerate(kg_observations, 1):
@@ -2324,7 +2447,7 @@ def _after_impact(state: AgentState) -> Literal["handle_failure", "finalize_resp
         return "handle_failure"
     if not state["affected_shipment_ids"]:
         return "finalize_response"
-    return "investigate_kg" if state.get("execution_mode") == "kg_grounded" else "compute_recovery"
+    return "investigate_kg" if state.get("execution_mode") in {"kg_grounded", "adaptive"} else "compute_recovery"
 
 
 def _after_investigation(state: AgentState) -> Literal["handle_failure", "compute_recovery"]:
@@ -2334,7 +2457,7 @@ def _after_investigation(state: AgentState) -> Literal["handle_failure", "comput
 def _after_recovery(state: AgentState) -> Literal["handle_failure", "diagnose_recovery", "finalize_response"]:
     if state["errors"]:
         return "handle_failure"
-    if state.get("execution_mode") == "kg_grounded" and state.get("affected_shipment_ids"):
+    if state.get("execution_mode") in {"kg_grounded", "adaptive"} and state.get("affected_shipment_ids"):
         return "diagnose_recovery"
     return "finalize_response"
 
@@ -2411,7 +2534,8 @@ class MaritimeAgent:
         llm_values = ({key: value for key, value in vars(llm_config).items() if key != "credential_env"}
                       if llm_config is not None else None)
         return {
-            "implementation": "phase6-3C-kg-grounded-v1",
+            "implementation": ("phase6-3D-adaptive-v1" if self.config.execution_mode == "adaptive"
+                               else "phase6-3C-kg-grounded-v1"),
             "implementation_hashes": {
                 name: sha256(Path(__file__).with_name(name).read_bytes())
                 for name in ("workflow.py", "models.py", "interpretation.py", "entity_linking.py", "tools.py", "llm.py", "sessions.py", "investigation.py")
@@ -2543,9 +2667,9 @@ class MaritimeAgent:
         identity = self._session_config_identity()
         budgets = {"turns": self.config.max_session_turns, "controller_steps": self.config.max_controller_steps,
                    "tool_invocations": self.config.max_session_tool_invocations +
-                   (self.config.max_kg_investigations if self.config.execution_mode == "kg_grounded" else 0),
+                   (self.config.max_kg_investigations if self.config.execution_mode in ("kg_grounded", "adaptive") else 0),
                    "model_attempts": self.config.max_session_model_attempts +
-                   (self.config.max_planner_attempts if self.config.execution_mode == "kg_grounded" else 0),
+                   (self.config.max_planner_attempts if self.config.execution_mode in ("kg_grounded", "adaptive") else 0),
                    "no_progress": self.config.max_consecutive_no_progress}
         counters = {"turns": 1, "controller_steps": 0, "tool_invocations": 0, "model_attempts": 0}
         fingerprint = hashlib.sha256(json.dumps(validated.payload(), sort_keys=True).encode()).hexdigest()

@@ -17,6 +17,7 @@ from src.maritime.agent.workflow import (
     _declines_user_decision, _investigation_request_assessment, _relevant_recovery_constraints,
     _planner_observation_summaries, _compact_phase4_outcomes, _planner_scope_context,
     _user_owned_constraint_fields, _post_recovery_action_names,
+    _recovery_diagnosis,
     _separate_unrepresented_information_requests,
 )
 from src.maritime.agent.interpretation import MockNoticeInterpreter
@@ -63,8 +64,11 @@ class _PlannerScript:
             def invoke(self, messages):
                 context = json.loads(messages[-1].content)
                 script.contexts.append(context)
-                if script.choices:
+                if script.choices and (not callable(script.choices[0])
+                                        or "EXPAND_SEARCH" in context.get("allowed_action_names", [])):
                     proposal = script.choices.pop(0)
+                    if callable(proposal):
+                        proposal = proposal(context)
                 else:
                     allowed = context.get("allowed_action_names", [])
                     observations = context.get("observations", [])
@@ -159,6 +163,17 @@ class InvestigationTests(unittest.TestCase):
         )
         self.assertEqual(unavailable, ["actual next sailing time", "carrier capacity available"])
         self.assertEqual(remaining, ["change destination to unlisted terminal"])
+        remaining, unavailable = _separate_unrepresented_information_requests(
+            ["Tell me the actual next sailing time and carrier capacity available"],
+            "Port P-A is disrupted. Tell me the actual next sailing time and carrier capacity available.",
+        )
+        self.assertEqual(remaining, [])
+        self.assertEqual(unavailable, ["Tell me the actual next sailing time and carrier capacity available"])
+        remaining, unavailable = _separate_unrepresented_information_requests(
+            [], "Port P-A is affected. Please tell me the actual next sailing time and carrier capacity available.",
+        )
+        self.assertEqual(remaining, [])
+        self.assertEqual(unavailable, ["actual_next_carrier_sailing", "real_time_residual_carrier_capacity"])
 
     def test_interpreter_prompt_treats_recovery_recommendation_as_supported(self):
         self.assertIn("recommend recovery options", SYSTEM_PROMPT)
@@ -172,7 +187,6 @@ class InvestigationTests(unittest.TestCase):
             "events": [{"type": "SERVICE_SUSPENSION", "target_service_text": "S-AB",
                         "semantics": "DEPARTURE_WINDOW",
                         "start_time": "2025-01-01T00:00:00Z", "end_time": "2025-01-10T00:00:00Z"}],
-            "unsupported_conditions": ["actual next sailing time", "carrier capacity available"],
         })
         planner = _PlannerScript([])
         with TemporaryDirectory(ignore_cleanup_errors=True) as temp:
@@ -187,7 +201,6 @@ class InvestigationTests(unittest.TestCase):
             agent = MaritimeAgent(config, interpreter, repository_factory=repository_factory)
             response = agent.run({
                 "notice": "Service S-AB is suspended. Tell me the actual next sailing time and carrier capacity available.",
-                "investigation_request": "Can you establish the next actual sailing time and residual carrier capacity?",
             })
             del agent
             gc.collect()
@@ -198,7 +211,7 @@ class InvestigationTests(unittest.TestCase):
         self.assertEqual(len(connected), 1)
         self.assertIn("actual next sailing times and real-time residual capacity are not represented", response.summary)
         self.assertTrue(any("not represented in the current KG" in row for row in response.limitations))
-        self.assertTrue(any(row.get("investigation_request_status", {}).get("answered")
+        self.assertTrue(all(row.get("investigation_request_status", {}).get("reason") == "NO_EXPLICIT_GRAPH_REQUEST"
                             for row in planner.contexts if "investigation_request_status" in row))
 
     def test_service_context_requires_canonical_endpoint_relationships(self):
@@ -244,6 +257,9 @@ class InvestigationTests(unittest.TestCase):
                           if row["tool"] in {"verify_service_endpoint_scope", "inspect_connected_services"}],
                          ["verify_service_endpoint_scope", "inspect_connected_services"])
         self.assertEqual(planner.contexts[0]["allowed_action_names"], ["INVESTIGATE_KG", "RUN_RECOVERY"])
+        self.assertEqual(len([row for row in response["execution"]["tool_calls"]
+                              if row["tool"] == "inspect_connected_services"]), 1)
+        self.assertEqual(planner.contexts[1]["allowed_action_names"], ["RUN_RECOVERY"])
 
     def test_safe_incomplete_graph_diagnosis_preserves_current_recovery_results(self):
         interpretation = NoticeInterpretation.model_validate({"events": [{
@@ -431,6 +447,85 @@ class InvestigationTests(unittest.TestCase):
             request_unresolved=False, relevant_constraints=set(), outcome_gap=False,
             targets_available=False, investigation_available=False, cohort_complete=True,
         ), ["COMPLETE"])
+
+    def test_expanded_search_is_available_only_for_observed_search_limit(self):
+        self.assertIn("EXPAND_SEARCH", _post_recovery_action_names(
+            request_unresolved=False, relevant_constraints=set(), outcome_gap=True,
+            targets_available=False, investigation_available=False, cohort_complete=True,
+            search_limit_observed=True, search_expansion_available=True,
+        ))
+        self.assertNotIn("EXPAND_SEARCH", _post_recovery_action_names(
+            request_unresolved=False, relevant_constraints=set(), outcome_gap=True,
+            targets_available=False, investigation_available=False, cohort_complete=True,
+            search_limit_observed=False, search_expansion_available=False,
+        ))
+        constrained = _post_recovery_action_names(
+            request_unresolved=False, relevant_constraints={"latest_arrival"}, outcome_gap=True,
+            targets_available=False, investigation_available=False, cohort_complete=False,
+            search_limit_observed=True, search_expansion_available=True,
+        )
+        self.assertEqual(constrained, ["EXPAND_SEARCH", "REQUEST_CLARIFICATION", "STOP_INCOMPLETE"])
+        exhausted = _post_recovery_action_names(
+            request_unresolved=False, relevant_constraints=set(), outcome_gap=True,
+            targets_available=True, investigation_available=True, cohort_complete=True,
+            search_limit_observed=True, search_expansion_available=False,
+        )
+        self.assertEqual(exhausted, ["STOP_INCOMPLETE"])
+
+    def test_recovery_diagnosis_keeps_bounded_search_distinct_from_scoped_nonfeasibility(self):
+        rows = [SimpleNamespace(shipment_id="SHIP-LIMIT", recovery_status="SEARCH_LIMIT_REACHED",
+                                search_completeness_status="SEARCH_LIMIT_REACHED"),
+                SimpleNamespace(shipment_id="SHIP-NONE", recovery_status="NO_FEASIBLE_ROUTE",
+                                search_completeness_status="EXHAUSTIVE_WITHIN_DECLARED_SCOPE")]
+        diagnosis = _recovery_diagnosis(rows, "phase4-current")
+        self.assertEqual(diagnosis["classification"], "BOUNDED_SEARCH_INCOMPLETE")
+        self.assertEqual(diagnosis["search_limit_shipment_ids"], ["SHIP-LIMIT"])
+        self.assertEqual(diagnosis["scoped_nonfeasibility_shipment_ids"], ["SHIP-NONE"])
+        self.assertTrue(diagnosis["actionable_search_expansion"])
+
+    def test_expand_search_action_is_closed_and_argument_free(self):
+        action = InvestigationAction.model_validate({
+            "action": "EXPAND_SEARCH", "evidence_refs": ["phase4-current"],
+            "rationale": "Phase 4 explicitly reports a bounded search limit."})
+        validate_action_arguments(action)
+        with self.assertRaises(Exception):
+            InvestigationAction.model_validate({"action": "EXPAND_SEARCH", "profile": "CUSTOM",
+                                                "rationale": "No arbitrary profile."})
+
+    def test_adaptive_mode_runs_evidence_gated_extended_phase4_profile(self):
+        interpretation = NoticeInterpretation.model_validate({
+            "events": [{"type": "SERVICE_SUSPENSION", "target_service_text": "S-AB",
+                        "semantics": "DEPARTURE_WINDOW", "start_time": "2025-01-02T00:00:00Z",
+                        "end_time": "2025-01-02T12:00:00Z"}],
+        })
+        planner = _PlannerScript([
+            lambda context: {"action": "EXPAND_SEARCH", "evidence_refs": [
+                context["phase4_diagnosis"]["evidence_id"]],
+                "rationale": "The current Phase 4 outcome reports a bounded search limit."},
+        ])
+        with TemporaryDirectory(ignore_cleanup_errors=True) as temp:
+            policy_path = Path(temp) / "policy.json"
+            policy = json.loads((ROOT / "config/recovery_policy.json").read_text(encoding="utf-8"))
+            policy["max_expansions"] = 1
+            policy_path.write_text(json.dumps(policy), encoding="utf-8")
+            interpreter = _PlannerInterpreter(interpretation, [])
+            interpreter._model = planner
+            def repository_factory(cfg):
+                repository = JsonMaritimeRepository(cfg.dataset_dir)
+                repository.backend = "neo4j"
+                return repository
+            config = AgentConfig(self.repository.data_dir, policy_path, Path(temp) / "runs",
+                                 backend="neo4j", execution_mode="adaptive")
+            agent = MaritimeAgent(config, interpreter, repository_factory=repository_factory)
+            response = agent.run({"notice": "S-AB is suspended for departures during the stated window."})
+            trace_ref = next(ref for ref in response.evidence_refs
+                             if ref.relative_path.endswith("investigation/post-recovery-trace.json"))
+            trace_path = Path(temp) / "runs" / response.execution.run_id / trace_ref.relative_path
+            trace = json.loads(trace_path.read_text(encoding="utf-8"))
+        expansion = next(row for row in trace["decision_trace"] if row.get("action") == "EXPAND_SEARCH")
+        self.assertEqual(expansion["profile"], "EXTENDED_BOUNDED")
+        self.assertEqual(expansion["effective_limits"]["max_expansions"], 2)
+        self.assertTrue(expansion.get("result_evidence_id"), trace.get("diagnostic_traceback", repr(expansion)))
 
     def test_action_schema_rejects_unregistered_tool_and_extra_fields(self):
         with self.assertRaises(Exception):
