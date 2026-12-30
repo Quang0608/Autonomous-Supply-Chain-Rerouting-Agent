@@ -455,12 +455,14 @@ class AgentResponse(Schema):
     claims: list[Claim]
     summary: str
     limitations: list[str]
+    recovery_tradeoff_options: list[Record] = Field(default_factory=list)
     execution: ExecutionMetadata
     errors: list[AgentError]
     evidence_refs: list[EvidenceRef]
 
 
 class AgentState(TypedDict, total=False):
+    recovery_tradeoff_options: list[Record]
     session_id: str
     execution_mode: Literal["deterministic", "kg_grounded", "adaptive"]
     investigation_request: str | None

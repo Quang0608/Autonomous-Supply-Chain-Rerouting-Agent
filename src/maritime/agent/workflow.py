@@ -43,6 +43,7 @@ from .tools import (
     EmbeddedImpactMismatch, MaritimeTools, OperationalRepository, ToolIntegrityError, read_dataset_identity,
 )
 from .sessions import SessionError, SessionRegistry, SessionState
+from .tradeoffs import option_question, proposed_bound
 
 
 _ROOT = Path(__file__).resolve().parents[3]
@@ -582,6 +583,20 @@ def _planner_observation_summaries(observations: list[Record], limit: int = 8) -
     return summaries
 
 
+def _observed_route_dependencies(observations: list[Record]) -> list[Record]:
+    paths = defaultdict(dict)
+    for row in observations:
+        if (row.get("tool_name") != "inspect_shipment_route" or row.get("status") != "OK"
+                or row.get("completeness") != "COMPLETE_WITHIN_QUERY_SCOPE"):
+            continue
+        facts = row["facts"]
+        for leg in facts["legs"]:
+            paths[leg["service_id"]][facts["shipment_id"]] = row["observation_id"]
+    return [{"service_id": key, "shipment_ids": sorted(group),
+             "observation_ids": sorted(set(group.values()))}
+            for key, group in sorted(paths.items()) if len(group) > 1][:12]
+
+
 def _relevant_recovery_constraints(recovery: list[RecoveryRecord]) -> dict[str, list[Record]]:
     """Expose only user constraints that Phase 4 diagnostics show excluded candidates."""
     failure_to_field = {
@@ -994,6 +1009,48 @@ def _incomplete_investigation_code(recovery, scope: Record, observations: list[R
     return "RECOVERY_OUTCOME_UNRESOLVED"
 
 
+def _evaluate_tradeoff(state: AgentState, run: _Run, field: str, value: str, action_id: str) -> Record:
+    original = state["preferences"].as_dict()
+    preferences = RecoveryPreferences.from_mapping({**original, field: value})
+    profile = state.get("recovery_profile", "DEFAULT")
+    policy = run.read_policy()
+    if profile == "EXTENDED_BOUNDED":
+        policy, _ = _extended_search_policy(policy)
+        assert policy is not None
+    revision = state.get("scenario_revision", 1)
+    option_key = f"{state['phase4_evidence_id']}:{revision}:{field}".encode()
+    option_id = f"OPTION-{revision}-{sha256(option_key)[:12].upper()}"
+    payload = {"option_id": option_id, "action_id": action_id, "scenario_revision": revision,
+               "field": field, "value": preferences.as_dict()[field], "profile": profile,
+               "baseline_evidence_id": state["phase4_evidence_id"], "original_requirements": original,
+               "hypothetical_requirements": preferences.as_dict(),
+               "affected_shipment_ids": state["affected_shipment_ids"], "hypothetical": True}
+    if run.registry and run.session_id and run.session_owner:
+        run.registry.reserve(run.session_id, run.session_owner, "tradeoff_attempts")
+    path = f"phase4/tradeoff-{revision}-{field}"
+    with run.tool_call("evaluate_recovery_tradeoff", Artifact.PHASE4_INPUT, payload,
+                       "TRADEOFF_EVALUATION_FAILED", "The hypothetical recovery could not be evaluated.",
+                       input_path=f"{path}-input.json", output_path=f"{path}-output.json") as call:
+        scenario = state["validated_scenario"]
+        raw = run.tools.recover(scenario, policy, preferences)
+        evidence = call.output(Artifact.PHASE4_OUTPUT, raw)
+        run.verify_policy()
+        result = run.tools.summarize_recovery(scenario, state["phase3_impact_signature"], state["impacts"],
+                                              raw, policy, preferences, evidence)
+    before = {row.shipment_id for row in state["recovery"] if row.recovery_status == "RECOVERED"}
+    after = {row.shipment_id for row in result.records if row.recovery_status == "RECOVERED"}
+    gains = [{"shipment_id": row.shipment_id, "eta": row.selected_recommendation["final_eta"],
+              "additional_cost_usd": row.selected_recommendation["additional_cost_vs_original_usd"]}
+             for row in result.records if row.shipment_id in after - before]
+    option = {**payload, "evidence_id": evidence, "modeled_gains": gains,
+              "before_recovered": len(before), "after_recovered": len(after),
+              "outcomes": {row.shipment_id: row.recovery_status for row in result.records},
+              "validation": "PHASE4_ROUTE_VALIDATION_PASSED",
+              "offerable": bool(gains and before <= after)}
+    run.store.write_dynamic("agent", f"investigation/tradeoff-{revision}-{field}.json", option)
+    return option
+
+
 def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     """Choose evidence-driven follow-up actions after authoritative Phase 4 results."""
     run = runtime.context
@@ -1046,13 +1103,11 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     investigations = len(observations)
     try:
         assert run.repository is not None
-        for index in range(len(trace), run.config.max_planner_attempts):
-            if run.registry and run.session_id and run.session_owner:
-                run.registry.reserve(run.session_id, run.session_owner, "model_attempts", 1)
+        for index in range(len(trace), run.config.max_planner_attempts + 1):
             outcomes = _compact_phase4_outcomes(state.get("recovery", []))
             relevant_constraints = {key: value for key, value in
                                     _relevant_recovery_constraints(state.get("recovery", [])).items()
-                                    if key not in declined_constraints}
+                                    if key in user_owned_preferences}
             request_status = _investigation_request_assessment(
                 state.get("investigation_request"), observations, scope_context)
             targets = _investigation_targets(scope_context, attempted)
@@ -1081,6 +1136,56 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             )
             current_profile = state.get("recovery_profile", "DEFAULT")
             scenario_revision = state.get("scenario_revision", 1)
+            options = [option for option in state.get("recovery_tradeoff_options", [])
+                       if option["baseline_evidence_id"] == state["phase4_evidence_id"]
+                       and option["scenario_revision"] == scenario_revision]
+            offers = [option for option in options if option["offerable"]]
+            bounds = {}
+            tradeoff_budget_available = True
+            if run.config.execution_mode == "adaptive" and run.registry and run.session_id:
+                session = run.registry.load(run.session_id)
+                tradeoff_budget_available = (session["counters"].get("tradeoff_attempts", 0)
+                                             < session["budgets"].get("tradeoff_attempts", 0))
+            if (run.config.execution_mode == "adaptive" and outcome_gap and not search_limit_observed
+                    and not (request_status.get("required") and not request_status.get("answered"))):
+                tried_fields = {row.get("clarification_field") for row in trace
+                                if row.get("admission") == "ACCEPTED_TRADEOFF_EVALUATION"}
+                for field in sorted(set(relevant_constraints) - tried_fields) if tradeoff_budget_available else []:
+                    original = state["preferences"].as_dict()[field]
+                    if original is not None:
+                        bound = proposed_bound(field, original, state["recovery"])
+                        if bound is not None:
+                            bounds[field] = bound
+                if bounds:
+                    action_names.insert(0, "EVALUATE_TRADEOFF")
+                    if not offers and "REQUEST_CLARIFICATION" in action_names:
+                        action_names.remove("REQUEST_CLARIFICATION")
+                if options and not offers and not bounds and action_names == ["REQUEST_CLARIFICATION"]:
+                    action_names = ["COMPLETE"]
+                # A dependency read can explain shared existing route legs for unresolved shipments.
+                unresolved = {row.shipment_id for row in state["recovery"]
+                              if row.recovery_status not in _SAFE_TERMINAL_RECOVERY_STATUSES}
+                targets = [target for target in targets if target.get("shipment_id") in unresolved
+                           or target.get("tool_name") == "inspect_connected_services"]
+                if not targets and "INVESTIGATE_KG" in action_names:
+                    action_names.remove("INVESTIGATE_KG")
+            if offers and "REQUEST_CLARIFICATION" in action_names and (
+                    not bounds or index == run.config.max_planner_attempts):
+                # A validated option already supplies the question and the supported values.
+                # Present it without asking the model to generate duplicate clarification text.
+                run.store.write_dynamic("agent", "investigation/post-recovery-trace.json",
+                                        {"observations": observations, "decision_trace": trace,
+                                         "offered_option_ids": [option["option_id"] for option in offers]})
+                return {"investigation_status": "CLARIFICATION_REQUIRED",
+                        "investigation_trace": trace, "investigation_observations": observations,
+                        "investigation_request_status": request_status,
+                        "unresolved_fields": [UnresolvedField(
+                            field=f"preferences.{option['field']}", question=option_question(offers),
+                            kind="MISSING", code="USER_DECISION") for option in offers]}
+            if index == run.config.max_planner_attempts:
+                raise _PlannerDecisionFailure("The planner attempt budget ended before a grounded terminal decision.")
+            if run.registry and run.session_id and run.session_owner:
+                run.registry.reserve(run.session_id, run.session_owner, "model_attempts", 1)
             action, telemetry = run.planner.choose({
                 "scenario_revision": scenario_revision,
                 "current_user_intent": state.get("investigation_request") or state.get("notice", ""),
@@ -1094,7 +1199,8 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                            "shipment_ids": sorted(allowed_shipments), "summary": state.get("impact_summary", {})},
                 "valid_evidence_refs": [state["phase3_evidence_id"], state["phase4_evidence_id"],
                                         *([scope_evidence_id] if scope_evidence_id else []),
-                                        *[row["observation_id"] for row in observations]],
+                                        *[row["observation_id"] for row in observations],
+                                        *[option["evidence_id"] for option in options]],
                 "phase4_outcomes": outcomes, "phase4_outcome_count": len(outcomes),
                 "phase4_diagnosis": _recovery_diagnosis(state.get("recovery", []), state["phase4_evidence_id"]),
                 "recovery_profile": current_profile,
@@ -1102,7 +1208,13 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 "search_expansion_scope": ("one batch rerun over the full affected shipment cohort; no shipment target is required"
                                            if "EXPAND_SEARCH" in action_names else None),
                 "search_expansion_unavailable_reason": expansion_unavailable_reason,
+                "available_tradeoff_fields": sorted(bounds),
+                "hypothetical_options": [
+                    {key: option[key] for key in ("option_id", "field", "value", "evidence_id",
+                                                  "before_recovered", "after_recovered", "offerable")}
+                    for option in options],
                 "observations": _planner_observation_summaries(observations),
+                "observed_shared_planned_services": _observed_route_dependencies(observations),
                 "attempted_actions": _planner_action_summaries(trace),
                 "controller_feedback": controller_feedback[-2:],
                 "allowed_action_names": action_names, "allowed_tool_targets": targets,
@@ -1131,6 +1243,7 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             if action.evidence_refs and any(ref not in {row["observation_id"] for row in observations}
                                             | {state["phase3_evidence_id"], state["phase4_evidence_id"],
                                                scope_evidence_id}
+                                            | {option["evidence_id"] for option in options}
                                             for ref in action.evidence_refs):
                 action_record["admission"] = "REJECTED_INVALID_EVIDENCE_REFERENCE"
                 trace.append(action_record)
@@ -1170,6 +1283,18 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 controller_feedback.append("Choose exactly one currently listed allowed_tool_targets entry.")
                 continue
             trace.append(action_record)
+            if action.action not in action_names:
+                raise _PlannerDecisionFailure("The planner returned an action outside the current allowlist.")
+            if action.action == "EVALUATE_TRADEOFF":
+                field = action.clarification_field
+                if field not in bounds or state["phase4_evidence_id"] not in action.evidence_refs:
+                    raise _PlannerDecisionFailure("A trade-off requires a current Phase 4 rejection and an available field.")
+                action_record["admission"] = "ACCEPTED_TRADEOFF_EVALUATION"
+                option = _evaluate_tradeoff(state, run, field, bounds[field], action_record["action_id"])
+                action_record.update(option_id=option["option_id"], result_evidence_id=option["evidence_id"])
+                return {"investigation_status": "CONTINUE_DIAGNOSIS", "investigation_trace": trace,
+                        "investigation_scope_context": scope_context, "investigation_scope_evidence_id": scope_evidence_id,
+                        "recovery_tradeoff_options": [*options, option]}
             if action.action == "COMPLETE":
                 if request_status.get("required") and not request_status.get("answered"):
                     raise ValueError("Controller admitted completion without evidence that addressed the explicit graph request")
@@ -1241,12 +1366,14 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                                   if claim.evidence_id != state["phase4_evidence_id"]]
                 trace[-1]["result_evidence_id"] = expanded_evidence_id
                 trace[-1]["validation"] = "PHASE4_INDEPENDENT_ROUTE_VALIDATION_PASSED"
-                state = {**state, "recovery": expanded_recovery.records,
+                return {"recovery": expanded_recovery.records,
                          "recovery_summary": expanded_recovery.summary,
                          "recovery_profile": "EXTENDED_BOUNDED",
                          "phase4_evidence_id": expanded_evidence_id,
-                         "claims": current_claims + expanded_recovery.claims}
-                continue
+                         "claims": current_claims + expanded_recovery.claims,
+                         "investigation_trace": trace, "investigation_observations": observations,
+                         "investigation_scope_context": scope_context, "investigation_scope_evidence_id": scope_evidence_id,
+                         "investigation_status": "CONTINUE_DIAGNOSIS"}
             if action.action == "REQUEST_CLARIFICATION":
                 field = action.clarification_field
                 user_fields = user_owned_preferences
@@ -1280,11 +1407,16 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                         "investigation_scope_context": scope_context,
                         "investigation_scope_evidence_id": scope_evidence_id,
                         "investigation_request_status": request_status,
-                        "unresolved_fields": [UnresolvedField(
+                        "unresolved_fields": ([UnresolvedField(
+                            field=f"preferences.{option['field']}", question=option_question(offers),
+                            kind="MISSING", code="USER_DECISION") for option in offers] if offers else [UnresolvedField(
                             field=f"preferences.{field}", question=question,
-                            kind="MISSING", code="USER_DECISION")]}
+                            kind="MISSING", code="USER_DECISION")])}
             if action.action != "INVESTIGATE_KG":
                 raise ValueError("The state-constrained post-recovery planner returned an inadmissible action")
+            if (run.config.execution_mode == "adaptive" and not request_status.get("required")
+                    and state["phase4_evidence_id"] not in action.evidence_refs):
+                raise _PlannerDecisionFailure("Proactive KG diagnosis requires current Phase 4 evidence.")
             if investigations >= run.config.max_kg_investigations:
                 raise ValueError("KG investigation call budget is exhausted")
             if action.tool_name == "inspect_shipment_route":
@@ -1370,7 +1502,7 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                           state.get("recovery", []), scope_context, observations,
                           _investigation_request_assessment(state.get("investigation_request"),
                                                             observations, scope_context)))
-        error = run.error("diagnose_recovery", error_code,
+        error = exc.error if isinstance(exc, _StageFailure) else run.error("diagnose_recovery", error_code,
                           limitation or run.store.redact_text(str(exc)) or "Planner outcome review failed.", exc)
         run.store.write_dynamic("agent", "investigation/post-recovery-trace.json",
                                 {"observations": observations, "decision_trace": trace,
@@ -1426,6 +1558,7 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 state.get("investigation_request"), observations, scope_context)
             request_answered = bool(request_status.get("required") and request_status.get("answered"))
             action_names = (["INVESTIGATE_KG"] if not request_answered and targets
+                            and (run.config.execution_mode != "adaptive" or request_status.get("required"))
                             and investigations < run.config.max_kg_investigations else [])
             action_names.append("RUN_RECOVERY")
             context = {
@@ -1600,9 +1733,9 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
             status = "FAILED"
         finally:
             run.repository = None
-    questions = ([item.question for item in state.get("pending_questions", [])]
+    questions = list(dict.fromkeys([item.question for item in state.get("pending_questions", [])]
                  if status == "CLARIFICATION_REQUIRED" and state.get("pending_questions")
-                 else [item.question for item in state["unresolved_fields"]])
+                 else [item.question for item in state["unresolved_fields"]]))
     summary = "More information is required before impact analysis."
     interpretation = state.get("interpretation")
     all_conditions = unexplained_conditions(
@@ -1764,6 +1897,9 @@ def _respond(state: AgentState, run: _Run, stage: str, status: Status) -> AgentS
         affected_shipment_ids=membership, impacts=state.get("impacts", []),
         impact_summary=state.get("impact_summary"), recovery=recovery, recovery_summary=state.get("recovery_summary"),
         claims=[*state.get("claims", []), *kg_claims], summary=summary, limitations=limitations,
+        recovery_tradeoff_options=[option for option in state.get("recovery_tradeoff_options", [])
+                                   if status == "CLARIFICATION_REQUIRED" and option["offerable"]
+                                   and option["baseline_evidence_id"] == state.get("phase4_evidence_id")],
         execution=execution, errors=errors,
         evidence_refs=list({ref.evidence_id: ref for ref in
                             [*(EvidenceRef.model_validate(item.model_dump(mode="json")
@@ -1823,6 +1959,11 @@ def _request_clarification(state: AgentState, runtime: Runtime[_Run]) -> AgentSt
     return {
         "run_id": run.store.run_id, "request_id": str(uuid4()), "turn_id": next_turn_id,
         "scenario_revision": state.get("scenario_revision", 1) + 1,
+        "recovery_tradeoff_options": [], "recovery": [], "recovery_summary": None, "claims": [],
+        "investigation_observations": [], "investigation_trace": [], "investigation_scope_context": {},
+        "investigation_status": "", "investigation_limitation": "", "impacts": [], "impact_summary": None,
+        "phase3_evidence_id": "", "phase4_evidence_id": "", "validated_scenario": None,
+        "pending_constraint_revision": None, "investigation_request": request.investigation_request,
         "input_fingerprint": fingerprint, "notice": request.notice, "initial_notice": request.notice,
         "preferences": request.preferences, "explicit_preference_fields": sorted(request.explicit_preference_fields),
         "continuation_mode": "REPLACE_REQUEST", "current_stage": "resume_interpretation", "errors": [], "unresolved_fields": [],
@@ -1886,6 +2027,18 @@ def _fast_followup(state: AgentState, reply: str) -> FollowUpInterpretation | No
             }])
         if normalized in {"no", "no, keep the original", "keep the original", "keep the current limit", "do not change it"}:
             return FollowUpInterpretation(intent="IRRELEVANT")
+    if "option-" in normalized:
+        selected = next((option for option in state.get("recovery_tradeoff_options", [])
+                         if not revision and option["offerable"]
+                         and option["scenario_revision"] == state.get("scenario_revision", 1)
+                         and option["baseline_evidence_id"] == state.get("phase4_evidence_id")
+                         and normalized in {option["option_id"].casefold(),
+                                            f"choose {option['option_id'].casefold()}"}), None)
+        if selected:
+            return FollowUpInterpretation(intent="UPDATE_PREFERENCE", preference_updates=[{
+                "field": selected["field"], "value": selected["value"],
+            }])
+        return FollowUpInterpretation(intent="IRRELEVANT")
     questions: list[PendingQuestion] = state.get("pending_questions", [])
     if any(question.field == "event_confirmation" for question in questions) and normalized in {
             "no", "no disruption", "there was no disruption", "it did not happen", "it didn't happen",
@@ -2227,6 +2380,8 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
     pending_revision = state.get("pending_constraint_revision")
     decision_fields = {item.field for item in state.get("unresolved_fields", [])
                        if item.code == "USER_DECISION" and item.field.startswith("preferences.")}
+    if pending_revision and state.get("recovery_tradeoff_options") and _declines_user_decision(reply):
+        decision_fields.add(f"preferences.{pending_revision['field']}")
     if decision_fields and _declines_user_decision(reply):
         cleared = NoticeInterpretation.model_validate({
             **interpretation.model_dump(mode="json"),
@@ -2267,6 +2422,16 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
                                                           declined_fields),
                 "current_stage": ("finalize_declined_decision" if current_results
                                   else "revalidate_accumulated_request"), "followup_progress": True}
+    if state.get("recovery_tradeoff_options") and (pending_revision or decision_fields):
+        explicit = _fast_followup(state, reply)
+        if ((pending_revision and (explicit is None or not explicit.preference_updates))
+                or (decision_fields and proposed.intent == "IRRELEVANT")):
+            count = run.registry.record_progress(state["session_id"], run.session_owner, False,
+                                                 run.config.max_consecutive_no_progress)
+            if count >= run.config.max_consecutive_no_progress:
+                return {"errors": [AgentError(code="NO_PROGRESS_LIMIT", stage="apply_followup_updates",
+                                              message="No current recovery option was unambiguously confirmed.")]}
+            return {"current_stage": "repeat_recovery_question"}
     if pending_revision and proposed.intent == "IRRELEVANT":
         negative_reply = " ".join(reply.casefold().strip().strip(" .,!?:;").split())
         if negative_reply in {"no", "no, keep the original", "keep the original", "keep the current limit", "do not change it"}:
@@ -2386,7 +2551,8 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
             preferences = RecoveryPreferences.from_mapping(merged)
             normalized = preferences.as_dict()[field_name]
             if _relaxes_mandatory_constraint(field_name, previous, normalized):
-                if not pending_revision or pending_revision.get("field") != field_name or str(pending_revision.get("proposed_value")) != str(normalized):
+                if (not pending_revision or pending_revision.get("field") != field_name
+                        or str(pending_revision.get("proposed_value")) != str(normalized)):
                     raise ValueError("A mandatory constraint change lacks explicit user confirmation.")
             if previous != normalized:
                 preference_changed = True
@@ -2477,6 +2643,11 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
         "scenario_revision": state.get("scenario_revision", 1) + int(progressed),
         "current_stage": "revalidate_accumulated_request",
     })
+    if progressed:
+        result.update(recovery_tradeoff_options=[], recovery=[], recovery_summary=None, claims=[],
+                      impacts=[], impact_summary=None, phase3_evidence_id="", phase4_evidence_id="",
+                      validated_scenario=None, investigation_scope_context={}, investigation_status="",
+                      investigation_limitation="", recovery_profile="DEFAULT")
     return result
 
 
@@ -2507,9 +2678,11 @@ def _after_followup(state: AgentState) -> Literal["handle_failure", "apply_follo
     return "handle_failure" if state.get("errors") else "apply_followup_updates"
 
 
-def _after_followup_updates(state: AgentState) -> Literal["handle_failure", "validate_event", "finalize_response"]:
+def _after_followup_updates(state: AgentState) -> Literal["handle_failure", "validate_event", "finalize_response", "save_clarification"]:
     if state.get("errors"):
         return "handle_failure"
+    if state.get("current_stage") == "repeat_recovery_question":
+        return "save_clarification"
     return "finalize_response" if state.get("decision_terminal_ready") else "validate_event"
 
 
@@ -2533,9 +2706,11 @@ def _after_recovery(state: AgentState) -> Literal["handle_failure", "diagnose_re
     return "finalize_response"
 
 
-def _after_diagnosis(state: AgentState) -> Literal["handle_failure", "save_clarification", "finalize_response"]:
+def _after_diagnosis(state: AgentState) -> Literal["handle_failure", "save_clarification", "finalize_response", "diagnose_recovery"]:
     if state.get("errors"):
         return "handle_failure"
+    if state.get("investigation_status") == "CONTINUE_DIAGNOSIS":
+        return "diagnose_recovery"
     if state.get("investigation_status") == "CLARIFICATION_REQUIRED" and state.get("unresolved_fields"):
         return "save_clarification"
     return "finalize_response"
@@ -2556,7 +2731,7 @@ def _compile_graph(checkpointer=None):
     graph.add_conditional_edges("interpret_followup", _after_followup)
     graph.add_conditional_edges("apply_followup_updates", _after_followup_updates,
                                 {"handle_failure": "handle_failure", "validate_event": "validate_event",
-                                 "finalize_response": "finalize_response"})
+                                 "finalize_response": "finalize_response", "save_clarification": "save_clarification"})
     graph.add_conditional_edges("analyze_impact", _after_impact)
     graph.add_conditional_edges("investigate_kg", _after_investigation)
     graph.add_conditional_edges("compute_recovery", _after_recovery)
@@ -2605,7 +2780,7 @@ class MaritimeAgent:
         llm_values = ({key: value for key, value in vars(llm_config).items() if key != "credential_env"}
                       if llm_config is not None else None)
         return {
-            "implementation": ("phase6-3D-adaptive-v1" if self.config.execution_mode == "adaptive"
+            "implementation": ("phase6-3D-adaptive-v2" if self.config.execution_mode == "adaptive"
                                else "phase6-3C-kg-grounded-v1"),
             "implementation_hashes": {
                 name: sha256(Path(__file__).with_name(name).read_bytes())
@@ -2691,6 +2866,7 @@ class MaritimeAgent:
             "session_id", "turn_id", "input_fingerprint", "run_id", "request_id", "notice", "investigation_request", "current_stage", "interpretation",
             "validated_scenario", "unresolved_fields", "preferences", "affected_shipment_ids", "impacts",
             "phase3_evidence_id", "phase4_evidence_id", "scenario_revision", "recovery_profile",
+            "recovery_tradeoff_options", "pending_constraint_revision",
             "recovery", "recovery_summary", "claims",
             "errors", "session_evidence_refs", "final_response", "user_turns",
             "pending_questions", "event_ids", "field_provenance", "model_call_history",
@@ -2742,8 +2918,9 @@ class MaritimeAgent:
                    (self.config.max_kg_investigations if self.config.execution_mode in ("kg_grounded", "adaptive") else 0),
                    "model_attempts": self.config.max_session_model_attempts +
                    (self.config.max_planner_attempts if self.config.execution_mode in ("kg_grounded", "adaptive") else 0),
-                   "no_progress": self.config.max_consecutive_no_progress}
-        counters = {"turns": 1, "controller_steps": 0, "tool_invocations": 0, "model_attempts": 0}
+                   "no_progress": self.config.max_consecutive_no_progress, "tradeoff_attempts": 4}
+        counters = {"turns": 1, "controller_steps": 0, "tool_invocations": 0, "model_attempts": 0,
+                    "tradeoff_attempts": 0}
         fingerprint = hashlib.sha256(json.dumps(validated.payload(), sort_keys=True).encode()).hexdigest()
         self._session_store().create(session_id, owner, budgets, identity, counters, fingerprint)
         run_id, request_id, turn_id = str(uuid4()), str(uuid4()), str(uuid4())
@@ -2769,7 +2946,7 @@ class MaritimeAgent:
         run_evidence.write(Artifact.REQUEST, validated.payload())
         try:
             with self._session_graph() as graph, tracing_context(enabled=False):
-                graph.invoke(initial, config=self._thread_config(session_id), context=run)
+                graph.invoke(initial, config=self._thread_config(session_id), context=run, durability="sync")
                 return self._finish_graph_session(graph, session_id, owner)
         except Exception as exc:
             try:
@@ -2832,7 +3009,8 @@ class MaritimeAgent:
         run.identify_inputs()
         try:
             with self._session_graph() as graph, tracing_context(enabled=False):
-                graph.invoke(Command(resume=continuation_payload), config=self._thread_config(session_id), context=run)
+                graph.invoke(Command(resume=continuation_payload), config=self._thread_config(session_id),
+                             context=run, durability="sync")
                 return self._finish_graph_session(graph, session_id, owner)
         except Exception as exc:
             try:

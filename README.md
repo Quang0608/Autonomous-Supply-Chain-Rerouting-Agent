@@ -173,4 +173,12 @@ Use an isolated Neo4j instance and the repository's parity-checked `research_150
 python scripts/phase6_3d_live_verification.py --execute --trials 3 --call-budget 27 --plan-dir data/agent-runs/phase6_3d_remediation_candidate_v2_20261230T --output data/agent-runs/phase6_3d_remediation_candidate_v2_20261230T/replay
 ```
 
-The runner covers the frozen controlled search-cap case, not the broader 16-case comparison matrix. The current results and readiness blockers are in [`docs/phase6_3D_adaptive_recovery_report.md`](docs/phase6_3D_adaptive_recovery_report.md); the design and comparison requirements are in [`docs/phase6_3D_design_note.md`](docs/phase6_3D_design_note.md).
+Adaptive sessions can also evaluate a cost or deadline trade-off when Phase 4 shows that a user requirement excluded recovery. Include a requirement in the initial notice, such as “Keep additional modeled cost at or below $500 per shipment.” When the response offers an option, resume with its option ID, then resume with `Confirm` to authorize recomputation. Reply `No` to keep the current result.
+
+Replay the frozen deadline approval case with the same runner:
+
+```powershell
+python scripts/phase6_3d_live_verification.py --execute --trials 3 --call-budget 27 --plan-dir data/agent-runs/phase6_3d_practical_deadline_v3 --output data/agent-runs/phase6_3d_practical_deadline_v3/replay
+```
+
+See the [Phase 6.3D report](docs/phase6_3D_adaptive_recovery_report.md) for comparison results and verification coverage.

@@ -3,6 +3,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
+from contextlib import nullcontext
 import gc
 
 from src.maritime.agent.investigation import (
@@ -12,6 +14,7 @@ from src.maritime.agent.investigation import (
     validate_action_arguments,
 )
 from src.maritime.agent.models import AgentRequest, NoticeInterpretation
+from src.maritime.agent.sessions import SessionError
 from src.maritime.agent.workflow import (
     _after_diagnosis, _after_impact, _after_recovery, _planner_action_summaries,
     _declines_user_decision, _investigation_request_assessment, _relevant_recovery_constraints,
@@ -355,6 +358,109 @@ class InvestigationTests(unittest.TestCase):
             del agent
             gc.collect()
 
+    def test_adaptive_cost_preview_survives_restart_and_requires_confirmation(self):
+        interpretation = NoticeInterpretation.model_validate({"events": [{
+            "type": "SERVICE_SUSPENSION", "target_service_text": "S-AB", "semantics": "DEPARTURE_WINDOW",
+            "start_time": "2025-01-01T00:00:00Z", "end_time": "2025-01-10T00:00:00Z",
+        }]})
+
+        class CostPlanner:
+            def __init__(self, interruption=None):
+                self.interruption = interruption
+
+            def with_structured_output(self, schema, **kwargs):
+                interruption = self.interruption
+                class Chain:
+                    def invoke(self, messages):
+                        context = json.loads(messages[-1].content)
+                        choice = context["allowed_action_names"][0]
+                        if interruption == "before" and choice == "EVALUATE_TRADEOFF":
+                            raise SystemExit("Injected interruption")
+                        action = {"action": choice, "rationale": "Follow current recovery evidence."}
+                        if choice in {"EVALUATE_TRADEOFF", "REQUEST_CLARIFICATION"}:
+                            action.update(clarification_field="max_additional_cost_usd",
+                                          evidence_refs=[context["phase4_diagnosis"]["evidence_id"]])
+                        if choice == "REQUEST_CLARIFICATION":
+                            action.update(clarification_question="Revise cost?",
+                                          clarification_reason="Validated hypothetical gain.")
+                        return {"parsed": action, "raw": _Raw(), "parsing_error": None}
+                return Chain()
+
+        def repository_factory(cfg):
+            repository = JsonMaritimeRepository(cfg.dataset_dir)
+            repository.backend = "neo4j"
+            return repository
+
+        with TemporaryDirectory(ignore_cleanup_errors=True) as temp:
+            config = AgentConfig(self.repository.data_dir, ROOT / "config/recovery_policy.json",
+                                 Path(temp) / "runs", backend="neo4j", execution_mode="adaptive")
+
+            def new_agent(interruption=None):
+                interpreter = _PlannerInterpreter(interpretation, [])
+                interpreter._model = CostPlanner(interruption)
+                return MaritimeAgent(config, interpreter, repository_factory=repository_factory)
+
+            request = {
+                "notice": "Service S-AB is suspended during the disruption window.",
+                "preferences": {"max_additional_cost_usd": 0},
+            }
+            waiting = new_agent().start_session(request)
+            self.assertEqual(waiting.status, "WAITING_FOR_USER", waiting.checkpoint.get("errors"))
+            self.assertEqual(waiting.checkpoint["recovery"][0]["recovery_status"], "NO_FEASIBLE_ROUTE")
+            option, = waiting.checkpoint["final_response"]["recovery_tradeoff_options"]
+            self.assertTrue(option["offerable"])
+            self.assertEqual(option["outcomes"], {"SHIP-1": "RECOVERED"})
+            stale = new_agent().resume_session(waiting.session_id, "OPTION-99-MAX-ADDITIONAL-COST-USD")
+            self.assertEqual(stale.status, "WAITING_FOR_USER")
+            self.assertEqual(stale.checkpoint["phase4_evidence_id"], waiting.checkpoint["phase4_evidence_id"])
+            confirmation = new_agent().resume_session(waiting.session_id, option["option_id"])
+            self.assertEqual(confirmation.status, "WAITING_FOR_USER", confirmation.checkpoint.get("errors"))
+            self.assertEqual(confirmation.checkpoint["preferences"].as_dict()["max_additional_cost_usd"], "0")
+            done = new_agent().resume_session(waiting.session_id, "Confirm")
+            self.assertEqual(done.status, "COMPLETED", done.checkpoint.get("errors"))
+            self.assertEqual(done.checkpoint["scenario_revision"], 2)
+            self.assertEqual(done.checkpoint["recovery"][0]["recovery_status"], "RECOVERED")
+            self.assertEqual(done.counters["tradeoff_attempts"], 1)
+            self.assertEqual(done.checkpoint["final_response"]["recovery_tradeoff_options"], [])
+            other = new_agent().start_session(request)
+            other_option, = other.checkpoint["final_response"]["recovery_tradeoff_options"]
+            self.assertNotEqual(other_option["option_id"], option["option_id"])
+            declined = new_agent().resume_session(other.session_id, "No")
+            self.assertEqual(declined.status, "COMPLETED", declined.checkpoint.get("errors"))
+            self.assertEqual(declined.checkpoint["phase4_evidence_id"], other.checkpoint["phase4_evidence_id"])
+            self.assertEqual(declined.checkpoint["preferences"].as_dict()["max_additional_cost_usd"], "0")
+            self.assertEqual(declined.counters["tradeoff_attempts"], 1)
+            for interruption, expected_previews in [("before", 0), ("after", 1)]:
+                with self.subTest(interruption=interruption):
+                    interrupted_agent = new_agent(interruption)
+                    thread_config = interrupted_agent._thread_config
+                    session_ids = []
+
+                    def capture_session(session_id):
+                        session_ids.append(session_id)
+                        return thread_config(session_id)
+
+                    interrupted_agent._thread_config = capture_session
+                    fault = (patch("src.maritime.agent.workflow.option_question",
+                                   side_effect=SystemExit("Injected interruption"))
+                             if interruption == "after" else nullcontext())
+                    with fault, self.assertRaises(SystemExit):
+                        interrupted_agent.start_session(request)
+                    session_id, = session_ids
+                    inspector = new_agent()
+                    interrupted = inspector.inspect_session(session_id)
+                    self.assertEqual(interrupted.status, "RUNNING")
+                    self.assertEqual(interrupted.counters["tradeoff_attempts"], expected_previews)
+                    self.assertEqual(len(interrupted.checkpoint.get("recovery_tradeoff_options", [])),
+                                     expected_previews)
+                    self.assertEqual(interrupted.checkpoint["recovery"][0]["recovery_status"], "NO_FEASIBLE_ROUTE")
+                    uncertain = inspector.mark_uncertain_session(session_id, interrupted.revision)
+                    self.assertEqual(uncertain.status, "UNCERTAIN")
+                    with self.assertRaises(SessionError):
+                        inspector.resume_session(session_id, "Confirm")
+                    self.assertEqual(inspector.inspect_session(session_id).counters["tradeoff_attempts"],
+                                     expected_previews)
+
     def test_outbound_investigation_uses_bounded_directional_repository_method(self):
         class BoundedOnly:
             def get_connected_services(self, port_id, direction):
@@ -609,6 +715,26 @@ class InvestigationTests(unittest.TestCase):
         self.assertEqual(action.action, "REQUEST_CLARIFICATION")
         self.assertEqual(telemetry["disposition"], "SCHEMA_REPAIRED_IGNORED_TOOL_ARGUMENTS")
         self.assertEqual(telemetry["schema_repair"]["dropped_irrelevant_fields"], ["shipment_id"])
+
+    def test_tradeoff_schema_ignores_premature_question_text_from_live_capture(self):
+        raw = SimpleNamespace(tool_calls=[{"args": {
+            "action": "EVALUATE_TRADEOFF", "clarification_field": "latest_arrival",
+            "clarification_question": "Revise the deadline?", "clarification_reason": "It is binding.",
+            "evidence_refs": ["current-phase4"], "rationale": "Evaluate the current rejection.",
+        }}], response_metadata={}, usage_metadata=None)
+
+        class Model:
+            def with_structured_output(self, *args, **kwargs):
+                return SimpleNamespace(invoke=lambda messages: {
+                    "raw": raw, "parsed": None, "parsing_error": ValueError("Unexpected question text"),
+                })
+
+        action, telemetry = InvestigationPlanner(Model()).choose({"allowed_action_names": ["EVALUATE_TRADEOFF"]})
+        validate_action_arguments(action)
+        self.assertEqual(action.clarification_field, "latest_arrival")
+        self.assertEqual(action.evidence_refs, ["current-phase4"])
+        self.assertEqual(telemetry["schema_repair"]["dropped_irrelevant_fields"],
+                         ["clarification_question", "clarification_reason"])
 
     def test_grounded_stale_argument_reaches_deterministic_action_validation(self):
         model = _Model([{"action": "COMPLETE", "shipment_id": "SHIP-1",

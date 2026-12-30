@@ -2,6 +2,47 @@
 
 **Current decision: `NOT_READY_FOR_PHASE_6_3E`**
 
+## Practical diagnosis and what-if recovery
+
+This increment starts from `c16a126f2dc7ebc4f4cc62d7c2f7874113238c8e`. Adaptive mode uses current Phase 4 rejection evidence to admit an evaluated cost or deadline option. The controller takes a bound from a modeled candidate rejected only by that requirement. The first version considers changes within $500 per shipment or 48 hours. It reruns the existing Phase 4 engine with only that requirement changed and offers the result if it adds verified recoveries and preserves previously recovered shipments. Each preview includes exact requirements, baseline and preview evidence, the profile and revision, and the outcomes for the affected cohort.
+
+The existing shipment route and connected-service tools supply scoped diagnosis. The planner sees ordered paths and shared service IDs from completed route observations. A proactive read needs a stated purpose and a current Phase 4 reference. The plain recovery workflow offers those reads after initial recovery. In the deadline fixture, known Phase 4 rejection evidence already identifies the actionable constraint.
+
+Successful previews and expansions return at LangGraph step boundaries before the next planner dispatch. Sessions write checkpoints synchronously and reserve preview attempts in the existing registry before running the solver. The cost regression uses fresh agent instances for inspection and resume. It rejects a stale option, preserves the original cost while waiting for confirmation, and reruns authoritative recovery after confirmation. The preview counter remains one. Interrupted running sessions continue to use the registry's uncertain state when the outcome cannot be established.
+
+### Frozen direct comparisons
+
+| Case | Current requirement | Evaluated change | Direct Phase 4 result |
+| --- | --- | --- | --- |
+| Deadline | July 31, 2025 at 16:21:15.84 UTC | July 31 at 17:21:15.84 UTC | 3 of 8 recovered initially, 8 of 8 with the change |
+| Additional cost | $857.57 per shipment under the later deadline | $857.58 per shipment under the same deadline | 6 of 8 recovered initially, 8 of 8 with the change |
+
+The independent route validator was rerun against the canonical shipment, plan, service, disruption and effective preference records for all eight routes in each revised reference. An independent Neo4j read found 21 ordered planned legs across the eight shipments. All eight plans contain the suspended service and five contain the same onward service. The blocked shipment sets and the helpful revision were already determined by Phase 4 rejection evidence. The graph relationships explain shared itinerary dependencies and do not establish which change makes a route feasible.
+
+The first live deadline batch passed 0 of 3. Each selected the evaluation action but added fields reserved for clarification text, which failed structured parsing before any preview. The repair accepts the valid evaluation only after removing those display fields and revalidating the action. The field and current evidence reference still determine admission. The first batch used 9 attempts, 31,704 input tokens and 1,567 output tokens at an estimated $0.03083.
+
+The second batch produced three previews whose timed routes exactly matched the direct reference. It passed 0 of 3 because the planner repeatedly omitted clarification text required by its action schema. The controller now renders verified options once there are no further eligible previews. The model still selects the evaluation action. The second batch used 21 attempts, 75,373 input tokens and 3,892 output tokens at an estimated $0.07404.
+
+The interruption regression injects a process-exit exception before preview dispatch and after the completed preview reaches a checkpoint. The controller preserves the original recovery, and inspection shows zero or one preview reservation respectively. Marking the session uncertain prevents replay. This evidence covers the preview boundary. The expansion fault and concurrency matrix remains open.
+
+The frozen plans, direct route checks, graph facts and invocation ledgers are stored with the [deadline cases](../data/agent-runs/phase6_3d_practical_deadline_v3/) and [cost case](../data/agent-runs/phase6_3d_practical_cost_v2/). The live harness uses scripted user selection and confirmation against actual model and Neo4j calls and a fresh agent instance per resume.
+
+The final deadline candidate passed **3 of 3** trials on `gpt-5.4-mini-2026-03-17`. Each trial selected one evidence-bound preview, recovered three shipments under the original deadline, showed eight recoveries under the later deadline, and matched the independently checked timed routes in both the preview and approved recomputation. Selection left the original deadline active until confirmation. The batch used 15 attempts, 49,508 input tokens and 2,399 output tokens at an estimated $0.04793 and 36.99 seconds of summed provider latency.
+
+For example, the preview added `SHIP-000019` at 17:21:15.84 UTC with $4.04 in additional modeled cost. The approved run independently recomputed that same itinerary. The planner selected the preview from Phase 4 evidence without requesting a supplemental KG read.
+
+The final cost case passed **1 of 1** live trials. The model selected the cost preview, the session held $857.57 per shipment until approval, and the recomputation recovered all eight shipments at $857.58 per shipment with the same deadline. Preview and approved timed routes matched the independent reference. This case used five attempts, 16,865 input tokens and 839 output tokens at an estimated $0.01642.
+
+The [controlled search regression](../data/agent-runs/phase6_3d_practical_search_v1/) passed **1 of 1** on the same source. The model selected the bounded extension and matched the direct extended profile with five recovered and three no-reroute outcomes. It used four attempts, 13,352 input tokens and 614 output tokens at an estimated $0.01278.
+
+The five new ledgers record 54 provider attempts, 186,802 input tokens and 9,311 output tokens at an estimated $0.18200, including both failed deadline batches. The successful candidate used 24 of those attempts. SDK retries were disabled. Results and usage from prior phases remain in their historical ledgers.
+
+The exact candidate passed **442 repository tests and 27 subtests**. The focused investigation and session suites passed **65 tests and 2 subtests**. Python compilation and Git whitespace checks passed.
+
+The two positive proactive KG cases remain unproven. The current tools reveal existing paths and modeled connections, and Phase 4 already uses that same topology. In these cases a new connection read would add neither a feasible strategy nor a new decision boundary. A separate enrichment to evaluate would be independently sourced terminal-level disruption scope, with corresponding Phase 3 and route validator support.
+
+### Earlier remediation evidence
+
 The premature-stop defect is fixed, the controlled search-bound case passed three real-model repeats, and the exact final source candidate passed one additional live canary. Current-state/profile and outcome-gap defects have regressions. The phase remains blocked by the two genuine proactive KG cases, the complete 16-case comparison matrix, and adaptive restart/session verification. No held-out data or Phase 6.3-E work was started.
 
 ## Candidate and preserved baseline

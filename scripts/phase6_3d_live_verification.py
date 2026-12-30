@@ -34,6 +34,7 @@ class CallBudget:
     def __init__(self, path: Path, cap: int):
         self.path, self.cap, self.used = path, cap, 0
         self.per_trial: dict[str, int] = {}
+        self.events: list[dict] = []
 
     def start(self, trial_id: str, kind: str) -> tuple[int, float]:
         n = self.per_trial.get(trial_id, 0) + 1
@@ -55,13 +56,14 @@ class CallBudget:
         self.write({"type": "END", "ordinal": ordinal, "trial_id": trial_id, "kind": kind,
                     "duration_seconds": perf_counter() - started,
                     "actual_model": response_metadata.get("model_name"),
-                    "provider_request_id": response_metadata.get("request_id"),
+                    "provider_request_id": response_metadata.get("request_id") or response_metadata.get("id"),
                     "usage_metadata": metadata,
                     "error_type": type(error).__name__ if error else None})
 
     def write(self, row: dict):
         with self.path.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+        self.events.append(row)
 
 
 class BudgetedChain:
@@ -160,6 +162,54 @@ def _grade(response: dict, trace: dict, references: dict) -> dict:
                                             statuses_ok, expansion_ok, route_checks_ok))}
 
 
+def _practical_trial(config, interpreter, plan, references):
+    """Use fresh workflow instances to exercise durable option selection and confirmation."""
+    request = plan["request"]
+    waiting = MaritimeAgent(config, interpreter).start_session(request)
+    baseline = waiting.checkpoint["final_response"]
+    options = baseline.get("recovery_tradeoff_options", [])
+    selected = next((item for item in options if item["field"] == plan["expected_field"]
+                     and item["value"] == references["approved_value"]), None)
+    evidence = {"session_id": waiting.session_id, "baseline": baseline}
+    grade = {"ready_controlled_trial": False}
+    if waiting.status != "WAITING_FOR_USER" or selected is None:
+        return baseline, evidence, grade
+    preview_ref = next(ref for ref in baseline["evidence_refs"]
+                       if ref["evidence_id"] == selected["evidence_id"])
+    preview_path = config.artifact_root / baseline["execution"]["run_id"] / preview_ref["relative_path"]
+    preview_bytes = preview_path.read_bytes()
+    preview_rows = json.loads(preview_bytes)["ranked_recovery"]["results"]
+    preview_routes = {row["shipment_id"]: row["ranked_alternatives"][0]["timed_replacement_legs"]
+                      for row in preview_rows if row["shipment_id"] in references["approved_routes"]
+                      and row["recovery_status"] == "RECOVERED"}
+    confirming = MaritimeAgent(config, interpreter).resume_session(waiting.session_id, selected["option_id"])
+    evidence["confirmation"] = confirming.checkpoint["final_response"]
+    if confirming.status != "WAITING_FOR_USER":
+        return evidence["confirmation"], evidence, grade
+    final = MaritimeAgent(config, interpreter).resume_session(waiting.session_id, "Confirm")
+    response = final.checkpoint["final_response"]
+    evidence["final"] = response
+    evidence["decision_trace"] = waiting.checkpoint.get("investigation_trace", [])
+    expected = references["approved"]
+    statuses = lambda result: {row["shipment_id"]: row["recovery_status"] for row in result["recovery"]}
+    routes = {row["shipment_id"]: row["selected_recommendation"]["timed_replacement_legs"]
+              for row in response["recovery"] if row["selected_recommendation"]}
+    grade = {
+        "baseline_matches": statuses(baseline) == references["baseline"],
+        "preview_matches": selected["outcomes"] == expected,
+        "preview_routes_match_direct_reference": bool(preview_routes)
+        and preview_routes == references["approved_routes"]
+        and hashlib.sha256(preview_bytes).hexdigest() == preview_ref["sha256"],
+        "approval_gated": confirming.checkpoint["preferences"].as_dict() == selected["original_requirements"],
+        "approved_value_matches": final.checkpoint["preferences"].as_dict() == selected["hypothetical_requirements"],
+        "final_matches": final.status == "COMPLETED" and statuses(response) == expected,
+        "routes_match_direct_revalidated_reference": bool(routes) and routes == references["approved_routes"],
+        "one_preview": final.counters["tradeoff_attempts"] == 1,
+    }
+    grade["ready_controlled_trial"] = all(grade.values())
+    return response, evidence, grade
+
+
 def main() -> int:
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
@@ -181,9 +231,15 @@ def main() -> int:
         parser.error("The predeclared plan or deterministic reference hash is invalid")
     if not (DATASET / "dataset_manifest.json").exists():
         parser.error("The canonical research_1500 dataset is unavailable")
+    practical = plan.get("trial_kind") == "practical_tradeoff"
+    if practical and (not plan.get("candidate_files") or any(
+            hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != digest
+            for path, digest in plan["candidate_files"].items())):
+        parser.error("The frozen practical candidate differs from the current source")
     output = (args.output or plan_dir / "live_trials").resolve()
     output.mkdir(parents=True, exist_ok=False)
-    allocation = {"suite": "phase6_3d_controlled_search_expansion_v1",
+    allocation = {"suite": ("phase6_3d_practical_tradeoff" if practical
+                            else "phase6_3d_controlled_search_expansion_v1"),
                   "recorded_before_execution": True, "planned_trials": args.trials,
                   "total_attempt_cap": args.call_budget, "per_trial_attempt_cap": MAX_ATTEMPTS_PER_TRIAL,
                   "sdk_retries": 0, "model": os.getenv("AGENT_LLM_MODEL", "gpt-5.4-mini"),
@@ -196,11 +252,14 @@ def main() -> int:
     budget = CallBudget(ledger, args.call_budget)
     results = []
     for index in range(args.trials):
-        trial_id = f"D-SEARCH-CONTROLLED-R{index + 1:02d}"
+        case = "D-PRACTICAL-TRADEOFF" if practical else "D-SEARCH-CONTROLLED"
+        trial_id = f"{case}-R{index + 1:02d}"
         trial_dir = output / f"trial-{index + 1:02d}"
         trial_dir.mkdir()
         interpreter = BudgetedInterpreter(interpreter_from_environment(max_retries=0, max_attempts=1), budget, trial_id)
-        config = AgentConfig(dataset_dir=DATASET, policy_path=plan_dir / "policy_override.json",
+        config = AgentConfig(dataset_dir=DATASET,
+                             policy_path=(ROOT / "config/recovery_policy.json" if practical
+                                          else plan_dir / "policy_override.json"),
                              artifact_root=trial_dir, backend="neo4j", execution_mode="adaptive",
                              neo4j_uri=os.getenv("NEO4J_BENCHMARK_URI", "bolt://127.0.0.1:7688"),
                              neo4j_database=os.getenv("NEO4J_DATABASE", "neo4j"),
@@ -208,17 +267,21 @@ def main() -> int:
         started = perf_counter()
         error = None
         try:
-            response_obj = MaritimeAgent(config, interpreter).run({"notice": NOTICE})
-            response = response_obj.model_dump(mode="json")
-            trace_ref = next((row for row in response.get("evidence_refs", [])
-                              if row.get("relative_path") == "investigation/post-recovery-trace.json"), None)
-            trace = json.loads((trial_dir / response["execution"]["run_id"] / trace_ref["relative_path"]).read_text(encoding="utf-8")) if trace_ref else {}
-            grade = _grade(response, trace, references)
+            if practical:
+                response, trace, grade = _practical_trial(config, interpreter, plan, references)
+            else:
+                response = MaritimeAgent(config, interpreter).run({"notice": NOTICE}).model_dump(mode="json")
+                trace_ref = next((row for row in response.get("evidence_refs", [])
+                                  if row.get("relative_path") == "investigation/post-recovery-trace.json"), None)
+                trace = json.loads((trial_dir / response["execution"]["run_id"] / trace_ref["relative_path"]).read_text(encoding="utf-8")) if trace_ref else {}
+                grade = _grade(response, trace, references)
             result = {"trial_id": trial_id, "grade": grade, "elapsed_seconds": perf_counter() - started,
                       "run_id": response["execution"]["run_id"], "response": response, "trace": trace}
             results.append(result)
             (trial_dir / "trial_result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-            provider_failed = bool((response.get("execution", {}).get("model_call") or {}).get("provider_error")) or any(
+            provider_failed = any(row.get("error_type") in {"OpenAIConnectionError", "APIConnectionError",
+                                                           "AuthenticationError", "RateLimitError"}
+                                  for row in budget.events) or bool((response.get("execution", {}).get("model_call") or {}).get("provider_error")) or any(
                 row.get("provider_error") for row in response.get("execution", {}).get("engine_executions", {}).get("kg_planner", []))
             if provider_failed:
                 break

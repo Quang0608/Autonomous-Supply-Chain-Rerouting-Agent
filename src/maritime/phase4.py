@@ -629,6 +629,8 @@ def recover_ranked(dataset_dir: Path, scenario_raw: dict, policy: dict, preferen
             alternative["constraint_validation"] = preference_checks
             if failures:
                 rejected.append({"alternative_id": alternative["alternative_id"],
+                                 "modeled_additional_cost_usd": alternative["additional_cost_vs_original_usd"],
+                                 "modeled_final_eta": alternative["final_eta"],
                                  "failure_reasons": failures, "stage": "REQUEST_PREFERENCES"})
             else:
                 eligible.append(alternative)
