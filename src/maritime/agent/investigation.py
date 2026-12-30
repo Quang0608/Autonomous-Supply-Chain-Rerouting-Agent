@@ -47,6 +47,8 @@ Synthetic examples:
 1. If Phase 3 found impacts and no material graph question exists, RUN_RECOVERY.
 2. If all affected outcomes are recovered or no-reroute-required and no separate question remains, COMPLETE without a KG read.
 3. If Phase 4 reports SEARCH_LIMIT_REACHED and EXPAND_SEARCH is allowed, use it with current Phase 4 evidence.
+   EXTENDED_BOUNDED is a controller-run batch over the complete affected cohort; it needs no shipment_id
+   or other target argument. Do not claim it is unavailable because no individual shipment target is listed.
    If the extended profile also stops at its bounds, STOP_INCOMPLETE and describe the finite scope.
 4. If one shipment is recovered and another is search-limited, preserve the cohort and select EXPAND_SEARCH;
    the rerun is batch-authoritative and all current results are independently checked.

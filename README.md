@@ -167,4 +167,10 @@ python scripts/phase6_agent.py --interpreter mock --fixture tests/fixtures/phase
 python scripts/phase6_agent.py --interpreter llm --notice "<disruption notice>" --backend neo4j --mode adaptive --session-action resume --session-id <session-id> --reply "<reply>"
 ```
 
-Use an isolated Neo4j instance and the repository's parity-checked `research_1500` graph. `scripts/phase6_3d_live_verification.py --execute` runs the frozen, controlled search-cap trial plan; it does not prepare or execute the broader 6.3D comparison matrix. The current results and readiness blockers are in [`docs/phase6_3D_adaptive_recovery_report.md`](docs/phase6_3D_adaptive_recovery_report.md); the design and comparison requirements are in [`docs/phase6_3D_design_note.md`](docs/phase6_3D_design_note.md).
+Use an isolated Neo4j instance and the repository's parity-checked `research_1500` graph. The preserved three-repeat AD04 plan can be replayed with:
+
+```powershell
+python scripts/phase6_3d_live_verification.py --execute --trials 3 --call-budget 27 --plan-dir data/agent-runs/phase6_3d_remediation_candidate_v2_20261230T --output data/agent-runs/phase6_3d_remediation_candidate_v2_20261230T/replay
+```
+
+The runner covers the frozen controlled search-cap case, not the broader 16-case comparison matrix. The current results and readiness blockers are in [`docs/phase6_3D_adaptive_recovery_report.md`](docs/phase6_3D_adaptive_recovery_report.md); the design and comparison requirements are in [`docs/phase6_3D_design_note.md`](docs/phase6_3D_design_note.md).

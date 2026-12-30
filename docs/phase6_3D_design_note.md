@@ -2,7 +2,7 @@
 
 ## Frozen scope
 
-Starting source identity: `929557625dca815b3e244255922d202c637ac036` (clean worktree). The 6.3C report's latest state recommends `NOT_READY_FOR_PHASE_6_3D` because its final live C03 planner run did not investigate a material graph question. This phase keeps deterministic and `kg_grounded` modes available and adds an explicit `adaptive` mode.
+Initial 6.3D implementation identity: `c4e3432fdd57c19fa7c8e9fa6b9e88357c0832e9`. The authoritative final 6.3C report recommends `READY_FOR_PHASE_6_3D`; its remaining limitation is that proactive material graph-gap behavior was not demonstrated. This remediation keeps deterministic and `kg_grounded` modes available and improves the explicit `adaptive` mode.
 
 ## Evidence and strategy contract
 
@@ -26,6 +26,8 @@ The broader real-model comparison matrix is not yet frozen or executed. Its requ
 - Explicit KG-request retest: one scoped observation matched the frozen independent C03 facts; the planner then received only `RUN_RECOVERY`, avoiding a duplicate query. This is not a proactive gap case because the user explicitly requested graph information.
 - Natural next-sailing/capacity request: correctly completed without a graph read and disclosed that these values are not represented. This is a no-query control, not a positive investigation result.
 - The full 6.3D matrix, two proactive positive cases, and adaptive-specific restart/session gates remain open. See [the implementation and live verification report](phase6_3D_adaptive_recovery_report.md).
+- The captured original AD04 R01 stop said that expansion lacked a shipment target. This was a model decision error: `EXPAND_SEARCH` is a cohort-wide batch action and intentionally has no shipment target. Python now rejects premature `STOP_INCOMPLETE` when an untried material extension is available, gives bounded corrective feedback, and returns `PLANNER_DECISION_FAILURE` if the repair budget is exhausted.
+- The final candidate passed a three-repeat AD04 run (12 attempts, 3/3) and an exact-final-source canary (4 attempts, 1/1). Each live trial selected the evidence-bound expansion and matched the independent extended-profile outcomes. See the report for artifact paths, usage and remaining gates.
 
 ## Readiness gate
 

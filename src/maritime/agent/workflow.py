@@ -128,6 +128,10 @@ class _StageFailure(Exception):
         self.error = error
 
 
+class _PlannerDecisionFailure(ValueError):
+    """A state-aware planner termination or action decision failed controller checks."""
+
+
 class _ToolArtifacts:
     def __init__(self, store: RunEvidence, output_path: str | None = None):
         self.store = store
@@ -537,6 +541,7 @@ def _compute_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 raise
             embedded["agrees_with_explicit_phase3"] = True
             result.update(recovery=recovery.records, recovery_summary=recovery.summary,
+                          recovery_profile="DEFAULT",
                           claims=state["claims"] + recovery.claims)
     except _StageFailure as exc:
         result["errors"] = [exc.error]
@@ -615,7 +620,7 @@ def _user_owned_constraint_fields(state: AgentState) -> set[str]:
 
 
 def _prepare_investigation_scope(run: _Run, scenario: ValidatedScenario,
-                                 impacts: list[ImpactRecord]) -> tuple[Record, str | None]:
+                                 impacts: list[ImpactRecord], scenario_revision: int = 1) -> tuple[Record, str | None]:
     """Build bounded planner targets from Phase 3 identities and verified KG endpoints."""
     port_reasons: dict[str, set[str]] = {}
     verified_ports: dict[str, Record] = {}
@@ -723,7 +728,7 @@ def _prepare_investigation_scope(run: _Run, scenario: ValidatedScenario,
                   "indirectly_affected": row.indirectly_affected}
                  for row in impacts]
     scope = {
-        "scenario_revision": 1,
+        "scenario_revision": scenario_revision,
         "affected_service_contexts": service_contexts,
         "scope_failures": failures,
         "allowed_ports": [{**verified_ports.get(port_id, {"port_id": port_id}),
@@ -901,6 +906,34 @@ def _post_recovery_action_names(*, request_unresolved: bool, relevant_constraint
     return actions
 
 
+_SAFE_TERMINAL_RECOVERY_STATUSES = {"UNCHANGED", "NO_REROUTE_REQUIRED", "RECOVERED"}
+_EXTENDED_PROFILE_CEILINGS = {"max_expansions": 40000, "max_candidates": 4000,
+                              "max_labels_per_port": 2000}
+
+
+def _has_unresolved_recovery_outcome(recovery) -> bool:
+    """Only a nonterminal outcome or incomplete search is a recovery gap."""
+    return any(row.recovery_status not in _SAFE_TERMINAL_RECOVERY_STATUSES
+               or row.search_completeness_status == "SEARCH_LIMIT_REACHED"
+               for row in recovery)
+
+
+def _extended_search_policy(base_policy: dict) -> tuple[dict | None, str | None]:
+    """Build the named profile, allowing parameters already at their ceilings to stay fixed."""
+    extended = dict(base_policy)
+    for key, ceiling in _EXTENDED_PROFILE_CEILINGS.items():
+        try:
+            base_value = int(base_policy[key])
+        except (KeyError, TypeError, ValueError):
+            return None, f"Base policy has no valid integer {key}."
+        if base_value < 1 or base_value > ceiling:
+            return None, f"Base policy {key}={base_value} is outside the supported range 1..{ceiling}."
+        extended[key] = min(base_value * 2, ceiling)
+    if not any(extended[key] > int(base_policy[key]) for key in _EXTENDED_PROFILE_CEILINGS):
+        return None, "Every extended search parameter is already at its configured ceiling."
+    return extended, None
+
+
 def _scope_with_observations(scope: Record, observations: list[Record]) -> Record:
     ports = {row.get("port_id"): {**row, "relevance": list(row.get("relevance", []))}
              for row in scope.get("allowed_ports", []) if row.get("port_id")}
@@ -947,6 +980,20 @@ def _incomplete_investigation_limitation(request_status: Record, scope: Record,
     return "KG investigation stopped before a complete evidence-backed result was available."
 
 
+def _incomplete_investigation_code(recovery, scope: Record, observations: list[Record],
+                                   request_status: Record) -> str:
+    """Keep a search-bound terminal result distinct from graph and planner failures."""
+    if any(row.search_completeness_status == "SEARCH_LIMIT_REACHED" for row in recovery):
+        return "SEARCH_LIMIT_REACHED"
+    if scope.get("scope_failures") or any(
+            row.get("status") not in {"OK", "EMPTY"}
+            or row.get("completeness") != "COMPLETE_WITHIN_QUERY_SCOPE" for row in observations):
+        return "KG_DIAGNOSIS_INCOMPLETE"
+    if request_status.get("required") and not request_status.get("answered"):
+        return "KG_REQUEST_UNANSWERED"
+    return "RECOVERY_OUTCOME_UNRESOLVED"
+
+
 def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     """Choose evidence-driven follow-up actions after authoritative Phase 4 results."""
     run = runtime.context
@@ -970,15 +1017,12 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
     user_owned_preferences = _user_owned_constraint_fields(state)
     declined_constraints = set(state.get("declined_constraint_revisions", []))
     user_owned_preferences -= declined_constraints
-    relevant_constraints = {key: value for key, value in
-                            _relevant_recovery_constraints(state.get("recovery", [])).items()
-                            if key not in declined_constraints}
     scope_context = state.get("investigation_scope_context")
     scope_evidence_id = state.get("investigation_scope_evidence_id")
     allowed_shipments = set(state.get("affected_shipment_ids") or [])
     if not scope_context:
         scope_context, scope_evidence_id = _prepare_investigation_scope(
-            run, scenario, list(state.get("impacts", [])))
+            run, scenario, list(state.get("impacts", [])), state.get("scenario_revision", 1))
     scope_context = _scope_with_observations(scope_context, observations)
     allowed_ports = set(scope_context.get("allowed_port_ids", []))
     for observation in observations:
@@ -1006,12 +1050,13 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             if run.registry and run.session_id and run.session_owner:
                 run.registry.reserve(run.session_id, run.session_owner, "model_attempts", 1)
             outcomes = _compact_phase4_outcomes(state.get("recovery", []))
+            relevant_constraints = {key: value for key, value in
+                                    _relevant_recovery_constraints(state.get("recovery", [])).items()
+                                    if key not in declined_constraints}
             request_status = _investigation_request_assessment(
                 state.get("investigation_request"), observations, scope_context)
             targets = _investigation_targets(scope_context, attempted)
-            outcome_gap = any(row.recovery_status != "RECOVERED"
-                              or row.search_completeness_status != "EXHAUSTIVE_WITHIN_DECLARED_SCOPE"
-                              for row in state.get("recovery", []))
+            outcome_gap = _has_unresolved_recovery_outcome(state.get("recovery", []))
             recovered_ids = {row.shipment_id for row in state.get("recovery", [])}
             cohort_complete = all(row.shipment_id in recovered_ids for row in state.get("impacts", []))
             search_limit_observed = (run.config.execution_mode == "adaptive" and any(
@@ -1020,6 +1065,11 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             expansion_already_attempted = any(
                 row.get("action") == "EXPAND_SEARCH"
                 and row.get("admission") == "ACCEPTED_EVIDENCE_BOUND_SEARCH_LIMIT" for row in trace)
+            base_policy = run.read_policy() if search_limit_observed and not expansion_already_attempted else None
+            extended_policy, expansion_unavailable_reason = (
+                _extended_search_policy(base_policy) if base_policy is not None else (None, None))
+            search_expansion_available = bool(search_limit_observed and not expansion_already_attempted
+                                              and extended_policy is not None)
             action_names = _post_recovery_action_names(
                 request_unresolved=bool(request_status.get("required") and not request_status.get("answered")),
                 relevant_constraints=set(relevant_constraints), outcome_gap=outcome_gap,
@@ -1027,10 +1077,12 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 investigation_available=investigations < run.config.max_kg_investigations,
                 cohort_complete=cohort_complete,
                 search_limit_observed=search_limit_observed,
-                search_expansion_available=search_limit_observed and not expansion_already_attempted,
+                search_expansion_available=search_expansion_available,
             )
+            current_profile = state.get("recovery_profile", "DEFAULT")
+            scenario_revision = state.get("scenario_revision", 1)
             action, telemetry = run.planner.choose({
-                "scenario_revision": 1,
+                "scenario_revision": scenario_revision,
                 "current_user_intent": state.get("investigation_request") or state.get("notice", ""),
                 "explicit_investigation_request": state.get("investigation_request"),
                 "kg_data_capabilities": KG_DATA_CAPABILITIES,
@@ -1045,8 +1097,11 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                                         *[row["observation_id"] for row in observations]],
                 "phase4_outcomes": outcomes, "phase4_outcome_count": len(outcomes),
                 "phase4_diagnosis": _recovery_diagnosis(state.get("recovery", []), state["phase4_evidence_id"]),
-                "recovery_profile": "DEFAULT",
+                "recovery_profile": current_profile,
                 "available_recovery_profiles": (["EXTENDED_BOUNDED"] if "EXPAND_SEARCH" in action_names else []),
+                "search_expansion_scope": ("one batch rerun over the full affected shipment cohort; no shipment target is required"
+                                           if "EXPAND_SEARCH" in action_names else None),
+                "search_expansion_unavailable_reason": expansion_unavailable_reason,
                 "observations": _planner_observation_summaries(observations),
                 "attempted_actions": _planner_action_summaries(trace),
                 "controller_feedback": controller_feedback[-2:],
@@ -1123,6 +1178,16 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 trace[-1]["admission"] = "ACCEPTED_ALL_IMPACTED_SHIPMENTS_HAVE_PHASE4_RESULTS"
                 break
             if action.action == "STOP_INCOMPLETE":
+                if search_expansion_available:
+                    trace[-1]["admission"] = "REJECTED_PREMATURE_STOP_SAFE_EXPANSION_AVAILABLE"
+                    repairs += 1
+                    if repairs > run.config.max_invalid_action_repairs:
+                        raise _PlannerDecisionFailure(
+                            "Planner repeatedly selected STOP_INCOMPLETE while a valid bounded search extension remained available.")
+                    controller_feedback.append(
+                        "Rejected STOP_INCOMPLETE: current Phase 4 evidence shows a search bound and Python verified a material, untried EXTENDED_BOUNDED profile. The expansion is cohort-wide and needs no shipment target. Select EXPAND_SEARCH or cite another controller-visible blocker after the extension."
+                    )
+                    continue
                 limitation = _incomplete_investigation_limitation(request_status, scope_context, observations)
                 trace[-1]["admission"] = "ACCEPTED_GROUNDED_INCOMPLETE_TERMINATION"
                 run.store.write_dynamic("agent", "investigation/post-recovery-trace.json",
@@ -1133,24 +1198,18 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                         "investigation_scope_context": scope_context,
                         "investigation_scope_evidence_id": scope_evidence_id,
                         "investigation_request_status": request_status,
-                        "errors": [AgentError(code="KG_DIAGNOSIS_INCOMPLETE", stage="diagnose_recovery",
+                        "errors": [AgentError(code=_incomplete_investigation_code(
+                                                   state.get("recovery", []), scope_context, observations,
+                                                   request_status), stage="diagnose_recovery",
                                                message=limitation)]}
             if action.action == "EXPAND_SEARCH":
                 search_limited = [row for row in state.get("recovery", [])
                                   if row.search_completeness_status == "SEARCH_LIMIT_REACHED"]
                 if not search_limited or state["phase4_evidence_id"] not in action.evidence_refs:
                     raise ValueError("Search expansion requires current Phase 4 search-limit evidence")
-                base_policy = run.read_policy()
-                profile_ceilings = {"max_expansions": 40000, "max_candidates": 4000,
-                                    "max_labels_per_port": 2000}
-                if any(int(base_policy[key]) > ceiling
-                       for key, ceiling in profile_ceilings.items()):
-                    raise ValueError("Canonical search policy exceeds the supported extended profile ceiling")
-                extended_policy = {**base_policy,
-                                   **{key: min(int(base_policy[key]) * 2, ceiling)
-                                      for key, ceiling in profile_ceilings.items()}}
-                if any(extended_policy[key] <= int(base_policy[key]) for key in profile_ceilings):
-                    raise ValueError("The bounded extended search profile has no larger allowed limits")
+                if extended_policy is None:
+                    raise ValueError(expansion_unavailable_reason or
+                                     "The bounded extended search profile has no larger allowed limits.")
                 signature = hashlib.sha256(json.dumps({
                     "scenario": scenario.phase3_payload(), "preferences": state["preferences"].as_dict(),
                     "policy": extended_policy, "profile": "EXTENDED_BOUNDED",
@@ -1163,7 +1222,7 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 trace[-1]["effective_policy_sha256"] = hashlib.sha256(json.dumps(
                     extended_policy, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
                 trace[-1]["effective_limits"] = {
-                    key: extended_policy[key] for key in profile_ceilings}
+                    key: extended_policy[key] for key in _EXTENDED_PROFILE_CEILINGS}
                 with run.tool_call("expand_search_recovery", Artifact.PHASE4_INPUT, {
                     "profile": "EXTENDED_BOUNDED", "input_fingerprint": signature,
                     "policy_limits": {key: extended_policy[key] for key in
@@ -1178,12 +1237,15 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                     expanded_recovery = run.tools.summarize_recovery(
                         scenario, state["phase3_impact_signature"], state["impacts"], expanded_raw,
                         extended_policy, state["preferences"], expanded_evidence_id)
+                current_claims = [claim for claim in state["claims"]
+                                  if claim.evidence_id != state["phase4_evidence_id"]]
                 trace[-1]["result_evidence_id"] = expanded_evidence_id
                 trace[-1]["validation"] = "PHASE4_INDEPENDENT_ROUTE_VALIDATION_PASSED"
                 state = {**state, "recovery": expanded_recovery.records,
                          "recovery_summary": expanded_recovery.summary,
+                         "recovery_profile": "EXTENDED_BOUNDED",
                          "phase4_evidence_id": expanded_evidence_id,
-                         "claims": state["claims"] + expanded_recovery.claims}
+                         "claims": current_claims + expanded_recovery.claims}
                 continue
             if action.action == "REQUEST_CLARIFICATION":
                 field = action.clarification_field
@@ -1255,7 +1317,7 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
             facts = call()
             observation = {"observation_id": f"obs-{len(observations) + 1:04d}",
                            "action_id": action_record["action_id"], "tool_name": action.tool_name,
-                           "scenario_revision": 1, "backend": run.config.backend,
+                           "scenario_revision": state.get("scenario_revision", 1), "backend": run.config.backend,
                            "dataset_identity": (run.store.dataset_identity.model_dump(mode="json")
                                                 if run.store.dataset_identity else None),
                            "scope": scope, **facts}
@@ -1291,6 +1353,7 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 "investigation_scope_context": scope_context,
                 "investigation_scope_evidence_id": scope_evidence_id,
                 "recovery": state.get("recovery"), "recovery_summary": state.get("recovery_summary"),
+                "recovery_profile": state.get("recovery_profile", "DEFAULT"),
                 "phase4_evidence_id": state.get("phase4_evidence_id"), "claims": state.get("claims"),
                 "investigation_request_status": request_status}
     except Exception as exc:
@@ -1302,7 +1365,12 @@ def _diagnose_recovery(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
         limitation = _incomplete_investigation_limitation(
             _investigation_request_assessment(state.get("investigation_request"), observations, scope_context),
             scope_context, observations)
-        error = run.error("diagnose_recovery", "KG_DIAGNOSIS_INCOMPLETE",
+        error_code = ("PLANNER_DECISION_FAILURE" if isinstance(exc, _PlannerDecisionFailure)
+                      else _incomplete_investigation_code(
+                          state.get("recovery", []), scope_context, observations,
+                          _investigation_request_assessment(state.get("investigation_request"),
+                                                            observations, scope_context)))
+        error = run.error("diagnose_recovery", error_code,
                           limitation or run.store.redact_text(str(exc)) or "Planner outcome review failed.", exc)
         run.store.write_dynamic("agent", "investigation/post-recovery-trace.json",
                                 {"observations": observations, "decision_trace": trace,
@@ -1347,7 +1415,7 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
         assert run.repository is not None
         if not scope_context:
             scope_context, scope_evidence_id = _prepare_investigation_scope(
-                run, scenario, list(state.get("impacts", [])))
+                run, scenario, list(state.get("impacts", [])), state.get("scenario_revision", 1))
         scope_context = _scope_with_observations(scope_context, observations)
         allowed_ports = set(scope_context.get("allowed_port_ids", []))
         for index in range(run.config.max_planner_attempts):
@@ -1361,7 +1429,8 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                             and investigations < run.config.max_kg_investigations else [])
             action_names.append("RUN_RECOVERY")
             context = {
-                "scenario_revision": 1, "events": [event.model_dump(mode="json") for event in scenario.events],
+                "scenario_revision": state.get("scenario_revision", 1),
+                "events": [event.model_dump(mode="json") for event in scenario.events],
                 "current_user_intent": state.get("investigation_request") or state.get("notice", ""),
                 "explicit_investigation_request": state.get("investigation_request"),
                 "kg_data_capabilities": KG_DATA_CAPABILITIES,
@@ -1467,7 +1536,7 @@ def _investigate_kg(state: AgentState, runtime: Runtime[_Run]) -> AgentState:
                 raise ValueError("Planner action does not name an allowlisted investigation tool")
             observation = {"observation_id": f"obs-{len(observations) + 1:04d}",
                            "action_id": action_record["action_id"], "tool_name": action.tool_name,
-                           "scenario_revision": 1, "backend": run.config.backend,
+                           "scenario_revision": state.get("scenario_revision", 1), "backend": run.config.backend,
                            "dataset_identity": (run.store.dataset_identity.model_dump(mode="json")
                                                 if run.store.dataset_identity else None),
                            "scope": scope, **observation}
@@ -1753,6 +1822,7 @@ def _request_clarification(state: AgentState, runtime: Runtime[_Run]) -> AgentSt
     fingerprint = hashlib.sha256(json.dumps(request.payload(), sort_keys=True).encode()).hexdigest()
     return {
         "run_id": run.store.run_id, "request_id": str(uuid4()), "turn_id": next_turn_id,
+        "scenario_revision": state.get("scenario_revision", 1) + 1,
         "input_fingerprint": fingerprint, "notice": request.notice, "initial_notice": request.notice,
         "preferences": request.preferences, "explicit_preference_fields": sorted(request.explicit_preference_fields),
         "continuation_mode": "REPLACE_REQUEST", "current_stage": "resume_interpretation", "errors": [], "unresolved_fields": [],
@@ -2404,6 +2474,7 @@ def _apply_followup_updates(state: AgentState, runtime: Runtime[_Run]) -> AgentS
         "unresolved_fields": [], "clarification_request": [], "pending_questions": [],
         "investigation_observations": [], "investigation_trace": [],
         "followup_progress": progressed, "errors": [], "affected_shipment_ids": None,
+        "scenario_revision": state.get("scenario_revision", 1) + int(progressed),
         "current_stage": "revalidate_accumulated_request",
     })
     return result
@@ -2619,7 +2690,8 @@ class MaritimeAgent:
         checkpoint = serializable({key: values[key] for key in (
             "session_id", "turn_id", "input_fingerprint", "run_id", "request_id", "notice", "investigation_request", "current_stage", "interpretation",
             "validated_scenario", "unresolved_fields", "preferences", "affected_shipment_ids", "impacts",
-            "phase3_evidence_id", "phase4_evidence_id", "recovery", "recovery_summary", "claims",
+            "phase3_evidence_id", "phase4_evidence_id", "scenario_revision", "recovery_profile",
+            "recovery", "recovery_summary", "claims",
             "errors", "session_evidence_refs", "final_response", "user_turns",
             "pending_questions", "event_ids", "field_provenance", "model_call_history",
             "investigation_observations", "investigation_trace", "investigation_status",
@@ -2684,6 +2756,8 @@ class MaritimeAgent:
         initial: AgentState = {
             "session_id": session_id, "turn_id": turn_id, "run_id": run_id, "request_id": request_id,
             "execution_mode": self.config.execution_mode,
+            "scenario_revision": 1,
+            "recovery_profile": "DEFAULT",
             "investigation_request": validated.investigation_request,
             "input_fingerprint": fingerprint, "notice": validated.notice, "preferences": validated.preferences, "current_stage": "start",
             "errors": [], "unresolved_fields": [], "affected_shipment_ids": None,

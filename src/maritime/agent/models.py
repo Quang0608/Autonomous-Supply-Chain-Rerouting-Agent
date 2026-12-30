@@ -466,6 +466,8 @@ class AgentState(TypedDict, total=False):
     investigation_request: str | None
     turn_id: str
     input_fingerprint: str
+    scenario_revision: int
+    recovery_profile: Literal["DEFAULT", "EXTENDED_BOUNDED"]
     session_evidence_refs: list[EvidenceRef]
     event_ids: list[str]
     pending_questions: list[PendingQuestion]
@@ -504,6 +506,7 @@ class AgentState(TypedDict, total=False):
     impacts: list[ImpactRecord]
     impact_summary: Record
     phase4_evidence_id: str
+    recovery_profile: Literal["DEFAULT", "EXTENDED_BOUNDED"]
     recovery: list[RecoveryRecord]
     recovery_summary: Record
     claims: list[Claim]

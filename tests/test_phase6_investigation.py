@@ -17,7 +17,8 @@ from src.maritime.agent.workflow import (
     _declines_user_decision, _investigation_request_assessment, _relevant_recovery_constraints,
     _planner_observation_summaries, _compact_phase4_outcomes, _planner_scope_context,
     _user_owned_constraint_fields, _post_recovery_action_names,
-    _recovery_diagnosis,
+    _recovery_diagnosis, _extended_search_policy, _has_unresolved_recovery_outcome,
+    _incomplete_investigation_code,
     _separate_unrepresented_information_requests,
 )
 from src.maritime.agent.interpretation import MockNoticeInterpreter
@@ -472,6 +473,30 @@ class InvestigationTests(unittest.TestCase):
         )
         self.assertEqual(exhausted, ["STOP_INCOMPLETE"])
 
+    def test_no_reroute_required_is_not_a_recovery_gap_but_search_limits_are(self):
+        satisfied = [SimpleNamespace(recovery_status="NO_REROUTE_REQUIRED",
+                                     search_completeness_status="EXHAUSTIVE_WITHIN_DECLARED_SCOPE"),
+                     SimpleNamespace(recovery_status="RECOVERED",
+                                     search_completeness_status="EXHAUSTIVE_WITHIN_DECLARED_SCOPE")]
+        self.assertFalse(_has_unresolved_recovery_outcome(satisfied))
+        satisfied[0].search_completeness_status = "SEARCH_LIMIT_REACHED"
+        self.assertTrue(_has_unresolved_recovery_outcome(satisfied))
+
+    def test_extended_profile_allows_partial_caps_and_rejects_full_or_invalid_caps(self):
+        partial = {"max_expansions": 40000, "max_candidates": 2000, "max_labels_per_port": 1000}
+        extended, reason = _extended_search_policy(partial)
+        self.assertIsNone(reason)
+        self.assertEqual(extended, {"max_expansions": 40000, "max_candidates": 4000,
+                                    "max_labels_per_port": 2000})
+        self.assertIsNone(_extended_search_policy({
+            "max_expansions": 40000, "max_candidates": 4000, "max_labels_per_port": 2000})[0])
+        self.assertIsNone(_extended_search_policy({
+            "max_expansions": 40001, "max_candidates": 1, "max_labels_per_port": 1})[0])
+
+    def test_incomplete_diagnosis_preserves_search_exhaustion_reason(self):
+        recovery = [SimpleNamespace(search_completeness_status="SEARCH_LIMIT_REACHED")]
+        self.assertEqual(_incomplete_investigation_code(recovery, {}, [], {}), "SEARCH_LIMIT_REACHED")
+
     def test_recovery_diagnosis_keeps_bounded_search_distinct_from_scoped_nonfeasibility(self):
         rows = [SimpleNamespace(shipment_id="SHIP-LIMIT", recovery_status="SEARCH_LIMIT_REACHED",
                                 search_completeness_status="SEARCH_LIMIT_REACHED"),
@@ -499,6 +524,9 @@ class InvestigationTests(unittest.TestCase):
                         "end_time": "2025-01-02T12:00:00Z"}],
         })
         planner = _PlannerScript([
+            lambda context: {"action": "STOP_INCOMPLETE", "evidence_refs": [
+                context["phase4_diagnosis"]["evidence_id"]],
+                "rationale": "The batch extension appears to have no per-shipment target."},
             lambda context: {"action": "EXPAND_SEARCH", "evidence_refs": [
                 context["phase4_diagnosis"]["evidence_id"]],
                 "rationale": "The current Phase 4 outcome reports a bounded search limit."},
@@ -523,9 +551,15 @@ class InvestigationTests(unittest.TestCase):
             trace_path = Path(temp) / "runs" / response.execution.run_id / trace_ref.relative_path
             trace = json.loads(trace_path.read_text(encoding="utf-8"))
         expansion = next(row for row in trace["decision_trace"] if row.get("action") == "EXPAND_SEARCH")
+        rejected_stop = next(row for row in trace["decision_trace"]
+                             if row.get("admission") == "REJECTED_PREMATURE_STOP_SAFE_EXPANSION_AVAILABLE")
+        self.assertTrue(rejected_stop["evidence_refs"])
         self.assertEqual(expansion["profile"], "EXTENDED_BOUNDED")
         self.assertEqual(expansion["effective_limits"]["max_expansions"], 2)
         self.assertTrue(expansion.get("result_evidence_id"), trace.get("diagnostic_traceback", repr(expansion)))
+        self.assertEqual(planner.contexts[-1]["recovery_profile"], "EXTENDED_BOUNDED")
+        self.assertEqual(planner.contexts[-1]["phase4_relevant_user_constraints"], {})
+        self.assertEqual(planner.contexts[-1]["scenario_revision"], 1)
 
     def test_action_schema_rejects_unregistered_tool_and_extra_fields(self):
         with self.assertRaises(Exception):
