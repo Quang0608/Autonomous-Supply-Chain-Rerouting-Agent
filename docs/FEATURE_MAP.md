@@ -1,0 +1,17 @@
+# Feature map
+
+Use this map to find implementation, tests, prerequisites, and the authoritative explanation. Paths below were checked in this checkout; local ignored data may be required by some tests.
+
+| Area | Purpose and implementation | Interface / prerequisites | Tests and authoritative docs |
+|---|---|---|---|
+| Build and validate canonical data | `scripts/build_logistics_dataset.py`, `scripts/expand_maritime_dataset.py`, `scripts/validate_logistics_dataset.py`; `src/maritime/` data modules | Local authorized upstream data for rebuilds; generated builds under ignored `data/builds/` | `tests/test_logistics_dataset.py`, `tests/test_expansion.py`; `docs/phase2_1500_shipments_report.md`, `docs/data_provenance.md` |
+| Neo4j import and parity | `scripts/neo4j_benchmark.py`, `scripts/import_neo4j.py`, `src/maritime/neo4j_benchmark.py` | Isolated benchmark Compose file, local canonical build and password; inspect importer help/report before writes | `tests/test_neo4j_benchmark.py`, `tests/test_maritime_repository.py`; `docs/phase5_2f_a2_neo4j_benchmark.md`, `docs/phase6_2_neo4j_json_parity.md` |
+| Phase 3 impact | `src/maritime/phase3.py` | `scripts/phase3_simulation.py`; scenario and dataset inputs | `tests/test_phase3.py`; `docs/phase3_temporal_disruption_report.md` |
+| Phase 4 recovery and validation | `src/maritime/phase4.py`, `src/maritime/recovery_validation.py` | `scripts/phase4_recovery.py`; uses Phase 3 evidence and recovery policy | `tests/test_phase4.py`, `tests/test_phase4_ranked.py`; `docs/phase4_deterministic_recovery_report.md` |
+| Extraction and schema normalization | `src/maritime/agent/llm.py`, `interpretation.py`, `models.py`, `semantic.py`, `entity_linking.py` | `scripts/phase6_agent.py`; offline mock/fixture available; live LLM requires explicit authorization and credential | `tests/test_phase6_llm.py`, `tests/test_phase6_entity_linking.py`, `tests/test_phase6_ingestion_optimization.py`; current Phase 6 reports in README |
+| LangGraph workflow and sessions | `src/maritime/agent/workflow.py`, `sessions.py`, `evidence.py` | `scripts/phase6_agent.py`; session mode persists checkpoints and run evidence | `tests/test_phase6_agent.py`, `tests/test_phase6_sessions.py`; `docs/phase6_3B_interactive_clarification_report.md` |
+| KG investigation and action selection | `src/maritime/agent/investigation.py`, `tools.py` | Neo4j-backed `kg_grounded` or `adaptive` mode; do not imply live graph verification with mock/JSON | `tests/test_phase6_investigation.py`; `docs/phase6_3C_kg_grounded_reasoning_report.md` |
+| Adaptive search and what-if trade-offs | `workflow.py`, `tradeoffs.py` | CLI `--mode adaptive`; bounded options use Phase 4 evidence and normal validation | `tests/test_phase6_investigation.py`, `tests/test_phase6_sessions.py`; `docs/phase6_3D_adaptive_recovery_report.md` |
+| Evaluation and evidence accounting | `evaluation/`, `scripts/phase6_3*_*.py`, `scripts/phase6_3d_live_verification.py` | Many runners need frozen local artifacts, Neo4j, explicit plans, and bounded provider allocation. Never run formal/paid evaluation implicitly. | `tests/test_nlp_final_experiment.py`, `tests/test_nlp_ingestion_dataset.py`, phase reports and `docs/phase5_evaluation_protocol.md` |
+
+Run `python scripts/phase6_agent.py --help` and the Phase 3/4 script `--help` before relying on CLI options. `python scripts/verify.py --quick` is representative offline regression coverage; it is not formal agent evaluation or a full-suite pass.

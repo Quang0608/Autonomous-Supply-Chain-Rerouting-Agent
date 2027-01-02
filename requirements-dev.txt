@@ -1,0 +1,3 @@
+# Runtime dependencies and supported versions are defined in requirements.txt.
+# Keep the offline test runner reproducible without changing application pins.
+pytest==9.2.0

@@ -1,6 +1,12 @@
 # Maritime Reroute Agent
 
-An offline research pipeline for extending AlMahri's supply-chain knowledge graph with a reproducible, shipment-centered maritime network. The current checked-in work covers the Phase 2 dataset pipeline; temporal disruption and recovery experiments are the next phase.
+A research system for maritime disruption response in an autonomous supply-chain rerouting agent. It combines language interpretation and bounded reasoning with graph-grounded facts and deterministic impact/recovery tools. Modeled network assumptions are not claims about live commercial service availability.
+
+## Development entry point
+
+Start with [`AGENTS.md`](AGENTS.md) for persistent repository rules, [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for system boundaries, [`docs/FEATURE_MAP.md`](docs/FEATURE_MAP.md) for implementation and test locations, and [`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md) for environment and verification commands. Reusable task instructions are in `.agents/skills/`; invoke the relevant skill by name when the client supports it, or read its `SKILL.md` directly. The latest Phase 6.3D report records `NOT_READY_FOR_PHASE_6_3E`; earlier README sections below include historical phase context and should not be treated as a current readiness summary.
+
+Use Python 3.12 and the local environment as documented in the development workflow. Run `python scripts/verify.py --quick` for representative offline regressions or `python scripts/verify.py --full` for the full offline suite. Live preflight is read-only and does not make model calls: `python scripts/verify.py --preflight-live`.
 
 ## Phase 2 result
 
